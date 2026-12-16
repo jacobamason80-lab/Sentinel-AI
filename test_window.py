@@ -69,10 +69,10 @@ class WindowChecks(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "Requires Windows PowerShell")
     def test_windows_cap_after_cutoff(self):
-        records = "Emit-Record 4740 0\n1..2001 | ForEach-Object { Emit-Record 4625 -1 }"
+        records = "Emit-Record 4740 0\n@(Emit-Record 4625 -1) * 2001"
         with patch.object(monitor, "QUERY", fixture_query(records)):
             state, rows = monitor.read_channel(END)
-        self.assertTrue(state.startswith("Limited"))
+        self.assertTrue(state.startswith("Limited"), (state, len(rows)))
         self.assertEqual(rows, [(4625, END-1)] * 2000)
 
     @patch.dict(os.environ, {"SystemRoot":"fixture"})

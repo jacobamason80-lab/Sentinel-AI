@@ -271,3 +271,9 @@ Added a disposable hosted Windows test for non-administrator setup, synthetic da
 [Run 6](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49912478049) passed 119 source tests and the original lifecycle, then stopped at the temporary profile guard before standard-user setup. Changed the guard to resolve the authenticated SID's Windows profile and verify the shell path. Retest pending.
 
 [Run 7](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49913321931) reached the shell path comparison. The secondary logon had a different shell folder. Restart the child shell with verified profile paths before checking folder agreement. Setup remains gated on agreement.
+
+[Run 8](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49914144984) passed 119 source tests and completed standard-user setup, synthetic launch and removal. The separate permission query did not return the expected denial code. The workflow withheld the preview. This result alone does not establish what the account could read.
+
+Revision d48dd7aa6f5db70b397b4f43fceddf8e96a4d4c6 opens the filtered channel before querying and checks nested Windows exceptions for access denial. The hosted check runs the generated script as a file to avoid command-line quoting changes. Synthetic fixtures replace both event sources and include a wrapped denial regression. Local Linux tests passed 116 with four Windows skips.
+
+[Run 9](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49915180503) stopped before packaging at the synthetic cap test. The cause was not established. Reuse the identical in-window fixture object 2,001 times to reduce setup overhead and report only state and row count on assertion failure. Keep the excluded end-boundary event, production timeout and exact expected output unchanged.

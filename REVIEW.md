@@ -235,3 +235,7 @@ Linux synthetic rerun on migration source passed 115 tests with three platform s
 * SentinelAI-Preview.exe SHA-256 640eeeb6718df470108c7850727345a89b98490023a202868a9f0b4ae7ced7e2
 
 Unsigned, temporary preview only. Next verify fresh desktop setup without development tools, Start menu browser launch, accessibility and recovery, permission and offline failures, and optional integrations. Recheck the full feature matrix and final package before sign-off. No live user telemetry was used for acceptance.
+
+### 2026-12-16 UTC · Installed explanation recovery checks
+
+Added synthetic server and keyboard browser coverage for failed and incomplete model replies, successful retry, prompt minimization and PDF availability at 320 CSS pixels. Local Python suite passed 116 with three Windows skips. Local Chromium executable missing. Hosted Windows validation pending. No final sign-off.

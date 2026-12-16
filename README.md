@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-16
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49876352719/artifacts/17037210423) while signed into GitHub. The artifact expires December 30, 2026 at 18:51 UTC. Check [run 2](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49876352719) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49888837674/artifacts/17042705325) while signed into GitHub. The artifact expires December 30, 2026 at 19:51 UTC. Check [run 4](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49888837674) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 

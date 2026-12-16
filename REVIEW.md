@@ -241,3 +241,12 @@ Unsigned, temporary preview only. Next verify fresh desktop setup without develo
 Added synthetic server and keyboard browser coverage for failed and incomplete model replies, successful retry, prompt minimization and PDF availability at 320 CSS pixels. Local Python suite passed 116 with three Windows skips. Local Chromium executable missing. Hosted Windows validation pending. No final sign-off.
 
 [Run 3](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49888205640) passed all 119 Windows source tests and stopped before the new browser test. The copied Windows environment dictionary uses uppercase keys. Corrected the runner lookup to SYSTEMROOT. The installer remains unchanged in source. Retest pending.
+
+### 2026-12-16 19:51:10 UTC · Installed synthetic model recovery PASS · final QA open
+
+[Run 4](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49888837674) at 6fca74c3b0ebe673bb7b96c8bf1d885c47b8bb0a passed all 119 Windows tests and the installed lifecycle checks on Server 2022. Chromium at 320 CSS pixels exercised the installed demo against a loopback stub. HTTP 503 and incomplete output produced retry guidance. PDF export during failure, Enter-key retry, literal rendering of markup, exact aggregate-only prompt, clean setup, rebuilt baseline upgrade, SQLite preservation, reinstall and removal passed. Downloaded artifact 17042705325 passed check_archive.py with both performance reports.
+
+* ZIP SHA-256 7056dba9e99469530b76583319473f9033924a151c20dbcd70ab7ded1f090f06
+* SentinelAI-Preview.exe SHA-256 06b43aa3e5fb64b8dea139fd6543bf2578df37f4717ccffddf8e5204f0f04827
+
+No real model or production logs used. Next check installed Start menu launch and permission failures. Desktop accessibility, optional integration review, full final revision QA and release availability remain open.

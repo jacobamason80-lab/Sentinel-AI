@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-16
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49924072239/artifacts/17058331192) while signed into GitHub. The artifact expires December 30, 2026 at 22:49 UTC. Check [run 11](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49924072239) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49934573213/artifacts/17060943793) while signed into GitHub. The artifact expires December 30, 2026 at 23:48 UTC. Check [run 12](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49934573213) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -215,3 +215,9 @@ Use Tab to reach Refresh and Enter to refresh. Refresh and Explain keep keyboard
 ### Contrast themes and chart patterns
 
 In forced-color mode, solid bars show failed sign-ins and horizontal lines show lockouts. Diagonal lines mark gaps in the hourly chart. Use Tab to reach the minute or hourly totals and Enter to expand the table for exact counts. The hosted browser test emulates forced colors at 320 CSS pixels after installation and upgrade.
+
+### Checking the installed demo
+
+Choose Synthetic demo in the Sentinel AI Start menu folder. If a browser window does not appear, check that the Sentinel console displays the dashboard address and remains open. Open http://127.0.0.1:8765/ in your browser and confirm the Synthetic demo label. If startup fails or another application owns the port, stop and resolve the conflict before opening that address. Press Ctrl+C in the console when finished.
+
+The one-page PDF uses US Letter paper and a minimum 10-point text size. Use the dashboard tables for an accessible alternative. The PDF has no verified screen-reader tagging. Keep exported files private.

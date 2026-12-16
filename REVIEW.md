@@ -301,3 +301,16 @@ Packaged checks recorded 2026-12-16T22:48:27Z. Downloaded the [preview ZIP](http
 * SentinelAI-Preview.exe SHA-256 c55eb7934a06e6d1432d12b87556952fc46455df3c8867ecb456ee8143e72356
 
 Review remains open. Next verify desktop browser activation, assistive technology behavior and PDF readability. Reconcile remaining privacy, integration and lifecycle evidence against the final durable installer before sign-off.
+
+### 2026-12-16 UTC · PDF layout and browser checks
+
+[Run 12](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49934573213) at [cff2628](https://github.com/jacobamason80-lab/Sentinel-AI/commit/cff2628a5fd75e47ae8410e759acd2c2ebe2de8b) passed 121 Windows tests. Checked print margins, font sizes and text overlap on synthetic exports, including a maximum-density layout fixture. Visually inspected a rendered demo PDF locally. Linux passed 117 with four Windows skips. JavaScript checks passed.
+
+Clean and upgraded installations passed PDF geometry checks at widths 1280, 375 and 320 and Chromium accessibility tree checks for the main heading, pause control, event table and PDF link. Keyboard and contrast checks passed. These are automated checks. Actual screen-reader use and physical printing were not tested.
+
+The Start menu shortcut launched the synthetic loopback dashboard. A matching browser window was not observed within 15 seconds in the hosted session. This does not establish a desktop launch failure or a pass. Next verify default browser activation and assistive technology on interactive Windows. Remaining privacy, integration, lifecycle and final installer review are open. No release sign-off.
+
+Packaged checks recorded 2026-12-16T23:48:17Z. Verified the [unsigned preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49934573213/artifacts/17060943793), revision, installer and performance evidence with check_archive.py. Expires 2026-12-30T23:48:42Z.
+
+* ZIP SHA-256 0c928d5950f2a780cf6598be541ef006e098437cdde36a6d8a4146dac5c61617
+* SentinelAI-Preview.exe SHA-256 cdcbfd4a4ddf6e58d8120f92acf6a5e0b45840aee1489313fb99b16b68e34251

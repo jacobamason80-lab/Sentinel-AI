@@ -4,6 +4,15 @@ if ($env:GITHUB_ACTIONS -ne "true" -or $env:RUNNER_ENVIRONMENT -ne "github-hoste
 Test-Shortcuts
 if (Get-Process -Name SentinelAI -ErrorAction SilentlyContinue) { throw "Already running" }
 if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw "Port busy" }
+# Check only the known synthetic title in the disposable desktop session.
+# Never record a window title, PID, session identifier or user profile.
+function Test-DemoWindow {
+    $windows = @(Get-Process -Name msedge,chrome,firefox -ErrorAction SilentlyContinue |
+        Where-Object { $_.MainWindowHandle -ne 0 -and
+            $_.MainWindowTitle -like "Sentinel AI * Security overview*" })
+    return ($windows.Count -gt 0)
+}
+if (Test-DemoWindow) { throw "Pre-existing demo window" }
 $demoProcess = $null
 try {
     Start-Process -FilePath (Join-Path $menu "Synthetic demo.lnk")
@@ -23,6 +32,16 @@ try {
             throw "Wrong shortcut mode"
         }
         Write-Output "Installed Start menu shortcut launched the synthetic dashboard"
+        foreach ($tick in 1..30) {
+            if (Test-DemoWindow) {
+                Write-Output "Synthetic browser window observed"
+                return
+            }
+            Start-Sleep -Milliseconds 500
+        }
+        # Some hosted sessions lack an interactive shell. Preserve the
+        # preview while recording this separate final review requirement.
+        Write-Warning "Browser window unverified on hosted desktop"
         return
     }
     throw "Shortcut startup timed out"

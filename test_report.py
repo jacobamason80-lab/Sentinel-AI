@@ -22,6 +22,16 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(len(pages), 1)
         return pages[0].extract_text()
 
+    def test_full_page_geometry(self):
+        from check_layout import verify_page
+        self.data.update(days=[[i*86400, 2880000, 2880000, 1440] for i in range(8, 0, -1)],
+                         partial=True, failed=2000, locked=0, state="Limited to newest 2000 events")
+        self.data["alerts"].extend(["No active interface reported. Check local adapter status.",
+                                    "Check Security log coverage. Saved counts may exceed current readings."])
+        page = PdfReader(BytesIO(app.report(self.data))).pages[0]
+        verify_page(page)
+        self.assertEqual(page.extract_text().count("2,880,000"), 16)
+
     def test_midnight_window(self):
         import monitor
         sample = monitor.sample(True, 86700)

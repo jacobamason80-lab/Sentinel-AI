@@ -209,7 +209,7 @@ def report(data):
     pdf.setTitle("Sentinel AI - Security overview")
     ink, teal, gray = "#142B40", "#08665F", "#465D70"
 
-    def label(x, y, value, size=10, color=ink, bold=False, right=False):
+    def label(x, y, value, size=11, color=ink, bold=False, right=False):
         pdf.setFillColor(color)
         pdf.setFont("Helvetica-Bold" if bold else "Helvetica", size)
         (pdf.drawRightString if right else pdf.drawString)(x, y, str(value))
@@ -233,7 +233,7 @@ def report(data):
         label(x, 630, value, 20, ink, True)
     label(40, 607, "Security log coverage    " + data["state"], 10, teal, True)
     if data["partial"]:
-        label(40, 592, "Missing event types have unknown totals. This sample is excluded from saved history.", 9, gray)
+        label(40, 592, "Missing event types have unknown totals. This sample is excluded from saved history.", 10, gray)
     section(574, "Local alerts")
     fallback = "Coverage incomplete." if data["partial"] else "No thresholds reached."
     for i, alert in enumerate(data["alerts"] or [fallback]):
@@ -247,17 +247,17 @@ def report(data):
     else:
         label(40, 429, f"Received {net['receive']} KiB/s     Sent {net['send']} KiB/s")
         label(40, 412, f"Packet errors {net['errors']}     Sample duration {net['seconds']} s")
-    label(40, 393, "Reported counters only. Virtual links may double-count traffic.", 9, gray)
+    label(40, 393, "Reported counters only. Virtual links may double-count traffic.", 10, gray)
     section(359, "Authentication history")
     label(40, 333, data["storage"])
     if data["hours"]:
         observed = sum(row[3] for row in data["hours"])
-        label(40, 300, data.get("gap", ""), 9, gray)
+        label(40, 300, data.get("gap", ""), 10, gray)
         label(40, 315, f"Last 24 hours    {observed:,} of 1,440 minutes observed", 10, gray)
 
     def row(y, values, heading=False):
         for x, value in zip((40, 265, 395, 572), values):
-            label(x, y, value, 10, teal if heading else ink, heading, x != 40)
+            label(x, y, value, 11, teal if heading else ink, heading, x != 40)
 
     row(283, ("UTC day", "Failed sign-ins", "Lockouts", "Minutes observed"), True)
     for i, (day, failed, locked, count) in enumerate(data["days"]):
@@ -266,8 +266,8 @@ def report(data):
     if not data["days"]:
         label(40, 261, "No saved daily readings shown.", 10, gray)
     label(40, 78, "Missing minutes are unknown. Counts alone do not establish compromise.", 10, gray)
-    label(40, 45, "PRIVATE   /   Aggregate data only", 9, teal, True)
-    label(572, 45, "1 / 1", 9, gray, right=True)
+    label(40, 45, "PRIVATE   /   Aggregate data only", 10, teal, True)
+    label(572, 45, "1 / 1", 10, gray, right=True)
     pdf.save()
     return output.getvalue()
 

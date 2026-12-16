@@ -50,6 +50,9 @@ with sync_playwright() as p:
         assert download.value.path().read_bytes().startswith(b"%PDF")
         pages = PdfReader(str(download.value.path())).pages
         assert len(pages) == 1
+        if "--contrast" in sys.argv:
+            from check_layout import verify_page
+            verify_page(pages[0])
         contents = pages[0].extract_text()
         assert "SYNTHETIC DEMO" in contents and "Received 128 KiB/s" in contents
         print(width,"passed")
@@ -110,6 +113,10 @@ with sync_playwright() as p:
         page.goto("http://127.0.0.1:8765/")
         expect(page.locator("#failed")).to_have_text("11")
         assert page.evaluate("matchMedia('(forced-colors: active)').matches")
+        tree = page.locator("main").aria_snapshot()
+        for landmark in ('heading "Security overview"', 'checkbox "Pause automatic refresh"',
+                         'table "Recent security events"', 'link "Download PDF summary"'):
+            assert landmark in tree, landmark
         page.keyboard.press("Tab")
         expect(refresh).to_be_focused()
         assert refresh.evaluate("e => getComputedStyle(e).outlineWidth") == "3px"

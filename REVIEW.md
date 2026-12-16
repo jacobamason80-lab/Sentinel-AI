@@ -254,3 +254,12 @@ No real model or production logs used. Next check installed Start menu launch an
 ### 2026-12-16 UTC · Keyboard and shortcut regression coverage
 
 Added an installed Start menu demo shortcut test, simulated permission denial and keyboard recovery, accessible table names and focus checks for Refresh and Explain. Linux passed 116 tests with three platform skips and Node rendering checks passed. Windows checks pending. No sign-off.
+
+### 2026-12-16 20:48:03 UTC · Shortcut and keyboard checks PASS · final QA open
+
+[Windows run 5](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49900556540) on 88f3e226c7b035598d80c99329da103905ef388f passed all 119 source tests and the installed lifecycle checks. The Start menu Synthetic demo shortcut launched the installed executable on Server 2022. Checked the listener owner, loopback binding and synthetic counts. Chromium verified table names, focus retention, unknown counts and unavailable actions during simulated permission denial, then keyboard recovery. Model retry used a stub. Downloaded artifact 17048080874 passed archive, installer and performance verification.
+
+* ZIP SHA-256 96f404c9994867d94dca496c6ee6ee7d3d42873ab4e15bc896326c4a47aecb3c
+* SentinelAI-Preview.exe SHA-256 d2ce666589d3fd2bebbed05d7ff9345dacf904deb3b6b635b9ce430c1e7eb54c
+
+Shortcut validation did not observe the default browser window. Permission denial was an intercepted snapshot, not a live Security channel. Next verify standard-user behavior in isolation, desktop accessibility and browser launch, then reconcile integrations and repeat release checks against a durable final package. No sign-off.

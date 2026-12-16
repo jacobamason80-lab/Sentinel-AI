@@ -202,8 +202,12 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-16
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49888837674/artifacts/17042705325) while signed into GitHub. The artifact expires December 30, 2026 at 19:51 UTC. Check [run 4](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49888837674) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49900556540/artifacts/17048080874) while signed into GitHub. The artifact expires December 30, 2026 at 20:48 UTC. Check [run 5](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49900556540) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
 The hosted Windows smoke test runs check_model_ui.py after the clean install. It starts the installed demo with --ollama and a temporary simulated model on loopback port 11434. The fixture checks the exact aggregate prompt, service failure, incomplete response, keyboard retry, literal text rendering and PDF availability. No model download or real event data is required. Use a disposable runner with ports 8765 and 11434 free. This does not validate a real model.
+
+### Keyboard use and permission recovery
+
+Use Tab to reach Refresh and Enter to refresh. Refresh and Explain keep keyboard focus while waiting and ignore repeated activation until ready. Each table has an accessible name. If Security log access is denied, the dashboard shows unknown counts and hides the PDF and explanation actions. After authorized access is restored, refresh for a new sample after the next minute boundary. Use Synthetic demo to explore without log access.

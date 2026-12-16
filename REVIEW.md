@@ -48,3 +48,177 @@ Local change 0b85375. Reproduced UnicodeEncodeError on malformed model output. A
 ## 2026-12-13 11:45 UTC · historical analytics · OPEN
 
 Local source f15ff6a. Linux synthetic checks passed (28 Python tests and simulated DOM). Tested rolling-window boundaries, overlapping writes, permission gaps, zero versus absent readings and demo isolation. Extended keyboard and narrow-screen checks for 24 hourly rows. Chromium unavailable here, so browser layout and interactions remain unverified. GitHub repository lookup returned 404. Next confirm private access, reconcile remote history, push and run Windows packaging and QA. No installer or final sign-off.
+
+## 2026-12-13 12:44 UTC · upgrade preparation · OPEN
+
+Local source a7089d9. Linux synthetic tests passed (29 Python and simulated DOM). Exported the pinned baseline from Git, verified ZIP integrity, app ID, old version, identical requirements and workflow YAML structure. Negative tests rejected changed, identical and same-revision upgrade evidence. No PowerShell or Windows execution. No installer built. Private repository lookup still returned 404. Preserve baseline ancestry during sync, run the private workflow, verify both hashes and perform desktop QA before sign-off.
+
+## 2026-12-13 13:44 UTC · local traffic · OPEN
+
+Source db7aaa2. Passed 34 Linux Python tests and simulated DOM checks. Synthetic adapters exercised rate and error arithmetic, gaps, changes, resets, denial, recovery, demo isolation, repeated reads and adapter-name exclusion from JSON and SQLite. Added a browser assertion for the installed demo. No live adapter validation or Windows run. Private GitHub retrieval still returned 404. Next verify access, sync history and run the Windows preview and desktop checks. No artifact or sign-off.
+
+## 2026-12-13 14:44 UTC · history recovery · OPEN
+
+Source cef09d9. Reproduced an hourly aggregation TypeError with a text count. Added pre-write validation within the SQLite transaction. Linux tests passed (40 Python tests plus simulated DOM checks). Synthetic malformed rows, unexpected schema, future version, unrelated tables and corrupt file remained byte-identical. Current sample and PDF survived invalid history. History resumed on the next sample after fixture correction. Thirty updates over 10,080 synthetic minutes had a median of 7.12 ms on Linux. Windows performance is unverified. GitHub returned 404. Next sync full history privately, run the Windows workflow and complete desktop QA. No release artifact or sign-off.
+
+## 2026-12-13 15:44 UTC · private source transfer · OPEN
+
+Local implementation 2b7876c. Real local bare Git repositories and simulated GitHub metadata tested first transfer, duplicate avoidance, ancestry, conflicting work and rejected public, forked, wrong-owner and unwritable destinations. GitHub lookup returned 404, connected browser unavailable and CLI unsigned in. No live repository creation or verified GitHub push. Next verify private access, transfer the complete bundle and run Windows packaging and desktop QA. Final sign-off pending.
+
+## 2026-12-13 16:44 UTC · refresh accessibility and PDF status · OPEN
+
+Local source 0981f39. Reproduced a previous PDF success message persisting on a newer sample. Simulated DOM regression checks passed for clearing stale messages, delayed failures, pausing during an automatic refresh, explicit refresh and resume. All 43 Linux Python tests passed. Extended Playwright keyboard checks compile but remain unexecuted because Chromium is missing. GitHub returned 404. Next verify private sync and run the installed Windows suite including keyboard navigation. Installer and final QA remain unverified.
+
+## 2026-12-13 17:46 UTC · PDF coverage and network health · OPEN
+
+Local source 0a81e47. All 46 Linux Python tests passed, including parsing a selected synthetic export, capped totals, missing counters, eight dates, omitted account and revision fields and unavailable history. Inspected a rendered synthetic page with seven-digit totals and eight rows. Simulated DOM checks passed. The extended Playwright download checks compile. Chromium executable missing, so browser downloads remain unverified. Private GitHub access remains unavailable. Next verify private sync, build the Windows installer and check downloads at all three widths on Windows. No installer or final sign-off yet.
+
+## 2026-12-13 18:44 UTC · Windows preview verification · OPEN
+
+Local source 5fae0a3. Reproduced acceptance of an extra DLL in a synthetic installation tree. The updated verifier rejects extra DLLs, stale UI scripts and misplaced or duplicate uninstallers while retaining the fixture files. All 47 Linux Python tests and simulated DOM checks passed. Added shortcut mode and uninstall cleanup assertions to the Windows smoke script. PowerShell, real shortcuts, Chromium downloads, the installer lifecycle and final QA remain unverified. GitHub returned 404 and the connected browser was unavailable. Next verify private access, sync history and run Windows preview checks.
+
+## 2026-12-13 19:44 UTC · Performance evidence · OPEN
+
+Source 33546a8. Isolated Linux source process with synthetic data over loopback. One warmup followed by 100 dashboard reads (p95 1.784 ms, maximum 2.120 ms) and five PDFs (maximum 6.587 ms). Total 0.149 s elapsed, 0.11 server CPU seconds. RSS rose from 47,026,176 to a sampled maximum of 47,685,632 bytes. Short run only. All 49 Python tests and simulated DOM checks passed, including refusal of a simulated live sample and invalid PDF. No Windows performance or rendering conclusion. GitHub lookup returned 404 and connected browser unavailable. Next sync private history, execute Windows preview, inspect both performance records and complete installed QA. No sign-off.
+
+## 2026-12-13 20:44 UTC · Overlapping history recovery · OPEN
+
+Local source 029c7e6. Reproduced loss of 11 failures and one lockout on an empty reread in isolated SQLite. Regression cases cover restart, database lock recovery, reduced counts in either category, late arrivals, duplicate reads, PDF warning and suppressed AI advice. Simulated DOM verified the warning and SOL handoff. All 52 Linux Python tests passed. Synthetic events only. Prior overwritten counts cannot be recovered. GitHub returned 404 and the connected browser was unavailable. Next verify private sync, build the updated installer and test upgrade, log coverage and final QA on Windows. No sign-off.
+
+## 2026-12-13 21:44 UTC · Windows shortcut handoff · OPEN
+
+Local implementation 74dfcd4. A real Linux Uvicorn listener accepted HTTP requests for the home page and synthetic snapshot from a simulated browser callback. Five new unit tests cover successful handoff, occupied port, wrong or inactive listener, unavailable browser and manual mode. All 57 Linux Python tests and simulated DOM checks passed. Updated the shortcut assertions for candidate and baseline. Windows shell launch, installed shortcuts, Chromium, upgrades and desktop QA remain unverified. GitHub returned 404 and the connected browser was unavailable. Next sync private history, rebuild on Windows and confirm that the demo shortcut opens synthetic mode and stops cleanly. No final sign-off.
+
+## 2026-12-13 22:44 UTC · Event window accuracy · OPEN
+
+Source 95f2066. Inspection found an end time one millisecond early, excluding finer timestamps before the cutoff. The revised query filters out the exact end before limiting results. Linux tests passed for adjacent synthetic windows and fixture isolation. Overall 59 passed and two Windows PowerShell fixture tests skipped. Simulated DOM tests passed. Pending Windows fixtures cover the last 100 ns tick and a full sample with an additional next-window event. No live log access or Windows execution here. GitHub returned 404 and the connected browser was unavailable. Next sync private history, build and verify on Windows including the two fixtures and installed QA. No final sign-off.
+
+## 2026-12-13 23:44 UTC · History preservation · OPEN
+
+Source 8d56f8f. Two synthetic tests reproduced acceptance of a foreign SQLite application ID and an implicit UNIQUE ON CONFLICT REPLACE index before the fix. Both now reject writes and preserve fixture bytes. The 0.1.0 table definition still accepts new readings alongside saved history. Linux suite 62 passed, two Windows-only tests skipped. Simulated dashboard checks passed. No Windows installer tested or signed off. GitHub returned 404 and connected browser access failed. Next sync private history and run Windows packaging, lifecycle checks and full review.
+
+## 2026-12-14 00:44 UTC · Duplicate launch · OPEN
+
+Source 51ba558. A real Linux subprocess with synthetic data exited with startup code 3 on an occupied ephemeral loopback port. The original test socket still accepted a connection. Simulated browser handoff and dashboard checks passed. Python suite 63 passed, two Windows tests skipped. Packaged duplicate launch, process ownership and subsequent demo reads and PDF exports are scripted for clean setup and upgrade, pending Windows execution. Private GitHub returned 404 and the connected browser was unavailable. Next sync history, run the installer workflow and review the resulting package. No release sign-off.
+
+## 2026-12-14 01:44 UTC · Model response integrity · OPEN
+
+Source 27f03ed. Three synthetic cases reproduced partial advice before the fix (missing completion flag, token cutoff and 901 characters). All now fall back. A stalled loopback fixture using a shortened timeout released the model slot and subsequent explanation and PDF requests passed. Linux 65 passed, two Windows tests skipped. Simulated dashboard checks passed. No real model or packaged Windows test. Private GitHub returned 404 and the connected browser was unavailable. Next sync privately, build on Windows and verify the installer and optional model integration during full QA. No sign-off.
+
+## 2026-12-14 02:43 UTC · Private transfer validation · OPEN
+
+Source 7d80af4. Temporary local Git repositories reproduced a push-only URL rewrite and failure to resume an older checkpoint. The revised helper refuses redirects before transfer, rechecks remote references, advances only verified prior main history, preserves other branches and skips repeat pushes. Seven transfer tests with simulated GitHub metadata passed. Linux suite 69 passed, two Windows tests skipped. Simulated dashboard checks passed. No real push performed. GitHub returned 404, GitHub CLI lacked sign-in and connected browser access failed. Next restore private access and verify the pushed revision, Windows installer and full QA. No sign-off.
+
+## 2026-12-14 03:44 UTC · History lock recovery · OPEN
+
+Source 130c0f8. A second SQLite connection held a real write lock on synthetic history in Linux. Preserved the unavailable label after a regression test caught its omission. Confirmed unchanged database bytes during contention, visible current counts, recovery on the next simulated minute, 17 distinct stored minutes and busy warning on the affected PDF only. Linux 70 passed, two Windows tests skipped. Simulated dashboard checks passed. GitHub returned 404 and the connected browser was unavailable. Next sync privately, build the Windows installer and repeat recovery and full QA on Windows. No sign-off.
+
+## 2026-12-14 04:45 UTC · SOL ticket compatibility · OPEN
+
+Source 46bb5b3. Linux tests passed (70 passed, two Windows skips). Simulated DOM descriptions for normal, capped, denied and conflicting readings matched expected aggregate-only text and survived a real temporary SQLite round trip via SOL 025ce3c tickets.py. No Chromium executable available. GitHub returned 404 and the connected browser was unavailable. Next sync privately, build the Windows preview and verify manual copy and reopen on the installed apps. Full Windows review and release sign-off outstanding.
+
+## 2026-12-14 05:44 UTC · Local explanation display · OPEN
+
+Source 721b10d. Five synthetic replies containing control characters or direction formatting initially returned HTTP 200. After correction all five returned 503 without echoing the input. A valid multiline Unicode reply succeeded immediately afterward. Linux 71 passed, two Windows skips. Simulated DOM error, retry and stale response checks passed. Live Ollama and desktop browser still unverified. GitHub returned 404 and connected browser access failed. Next sync private history, build and test the Windows installer, and complete Windows QA before sign-off.
+
+## 2026-12-14 06:44 UTC · Windows preview evidence · OPEN
+
+Source e047d1f. Four synthetic missing or empty uninstall component cases initially passed incorrectly and now fail verification. Missing, mismatched and inconsistent performance fixtures rejected. Two simulated phases against a Linux demo listener exercised 200 measured reads and ten PDFs with fixture installer metadata. Both report hashes verified. Linux 73 passed, two Windows skips. Simulated DOM and four SOL ticket round trips passed. GitHub returned 404 and connected browser unavailable. Next sync privately, run the actual Windows build and upgrade checks, and complete desktop QA. No Windows artifact or final sign-off verified.
+
+## 2026-12-14 07:44 UTC · Monitoring gaps · OPEN
+
+Source 63d2cf1. Linux 77 passed, two Windows skips. Synthetic tests cover missing vs zero readings, UTC midnight, tied edge gaps, denied reads and SQLite backfill. Verified one-page demo PDF text and bounds between coverage and table header. Simulated DOM passed. Chromium assertion added but unexecuted. GitHub returned 404 and connected browser unavailable. Next sync privately, verify the installed UI and PDF on Windows, then finish desktop QA. No release sign-off.
+
+## 2026-12-14 08:44 UTC · Clock change recovery · OPEN
+
+Source f3d9fe9. A simulated eight-day forward jump after one minute altered SQLite history before the fix. Verified unchanged bytes across forward, backward and mid-sample jumps, PDF warning, blocked model requests, recovery and normal retention with matched elapsed time. Linux 79 passed, two Windows skips. Three-minute tolerance is local to this process and cannot verify startup time. GitHub returned 404 and connected browser unavailable. Next sync privately and test installation, sleep and clock recovery on isolated Windows before final review. No sign-off.
+
+## 2026-12-14 09:44 UTC · Restart time consistency · OPEN
+
+Source cea49a2. Before correction, simulated earlier restarts changed saved history and doubled fixture totals. Verified unchanged SQLite bytes with 60-second and one-hour rollbacks, PDF warnings, permission denial, explanation suppression, recovery and rejection of unfinished minutes. Linux 82 passed, two Windows skips. Forward startup time errors remain indistinguishable from inactivity. GitHub returned 404 and browser unavailable. Next sync privately and test the installed Windows app and restart behavior before final QA. No sign-off.
+
+## 2026-12-14 10:44:03 UTC · Sample expiry regression · OPEN
+
+Source 3f2fcb5. A simulated stalled clock kept an expired PDF available. Linux synthetic tests now verify access one second before expiry, rejection at expiry for PDF and explanation, no model call, and successful refresh. 83 tests passed and two Windows checks skipped. GitHub returned 404 and connected browser access failed. Next sync privately, build and test the Windows installer and verify timing on Windows. Final QA and sign-off remain open.
+
+## 2026-12-14 11:44:17 UTC · PDF export recovery · OPEN
+
+Source d4ef879. Reproduced a successful download of an HTML error in the simulated dashboard. Rejected wrong type, bad header and truncated PDF, then accepted the FastAPI demo PDF. Linux 84 passed, two Windows skips. Browser test compiled only. Chromium launcher lacks its binary. GitHub returned 404 and connected browser unavailable. Next sync privately and verify retry on installed Windows app. Installer and final review pending, no sign-off.
+
+## 2026-12-14 12:44:34 UTC · Performance report privacy · OPEN
+
+Source fed9722. Synthetic tests reproduced acceptance of extra event and account fields before correction. Both simulated phases now accept measured demo reports and reject malformed evidence. Linux 85 passed, two Windows skips. GitHub returned 404 and connected browser unavailable. Next sync privately and validate actual Windows installer performance and upgrade artifacts. No final sign-off.
+
+## 2026-12-14 13:44:18 UTC · Upgrade history compatibility · OPEN
+
+Source d1e124f. Verified against synthetic SQLite created by pinned 5d593b4 source on Linux. Misplaced minute previously passed totals, now rejected. Reopen, replay, UTC midnight and original digest checks passed. 87 passed, two Windows skips. GitHub returned 404 and connected browser unavailable. Next sync privately, run Windows installer upgrade and verify the installed app before final review. No sign-off.
+
+## 2026-12-14 14:44:26 UTC · Security channel completeness · OPEN
+
+Source 030e472. Reproduced false quiet and incomplete samples with mocked PowerShell output. Verified unknown counts, no new SQLite rows, and recovery with 15 confirmed quiet minutes. Linux 89 passed, three Windows PowerShell checks skipped. GitHub returned 404 and connected browser unavailable. Next sync privately and test PowerShell framing and installed dashboard on Windows. Installer and final review outstanding. No sign-off.
+
+## 2026-12-14 15:44:28 UTC · Launch mode selection · OPEN
+
+Source d979d10. Reproduced --l selecting live mode with server execution mocked. Tested default demo, all explicit live and model combinations, six invalid inputs and console privacy. Linux 91 passed, three Windows tests skipped. Added candidate installer argument rejection check pending Windows execution. GitHub returned 404 and connected browser unavailable. Next sync privately, build on Windows and verify installed launch behavior. No final sign-off.
+
+### 2026-12-14 UTC · Window dates
+
+Source 74453ab. Synthetic midnight rollover passed in simulated DOM and extracted PDF text. Disconnect and recovery passed in simulated DOM. Linux suite 92 passed, 3 Windows skips. Chromium layout checks added but unexecuted. Next verify private sync, build the Windows preview and check narrow screens and installed behavior. No final sign-off.
+
+### 2026-12-14 UTC · Download integrity
+
+Source 5f4dfe9. Linux 95 passed, three Windows skips. Synthetic ZIP checks covered matching data, wrong run, revision or digest, changed installer, missing and altered measurements, duplicate JSON keys and unexpected paths. No Windows installer executed. Next sync privately, build on Windows and verify the actual download against Actions metadata before final QA. No final sign-off.
+
+### 2026-12-14 UTC · Event ordering and input checks
+
+Source 6f34e10. Reproduced an omitted lockout in synthetic row 2001 and acceptance of malformed digits. Added timestamp ordering within the capped batch, stable ties and strict field and separator checks. Linux 98 passed, three Windows skips. Older batches remain unobserved. GitHub access still unavailable. Next verify private sync, Windows PowerShell fixtures, installer and desktop QA. No final sign-off.
+
+### 2026-12-14 UTC · History preservation
+
+Source b290042. Reproduced pruning of a synthetic AUTOINCREMENT lookalike. Four schema variants and an orphan SQLite sequence now remain byte-identical. Baseline 5d593b4 Python writer to candidate and reopen passed with 30 minutes, 22 failures and two lockouts. Linux 100 passed, three Windows skips. Exact schema copies cannot be distinguished. Next sync privately and verify installed Windows upgrade and final QA. No final sign-off.
+
+### 2026-12-14 UTC · Local explanation integrity
+
+Source abf2f2d. Reproduced HTTP 206 and conflicting done flags accepted as complete. Synthetic loopback checks reject six malformed response cases, preserve PDF access and recover on valid JSON. Linux 101 passed, three Windows skips. No live model or Windows installer tested. Next sync privately, verify Windows build and test with local Ollama before final QA. No final sign-off.
+
+### 2026-12-14 UTC · Sample expiry
+
+Source 4be7515. A synthetic clock advance of 121 seconds followed by a 100-second rollback revived expired PDF requests in both test paths. Direct expiry and expiry during refresh now reject stale PDF and explanation requests, avoid model calls and allow fresh PDF downloads. Linux 102 passed, three Windows skips. Next verify private GitHub sync, Windows package and live integrations. Final QA remains open.
+
+### 2026-12-14 UTC · Preview evidence validation
+
+Source 22cfc6b. Synthetic archive tests reproduced 16 incorrect acceptances before the fix. All now reject invalid evidence, including missing upgrade coverage, identical baseline and candidate hashes, invalid UTC dates and unexpected approval fields. Linux 103 passed, three Windows skips. No real installer tested. Next sync privately, verify the Windows workflow and live integrations, then complete final QA. Sign-off pending.
+
+### 2026-12-14 UTC · Dashboard response handling
+
+Source 178aa7d. Reproduced a simulated HTTP 206 triggering a PDF download. Simulated DOM checks now reject 206 and 202 across snapshots, PDFs and explanations, check redirect policy and exercise recovery. Linux 103 passed, three Windows skips. Four isolated SOL notes matched. Browser regression added but Chromium unavailable locally. Next sync privately and run the Windows preview, then verify live integrations and final QA. No sign-off.
+
+### 2026-12-15 UTC · Alert accessibility
+
+Source d0e691e. Simulated DOM checks cover source labels, repeated alerts, incomplete coverage and return to normal. CSS luminance ratios for missing-hour stripes increased from 2.63 and 1.95 to 5.95 and 4.398 against the card and grid respectively. Linux 104 passed, three Windows skips. Four isolated SOL handoffs passed. Next verify private GitHub sync, Windows installer, browser and screen reader behavior, live integrations and full QA. No final sign-off.
+
+### 2026-12-15 UTC · Capped readings
+
+Source a2881c0. Synthetic capped samples now distinguish unknown totals from complete zero counts. Inspected rendered one-page PDF with eight date rows. Both missing event types covered in PDF and simulated dashboard tests. Five simulated notes matched in isolated SOL ticket storage. Linux 105 passed, three Windows skips. Next verify private GitHub sync and packaged Windows behavior, live accessibility and Ollama before full review. No sign-off.
+
+### 2026-12-15 UTC · Network readings
+
+Source fafcad6 and ada1bdd. Synthetic tests reproduced an invalid link flag interrupting collection and a rate spanning an active adapter count change. Invalid flags now show unknown and stable readings restore rates after a change. Eight traffic tests passed. Same-count active adapter swaps may be invisible. Next verify private sync, actual Windows packaging and adapter behavior, live accessibility and Ollama, then full QA. No sign-off.
+
+### 2026-12-15 UTC · Dashboard response validation
+
+Source d797b51. Reproduced a download despite incompatible response metadata in a simulated DOM. Added media type, range, count and explanation checks. Both ExportContract tests passed with FastAPI test responses, including synthetic demo, permission denial, capped readings and a generated PDF. No live browser or Windows verification here. Next sync privately, build and test on Windows, verify accessibility and integrations, then complete final QA. No sign-off.
+
+### 2026-12-15 UTC · Preview performance evidence
+
+Source 98ffd8b. Reproduced five truncated HTTP 206 responses counted as successful PDF requests using mock transport. All five performance tests passed after correction, covering incomplete responses, mismatched windows and counts, plus FastAPI demo reads and generated PDFs. Parsing happens after timing. Linux source tests only. Next verify private sync, run the clean and upgrade Windows installer workflow, then complete desktop, integration and final review checks. No sign-off.
+
+### 2026-12-15 UTC · Windows test completeness
+
+Source 777212d. Three local regression tests passed. A synthetic skipped test returned success in ordinary unittest but failed the packaging check. Non-Windows execution correctly refused. Private GitHub sync, real Windows suite, packaged setup and upgrade, browser accessibility, live integrations and final QA still pending. No sign-off.
+
+### 2026-12-16 UTC · Public source migration
+
+Local checkpoint a093a3f reviewed for sensitive material. Public upgrade fixture 4134a6b2fa167581c074415cc8ee4eec27d9ffdc carries the 0.1.0 source from 5d593b4 without its legacy workflow. Only the public history is used for upgrade builds and sync. Windows preview runs on main with read-only repository permissions. Next verify hosted tests, installer, upgrade and evidence, then complete desktop and integration checks. No sign-off.
+
+Linux synthetic rerun on migration source passed 115 tests with three platform skips. Node render checks passed and five simulated handoffs persisted in isolated SOL storage. FastAPI test client emitted an httpx deprecation warning.

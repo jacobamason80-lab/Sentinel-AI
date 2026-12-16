@@ -20,6 +20,51 @@ class Tests(unittest.TestCase):
         self.path = Path(folder.name) / "test.sqlite"
         self.client = TestClient(app.create_app(path=self.path), base_url=URL)
 
+    def test_expired_revision_stays_expired_after_clock_correction(self):
+        from types import SimpleNamespace
+        for via_snapshot in (False, True):
+            now = 864000
+            clock = SimpleNamespace(time=lambda: now, monotonic=lambda: 1)
+            with self.subTest(via_snapshot=via_snapshot), patch("app.time", clock), \
+                    patch("app.sample", lambda demo: monitor.sample(True, now)), \
+                    patch("app.explain", return_value="fixture") as model, \
+                    TestClient(app.create_app(ai=True), base_url=URL) as client:
+                params = {"revision": client.get("/snapshot").json()["revision"]}
+                now += 121
+                if via_snapshot:
+                    client.get("/snapshot")
+                else:
+                    self.assertEqual(client.get("/report.pdf", params=params).status_code, 409)
+                now -= 100
+                self.assertEqual(client.get("/report.pdf", params=params).status_code, 409)
+                self.assertEqual(client.post("/explain", params=params,
+                                 headers={"x-sentinel": "local"}).status_code, 409)
+                model.assert_not_called()
+                fresh = client.get("/snapshot").json()["revision"]
+                self.assertNotEqual(fresh, params["revision"])
+                self.assertEqual(client.get("/report.pdf", params={"revision":fresh}).status_code, 200)
+
+    def test_stalled_clock_cannot_extend_sample_lifetime(self):
+        from types import SimpleNamespace
+        now, elapsed = 864030, 0
+        clock = SimpleNamespace(time=lambda: now, monotonic=lambda: elapsed)
+        with patch("app.time", clock), patch("app.sample", lambda demo: monitor.sample(True, now)), \
+                patch("app.explain", return_value="fixture") as model, \
+                TestClient(app.create_app(ai=True), base_url=URL) as client:
+            first = client.get("/snapshot").json()
+            params = {"revision": first["revision"]}
+            elapsed = 89
+            self.assertEqual(client.get("/report.pdf", params=params).status_code, 200)
+            elapsed = 90
+            self.assertEqual(client.get("/report.pdf", params=params).status_code, 409)
+            self.assertEqual(client.post("/explain", params=params,
+                                         headers={"x-sentinel":"local"}).status_code, 409)
+            model.assert_not_called()
+            second = client.get("/snapshot").json()
+            self.assertNotEqual(first["revision"], second["revision"])
+            self.assertEqual(client.get("/report.pdf", params=params).status_code, 409)
+            self.assertEqual(client.get("/report.pdf", params={"revision":second["revision"]}).status_code, 200)
+
     def test_rolling_hours(self):
         start = 86400 + 300
         end = start + 86400
@@ -41,6 +86,24 @@ class Tests(unittest.TestCase):
         self.assertEqual(hours[-1][1:], [11,1,15])
         self.assertTrue(all(row[3] == 0 for row in hours[:-1]))
         self.assertFalse(self.path.exists())
+
+    @patch("monitor.windows_events", return_value=("OK", []))
+    @patch("monitor.psutil.net_if_stats", return_value={"fixture": Mock(isup=True)})
+    @patch("monitor.psutil.net_io_counters")
+    def test_cached_traffic(self, counters, stats, events):
+        counters.side_effect = [{"privateAdapter": Mock(bytes_recv=n, bytes_sent=0, errin=0, errout=0)}
+                                for n in (0, 61440)]
+        client = TestClient(app.create_app(False, path=self.path), base_url=URL)
+        with patch("app.time.time", return_value=864000):
+            first = client.get("/snapshot").json()
+            self.assertIn("reason", first["traffic"])
+            self.assertEqual(client.get("/snapshot").json(), first)
+            self.assertEqual(counters.call_count, 1)
+        with patch("app.time.time", return_value=864060):
+            second = client.get("/snapshot").json()
+            self.assertEqual(counters.call_count, 2)
+            self.assertNotIn("privateAdapter", str(second))
+            self.assertNotIn(b"privateAdapter", self.path.read_bytes())
 
     def test_window(self):
         rows = [(4625,t) for t in (99,100,101,102,103,1000)] + [(9999,555)]
@@ -69,16 +132,22 @@ class Tests(unittest.TestCase):
 
     def test_ai(self):
         client = TestClient(app.create_app(ai=True), base_url=URL)
-        with patch("app.httpx.Client") as factory:
-            post = factory.return_value.__enter__.return_value.stream
+        with patch("app.httpx.AsyncClient") as factory:
+            post = factory.return_value.__aenter__.return_value.stream = Mock()
             post.side_effect = httpx.ConnectError("private")
             self.assertEqual(client.post("/explain").status_code,403)
             self.assertIn("unavailable", client.post("/explain",headers={"x-sentinel":"local"}).json()["text"])
             self.assertNotIn("events",str(post.call_args))
             post.side_effect = None
-            reply = post.return_value.__enter__.return_value
-            reply.headers = {}
-            reply.iter_raw.return_value = [b'{"response":"sample"}']
+            from unittest.mock import MagicMock
+            post.return_value = MagicMock()
+            reply = post.return_value.__aenter__.return_value
+            reply.raise_for_status = Mock()
+            reply.status_code = 200
+            reply.headers = {"content-type": "application/json"}
+            async def chunks():
+                yield b'{"response":"sample","done":true}'
+            reply.aiter_raw = chunks
             self.assertEqual(app.explain(monitor.sample(True)),"sample")
 
     @patch("monitor.psutil.net_if_stats",side_effect=PermissionError)
@@ -114,10 +183,10 @@ class Tests(unittest.TestCase):
     @patch.dict("os.environ", {"SystemRoot":"fake"})
     @patch("monitor.subprocess.run")
     def test_channel(self, run):
-        run.return_value = Mock(returncode=0, stdout=b"4625,100\r\n4740,102\r\n")
+        run.return_value = Mock(returncode=0, stdout=b"4625,100\r\n4740,102\r\nEND,2\r\n")
         self.assertEqual(monitor.read_channel(900),("OK",[(4625,100),(4740,102)]))
         self.assertIn("Get-WinEvent",run.call_args.args[0][-1])
-        run.return_value.stdout = b"4625,100\n"*2001
+        run.return_value.stdout = b"4625,100\n"*2001 + b"END,2001\n"
         state, rows = monitor.read_channel(900)
         self.assertTrue(state.startswith("Limited"))
         self.assertEqual(len(rows),2000)
@@ -190,7 +259,9 @@ class Tests(unittest.TestCase):
                 db.rollback()
         with patch("app.time.time",return_value=864120):
             restored = c.get("/snapshot").json()
-            self.assertEqual(restored["storage"],"Rolling 7 days")
+            self.assertEqual(restored["storage"], app.RETAINED)
+            self.assertEqual(sum(row[1] for row in restored["days"]), 11)
+            self.assertEqual(sum(row[2] for row in restored["days"]), 1)
             self.assertEqual(sum(row[3] for row in restored["days"]),17)
 
     def test_corruption_preserved(self):
@@ -228,7 +299,7 @@ class Tests(unittest.TestCase):
     @patch("monitor.subprocess.run")
     def test_out_of_window_channel_data_rejected(self, run):
         for stamp in (99,1000):
-            run.return_value = Mock(returncode=0,stdout=f"4625,{stamp}\n".encode())
+            run.return_value = Mock(returncode=0,stdout=f"4625,{stamp}\nEND,1\n".encode())
             self.assertEqual(monitor.read_channel(1000),("Security log unavailable",[]))
-        run.return_value = Mock(returncode=0,stdout=b"4625,100\n4740,999\n")
+        run.return_value = Mock(returncode=0,stdout=b"4625,100\n4740,999\nEND,2\n")
         self.assertEqual(monitor.read_channel(1000)[0],"OK")

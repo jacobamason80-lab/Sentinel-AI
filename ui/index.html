@@ -6,13 +6,19 @@
 <main><section class="row"><div><small>ENDPOINT &nbsp; / &nbsp; OVERVIEW</small>
 <h1>Security overview</h1><span id="stamp">Waiting for first sample</span></div>
 <button id="refresh">↻ &nbsp; Refresh</button></section>
+<label><input type="checkbox" autocomplete="off" id="pause"> Pause automatic refresh</label>
+<span id="paused" role="status"></span>
 <p role="status" id="status">Loading local data…</p>
+<div id="alertChanges" role="status" aria-atomic="true"></div>
 <div id="panel" hidden>
 <section class="cards">
 <article><small>Failed sign-ins</small><strong id="failed"></strong>Event 4625 · last 15 min</article>
 <article><small>Account lockouts</small><strong id="locked"></strong>Event 4740 · last 15 min</article>
 <article><small>Interfaces up</small><strong id="links"></strong>Includes virtual adapters</article>
 </section>
+<article><h2>Local traffic</h2>
+<p id="traffic"></p><small>Reported counters including virtual links · traffic may be counted twice</small>
+</article>
 <section class="split"><article><h2>Authentication activity</h2>
 <p id="coverage" hidden></p><div id="timeline"><p>Last 15 minutes · oldest first</p><div id="chart" aria-hidden="true"></div>
 <p><b>●</b> Failed sign-ins &nbsp; <em>●</em> Lockouts</p>
@@ -24,11 +30,11 @@
 <article><h2>Recent security events</h2><p>Latest 10 matching events · identifiers omitted</p>
 <table><thead><tr><th>UTC</th><th>ID</th><th>Activity</th></tr></thead><tbody id="events"></tbody></table></article>
 <article><h2>Observed history</h2><p id="storage"></p>
-<section id="trend"><h3>Last 24 hours</h3><p id="observed"></p>
+<section id="trend"><h3>Last 24 hours</h3><p id="observed"></p><p id="gap"></p>
 <div id="hourChart" aria-hidden="true"></div>
 <p><b>●</b> Failed sign-ins · <em>●</em> Lockouts · Stripes mark gaps · Dotted tops mark partial hours</p>
 <details><summary>Hourly totals and coverage</summary>
 <p>Each hour starts at the UTC time shown. A dash means no readings.</p>
 <table><thead><tr><th>Start UTC</th><th>Failed</th><th>Locked</th><th>Minutes</th></tr></thead><tbody id="hours"></tbody></table>
 </details></section><h3>Daily totals</h3><table><thead><tr><th>UTC day</th><th>Failed</th><th>Locked</th><th>Minutes</th></tr></thead><tbody id="days"></tbody></table><p>Missing minutes are unknown. Only observed intervals count.</p><a href="/report.pdf" id="pdf">Download PDF summary</a><p role="status" id="exportStatus"></p></article>
-</div><footer>Local only · Read-only monitoring · Refreshes every minute while visible</footer></main></body></html>
+</div><footer>Local only · Read-only monitoring · Automatic refresh runs every minute while visible unless paused</footer></main></body></html>

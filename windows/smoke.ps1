@@ -5,13 +5,50 @@ $dir = "$env:LOCALAPPDATA\Programs\SentinelAI"
 $data = "$env:LOCALAPPDATA\SentinelAI"
 if ((Test-Path $data) -or (Test-Path $dir)) { throw "Expected a fresh machine" }
 if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw "Port busy" }
-function Install-Preview {
-    $result = Start-Process "dist\SentinelAI-Preview.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+$baseline = Join-Path $env:RUNNER_TEMP "sentinel-baseline"
+$priorSetup = Join-Path $baseline "dist\SentinelAI-Preview.exe"
+$priorHash = (Get-FileHash $priorSetup).Hash
+$versionKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelAI.LocalDashboard_is1"
+if (Test-Path $versionKey) { throw "Existing installation record" }
+$programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)
+if (!$programs) { throw "Start menu unavailable" }
+$menu = Join-Path $programs "Sentinel AI"
+if (Test-Path $menu) { throw "Existing Start menu folder" }
+function Test-Shortcuts {
+    $shell = New-Object -ComObject WScript.Shell
+    $browserFlag = if ((Get-ItemPropertyValue -Path $versionKey -Name DisplayVersion) -eq "0.2.0") { "--open-browser" } else { "" }
+    $entries = @{"Synthetic demo" = $browserFlag; "Local monitoring" = ("--live " + $browserFlag).Trim()}
+    foreach ($name in $entries.Keys) {
+        $file = Join-Path $menu "$name.lnk"
+        if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing Start menu shortcut" }
+        $link = $shell.CreateShortcut($file)
+        if ($link.TargetPath -ne "$dir\SentinelAI.exe" -or $link.Arguments -cne $entries[$name]) {
+            throw "Wrong Start menu target or monitoring mode"
+        }
+    }
+}
+function Install-Preview($setup, $version) {
+    $result = Start-Process $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
     if ($result.ExitCode) { throw "Setup failed" }
+    if ((Get-ItemPropertyValue -Path $versionKey -Name DisplayVersion) -ne $version) { throw "Wrong installed version" }
 }
 function Test-InstalledPreview {
+    param([string]$Measurement)
+    Test-Shortcuts
     python verify_preview.py files
     if ($LASTEXITCODE) { throw "Installed payload mismatch" }
+    if ($Measurement) {
+        # Only candidate builds. Use a synthetic-mode flag even on regression.
+        $invalid = Start-Process "$dir\SentinelAI.exe" -ArgumentList "--oll" -WorkingDirectory $dir -PassThru
+        try {
+            if (!$invalid.WaitForExit(20000) -or $invalid.ExitCode -ne 2) {
+                throw "Expected shortened option to fail during argument parsing"
+            }
+        } finally {
+            if (!$invalid.HasExited) { $invalid.Kill(); $invalid.WaitForExit() }
+            $invalid.Dispose()
+        }
+    }
     $originalPath = $env:Path
     try {
         $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -30,6 +67,26 @@ function Test-InstalledPreview {
         if (!$ready) { throw "Demo unavailable" }
         $owner = (Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort 8765 -State Listen).OwningProcess
         if ($owner -ne $process.Id) { throw "Unexpected server process" }
+        if ($Measurement) {
+            # Launch only the synthetic demo. A second copy must fail without
+            # taking over the listener or disturbing the original process.
+            $duplicate = Start-Process "$dir\SentinelAI.exe" -WorkingDirectory $dir -PassThru
+            try {
+                if (!$duplicate.WaitForExit(20000)) { throw "Duplicate startup timed out" }
+                if ($duplicate.ExitCode -ne 3) { throw "Expected Uvicorn startup failure" }
+            } finally {
+                if (!$duplicate.HasExited) { $duplicate.Kill(); $duplicate.WaitForExit() }
+                $duplicate.Dispose()
+            }
+            $listeners = @(Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort 8765 -State Listen)
+            if ($process.HasExited -or $listeners.Count -ne 1 -or $listeners[0].OwningProcess -ne $process.Id) {
+                throw "Original dashboard lost its listener"
+            }
+            # The measurements below also require fresh demo reads and PDF exports.
+            $phase = if ($Measurement -eq "dist/performance-clean.json") { "clean" } else { "upgrade" }
+            python check_performance.py $process.Id $Measurement $phase $installerHash
+            if ($LASTEXITCODE) { throw "Performance evidence failed" }
+        }
         python check_ui.py
         if ($LASTEXITCODE) { throw "Browser checks failed" }
     } finally { if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() } }
@@ -39,19 +96,35 @@ function Test-PreservedHistory {
     if ($LASTEXITCODE) { throw "History check failed" }
 }
 $installerHash = (Get-FileHash "dist\SentinelAI-Preview.exe").Hash
-Install-Preview
-Test-InstalledPreview
+$candidate = (Resolve-Path "dist/SentinelAI-Preview.exe").Path
+Install-Preview $candidate "0.2.0"
+Test-InstalledPreview "dist/performance-clean.json"
 if (Test-Path "$data\history.sqlite") { throw "Demo opened live storage" }
-python verify_preview.py seed
-if ($LASTEXITCODE) { throw "Could not create isolated fixture" }
+$clean = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT /NORESTART" -PassThru -Wait
+if ($clean.ExitCode -or (Test-Path $menu) -or (Test-Path $versionKey) -or (Test-Path $dir) -or (Test-Path $data)) {
+    throw "Clean demo did not uninstall fully"
+}
+Install-Preview $priorSetup "0.1.0"
+Push-Location $baseline
+try {
+    Test-InstalledPreview
+    python verify_preview.py seed
+    if ($LASTEXITCODE) { throw "Baseline fixture failed" }
+} finally { Pop-Location }
+if ((Get-FileHash $priorSetup).Hash -ne $priorHash) { throw "Baseline changed" }
+
 $before = (Get-FileHash "$data\history.sqlite").Hash
-Install-Preview
+Install-Preview $candidate "0.2.0"
+Test-PreservedHistory
+Test-InstalledPreview "dist/performance-upgrade.json"
+Test-PreservedHistory
+Install-Preview $candidate "0.2.0"
 Test-PreservedHistory
 Test-InstalledPreview
 Test-PreservedHistory
 $result = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT /NORESTART" -PassThru -Wait
-if ($result.ExitCode -or (Test-Path "$dir\SentinelAI.exe") -or (Get-FileHash "$data\history.sqlite").Hash -ne $before) { throw "Uninstall check failed" }
+if ($result.ExitCode -or (Test-Path $menu) -or (Test-Path $versionKey) -or (Test-Path $dir) -or (Get-FileHash "$data\history.sqlite").Hash -ne $before) { throw "Uninstall check failed" }
 
 Test-PreservedHistory
-python verify_preview.py record --expected $installerHash
+python verify_preview.py record --expected $installerHash --baseline $priorSetup --prior-hash $priorHash
 if ($LASTEXITCODE) { throw "Evidence verification failed" }

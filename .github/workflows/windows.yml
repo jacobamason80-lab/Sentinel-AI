@@ -1,0 +1,39 @@
+name: Windows preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows.yml', '**.py', 'windows/**', 'ui/**', 'requirements.txt', 'check_render.cjs']
+permissions:
+  contents: read
+concurrency: sentinel-windows-preview
+jobs:
+  build:
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pyinstaller==6.16.0 playwright==1.55.0 pypdf==6.21.4
+      - run: python -m playwright install chromium
+      - run: python check_suite.py
+      - run: node check_render.cjs
+      - run: ./windows/build.ps1
+      - run: ./windows/baseline.ps1
+      - run: ./windows/smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sentinel-Preview-${{ github.sha }}
+          path: |
+            dist/SentinelAI-Preview.exe
+            dist/checks.json
+            dist/performance-clean.json
+            dist/performance-upgrade.json
+          if-no-files-found: error
+          retention-days: 14

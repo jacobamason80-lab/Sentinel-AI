@@ -17,8 +17,13 @@ class Fixture(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.server.requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        if getattr(self.server, "stall", False):
+            self.server.release.wait(5)
+            return
         self.send_response(self.server.status)
-        self.send_header("Content-Type","application/json")
+        self.send_header("Content-Type", getattr(self.server, "media", "application/json"))
+        if getattr(self.server, "ranged", False):
+            self.send_header("Content-Range", "bytes 0-44/80")
         self.send_header("Location","/redirected")
         self.end_headers()
         self.wfile.write(self.server.body)
@@ -48,10 +53,78 @@ class LocalModel(TestCase):
         self.assertNotIn("fixture-private",str(payload))
         self.assertFalse(payload["stream"])
 
+    def test_display_controls_and_recovery(self):
+        with TestClient(app.create_app(ai=True), base_url="http://127.0.0.1:8765") as client:
+            def ask(text):
+                self.server.body = json.dumps({"response":text,"done":True}).encode()
+                return client.post("/explain", headers={"x-sentinel":"local"})
+            for char in ("\x00", "\x1b", "\x85", "\u202e", "\u2066"):
+                with self.subTest(code=ord(char)):
+                    result = ask("fixture" + char + "private")
+                    self.assertEqual(result.status_code, 503)
+                    self.assertIn("unavailable", result.json()["text"])
+                    self.assertNotIn("private", result.text)
+            valid = "Check counts.\n\tReview café sign-ins."
+            result = ask(valid)
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json()["text"], valid)
+
+    def test_partial_and_ambiguous_responses_then_recovery(self):
+        normal = self.server.body
+        with TestClient(app.create_app(ai=True), base_url="http://127.0.0.1:8765") as client:
+            revision = client.get("/snapshot").json()["revision"]
+            def ask():
+                return client.post("/explain", params={"revision":revision},
+                                   headers={"x-sentinel":"local"})
+            for status, ranged, media, body in (
+                    (206, False, "application/json", normal),
+                    (200, True, "application/json", normal),
+                    (200, False, "text/html", normal),
+                    (200, False, "application/json", b'{"done":false,"done":true,"response":"fixture"}'),
+                    (200, False, "application/json", b'{"done":true,"response":"x","response":"fixture"}'),
+                    (200, False, "application/json", b'{"done":true,"score":NaN,"response":"fixture"}')):
+                with self.subTest(status=status, ranged=ranged, media=media, body=body):
+                    self.server.status, self.server.ranged = status, ranged
+                    self.server.media, self.server.body = media, body
+                    reply = ask()
+                    self.assertEqual(reply.status_code, 503)
+                    self.assertEqual(reply.json(), {"text":app.MODEL_ERROR})
+                    self.assertEqual(client.get("/report.pdf", params={"revision":revision}).status_code, 200)
+            self.server.media = "Application/JSON; charset=utf-8"
+            self.server.body = normal
+            self.assertEqual(ask().json(), {"text":"Fixture explanation"})
+
     def test_redirect_refused(self):
         self.server.status = 307
         self.assertIn("unavailable",app.explain(self.data))
         self.assertEqual(len(self.server.requests),1)
+
+    def test_header_stall_releases_model_slot(self):
+        self.server.release = Event()
+        self.server.stall = True
+        with TestClient(app.create_app(ai=True), base_url="http://127.0.0.1:8765") as client:
+            def ask():
+                return client.post("/explain", headers={"x-sentinel":"local"}).json()["text"]
+            try:
+                with patch.object(app, "MODEL_TIMEOUT", 0.5):
+                    self.assertIn("unavailable", ask())
+                    self.assertEqual(len(self.server.requests), 1)
+            finally:
+                self.server.stall = False
+                self.server.release.set()
+            self.assertEqual(ask(), "Fixture explanation")
+            self.assertEqual(client.get("/report.pdf").status_code, 200)
+
+    def test_no_partial_advice(self):
+        normal = self.server.body
+        for payload in ({"response":"partial"},
+                        {"response":"partial","done":True,"done_reason":"length"},
+                        {"response":"x"*901,"done":True}):
+            with self.subTest(keys=list(payload),size=len(payload["response"])):
+                self.server.body = json.dumps(payload).encode()
+                self.assertIn("unavailable", app.explain(self.data))
+        self.server.body = normal
+        self.assertEqual(app.explain(self.data), "Fixture explanation")
 
     def test_invalid_then_valid(self):
         normal = self.server.body

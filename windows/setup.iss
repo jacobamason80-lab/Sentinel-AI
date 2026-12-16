@@ -1,7 +1,7 @@
 [Setup]
 AppId=SentinelAI.LocalDashboard
 AppName=Sentinel AI
-AppVersion=0.1.0
+AppVersion=0.2.0
 DefaultDirName={localappdata}\Programs\SentinelAI
 PrivilegesRequired=lowest
 OutputDir=..\dist
@@ -16,5 +16,5 @@ UninstallDisplayIcon={app}\SentinelAI.exe
 Source: "..\dist\SentinelAI\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{userprograms}\Sentinel AI\Synthetic demo"; Filename: "{app}\SentinelAI.exe"
-Name: "{userprograms}\Sentinel AI\Local monitoring"; Filename: "{app}\SentinelAI.exe"; Parameters: "--live"
+Name: "{userprograms}\Sentinel AI\Synthetic demo"; Filename: "{app}\SentinelAI.exe"; Parameters: "--open-browser"
+Name: "{userprograms}\Sentinel AI\Local monitoring"; Filename: "{app}\SentinelAI.exe"; Parameters: "--live --open-browser"

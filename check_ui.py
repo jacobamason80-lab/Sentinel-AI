@@ -1,4 +1,5 @@
 """Run after starting app.py in default synthetic mode."""
+from pypdf import PdfReader
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
@@ -12,29 +13,70 @@ with sync_playwright() as p:
         page.goto("http://127.0.0.1:8765/")
         page.locator("#panel").wait_for(timeout=4000)
         assert page.locator("#source").inner_text()=="Synthetic demo"
+        assert "Received 128 KiB/s" in page.locator("#traffic").inner_text()
         assert page.locator("#failed").inner_text()=="11"
         assert "[Synthetic demo]" in page.locator("#handoff").input_value()
         assert page.locator("#events tr").count()==10
+        assert "end excluded" in page.locator("#stamp").inner_text()
+        assert len(page.locator("#events td").first.text_content()) == 19
         assert page.locator("#chart i").last.bounding_box() is None or page.locator("#chart i").last.bounding_box()["height"]==0
         assert page.locator("#chart i").nth(1).bounding_box()["height"]>0
         page.locator("#timeline summary").press("Enter")
         page.locator("#trend summary").press("Enter")
+        assert "Longest gap: 1,425 min" in page.locator("#gap").inner_text()
         assert page.locator("#hours tr").count()==24
         assert page.locator("#hourChart .missing").count()==23
         assert page.locator("#hourChart .partial").count()==1
         assert page.locator("#minutes tr").count()==15
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        toggle = page.get_by_role("checkbox",name="Pause automatic refresh")
+        toggle.press("Space")
+        assert toggle.is_checked()
+        assert "Paused" in page.locator("#paused").inner_text()
+        with page.expect_response("**/snapshot"):
+            page.locator("#refresh").press("Enter")
+        assert toggle.is_checked()
+        page.wait_for_selector("#refresh:enabled")
+        with page.expect_response("**/snapshot"):
+            toggle.press("Space")
+        assert not toggle.is_checked()
+        page.wait_for_selector("#refresh:enabled")
         with page.expect_download() as download:
             page.locator("#pdf").click()
         assert download.value.path().read_bytes().startswith(b"%PDF")
+        pages = PdfReader(str(download.value.path())).pages
+        assert len(pages) == 1
+        contents = pages[0].extract_text()
+        assert "SYNTHETIC DEMO" in contents and "Received 128 KiB/s" in contents
         print(width,"passed")
     page.route("**/report.pdf?*",lambda route: route.fulfill(status=409,body="Expired"))
     page.locator("#pdf").click()
     page.get_by_text("Report unavailable. Refresh and try again.").wait_for(timeout=3000)
     page.unroute("**/report.pdf?*")
+    page.route("**/report.pdf?*",lambda route: route.fulfill(
+        status=200,content_type="application/pdf",body="%PDF-1.4 truncated"))
+    with page.expect_response("**/report.pdf?*") as malformed:
+        page.locator("#pdf").click()
+    assert malformed.value.status == 200
+    page.get_by_text("Report unavailable. Refresh and try again.").wait_for(timeout=3000)
+    page.unroute("**/report.pdf?*")
+    with page.expect_download(timeout=5000) as retry:
+        page.locator("#pdf").click()
+    assert len(PdfReader(str(retry.value.path())).pages) == 1
+    # Use a complete demo body with a partial status to isolate HTTP handling.
+    demo = page.request.get("http://127.0.0.1:8765/snapshot").body()
+    page.route("**/snapshot", lambda route: route.fulfill(
+        status=206, content_type="application/json", body=demo))
+    page.locator("#refresh").click()
+    page.locator("#panel").wait_for(state="hidden", timeout=3000)
+    assert page.locator("#panel").get_attribute("data-revision") is None
+    page.unroute("**/snapshot")
+    page.locator("#refresh").click()
+    page.locator("#panel").wait_for(timeout=3000)
     page.route("**/snapshot",lambda route: route.abort())
     page.locator("#refresh").click()
     page.locator("#panel").wait_for(state="hidden",timeout=3000)
+    assert page.locator("#stamp").inner_text() == "No current sample"
     page.unroute("**/snapshot")
     page.locator("#refresh").click()
     page.locator("#panel").wait_for(timeout=3000)

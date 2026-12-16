@@ -19,5 +19,9 @@ footer{text-align:center;padding:16px 0}
 textarea{display:block;width:100%;background:#090f19;color:white;padding:10px;border:1px solid #59708b;font:inherit}a{display:inline-block}a[hidden]{display:none}
 
 #hourChart{gap:1%}
-#hourChart .missing{background:repeating-linear-gradient(135deg,#4e6076 0 2px,transparent 2px 6px)}
+#hourChart .missing{background:repeating-linear-gradient(135deg,#859bb6 0 2px,transparent 2px 6px)}
 #hourChart .partial{border-top:3px dotted #fff}
+
+#pause{width:1.25rem;height:1.25rem;vertical-align:middle;accent-color:#72e8cf}
+#paused{display:block;color:#ffc28a}
+#alertChanges{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

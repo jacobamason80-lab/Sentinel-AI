@@ -10,10 +10,15 @@ QUERY = r"""
 $ErrorActionPreference = 'Stop'
 $end = [DateTimeOffset]::FromUnixTimeSeconds(END_TIME).UtcDateTime
 try {
-    Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625,4740;StartTime=$end.AddMinutes(-15);EndTime=$end.AddMilliseconds(-1)} -MaxEvents 2001 |
-        ForEach-Object { '{0},{1}' -f $_.Id,([DateTimeOffset]$_.TimeCreated).ToUnixTimeSeconds() }
+    $records = @(Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625,4740;StartTime=$end.AddMinutes(-15);EndTime=$end} |
+        Where-Object { $_.TimeCreated.ToUniversalTime() -lt $end } |
+        Select-Object -First 2001 |
+        ForEach-Object { '{0},{1}' -f $_.Id,([DateTimeOffset]$_.TimeCreated).ToUnixTimeSeconds() })
+    $records
+    'END,' + $records.Count
+    exit 0
 } catch {
-    if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { exit 0 }
+    if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { 'END,0'; exit 0 }
     if ($_.Exception -is [UnauthorizedAccessException]) { exit 5 }
     exit 1
 }
@@ -38,11 +43,19 @@ def read_channel(end):
         if result.returncode:
             return ("Permission denied" if result.returncode == 5 else "Security log unavailable"), []
         rows = []
-        for line in result.stdout.decode("ascii").splitlines():
+        lines = result.stdout.decode("ascii").replace("\r\n", "\n").removesuffix("\n").split("\n")
+        # A successful process exit alone cannot establish an empty window.
+        if not lines or len(lines) > 2002 or lines[-1] != f"END,{len(lines)-1}":
+            raise ValueError
+        for line in lines[:-1]:
             kind, stamp = map(int, line.split(","))
-            if kind not in (4625, 4740) or not end - 900 <= stamp < end:
+            if line != f"{kind},{stamp}" or kind not in (4625, 4740) or not end - 900 <= stamp < end:
                 raise ValueError
             rows.append((kind, stamp))
+        # Log insertion order may differ from the event timestamps. Retain
+        # source order for ties at the one-second resolution of the reader.
+        if len(rows) > 2000:
+            rows.sort(key=lambda row: row[1], reverse=True)
         return ("Limited to newest 2000 events" if len(rows) > 2000 else "OK"), rows[:2000]
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return "Security log unavailable", []
@@ -76,8 +89,10 @@ def sample(demo, now=None):
         state, rows = windows_events(end)
         try:
             stats = psutil.net_if_stats()
-            links = [sum(int(s.isup) for s in stats.values()), len(stats)] if stats else None
-        except (OSError, psutil.Error, NotImplementedError):
+            states = [s.isup for s in stats.values()]
+            links = ([sum(states), len(states)] if states and
+                     all(type(v) in (bool, int) and v in (0, 1) for v in states) else None)
+        except (AttributeError, OSError, psutil.Error, NotImplementedError):
             links = None
     data = dict(end=end, demo=demo, state=state, links=links, failed=None,
                 locked=None, alerts=[], minutes=[], events=[])
@@ -92,3 +107,46 @@ def sample(demo, now=None):
     elif not links[0]:
         data["alerts"].append("No active interface reported. Check local adapter status.")
     return data
+
+
+class Traffic:
+    """One in-memory baseline per app. Call under the snapshot lock."""
+
+    def __init__(self):
+        self.previous = None
+
+    def read(self, demo, links):
+        if demo:
+            return dict(seconds=60, receive=128, send=32, errors=0)
+        if not links or not links[0]:
+            self.previous = None
+            return dict(reason="No active adapter reading.")
+        try:
+            stats = psutil.net_io_counters(pernic=True, nowrap=False)
+            # Process-local hashes distinguish changes without retaining names.
+            counters = {hash(k): (v.bytes_recv, v.bytes_sent, v.errin, v.errout)
+                        for k, v in stats.items()}
+            if not counters or len(counters) != len(stats) or any(
+                    type(n) is not int or n < 0 for row in counters.values() for n in row):
+                raise ValueError
+        except (AttributeError, OSError, ValueError, NotImplementedError, psutil.Error):
+            self.previous = None
+            return dict(reason="Traffic counters unavailable.")
+        now = time.monotonic()
+        previous, self.previous = self.previous, (now, counters, tuple(links))
+        if previous is None:
+            return dict(reason="Waiting for the next sample.")
+        then, old, old_links = previous
+        seconds = now - then
+        if (not 1 <= seconds <= 150 or counters.keys() != old.keys()
+                or tuple(links) != old_links):
+            return dict(reason="Sample gap or adapter change. Measuring again.")
+        totals = [0, 0, 0, 0]
+        for key, row in counters.items():
+            for i, value in enumerate(row):
+                delta = value - old[key][i]
+                if delta < 0:
+                    return dict(reason="Counters reset. Measuring again.")
+                totals[i] += delta
+        return dict(seconds=round(seconds, 1), receive=round(totals[0]/seconds/1024, 2),
+                    send=round(totals[1]/seconds/1024, 2), errors=totals[2]+totals[3])

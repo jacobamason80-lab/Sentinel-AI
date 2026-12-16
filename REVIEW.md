@@ -269,3 +269,5 @@ Shortcut validation did not observe the default browser window. Permission denia
 Added a disposable hosted Windows test for non-administrator setup, synthetic dashboard, removal and a separate read-only permission check using the source query at a fixed pre-VM time. Only pass/fail information is reported. No changes to Security log permissions. Local Linux suite passed 116 with three platform skips. Windows results pending.
 
 [Run 6](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49912478049) passed 119 source tests and the original lifecycle, then stopped at the temporary profile guard before standard-user setup. Changed the guard to resolve the authenticated SID's Windows profile and verify the shell path. Retest pending.
+
+[Run 7](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49913321931) reached the shell path comparison. The secondary logon had a different shell folder. Restart the child shell with verified profile paths before checking folder agreement. Setup remains gated on agreement.

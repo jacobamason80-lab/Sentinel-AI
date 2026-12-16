@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Expected)
+param([Parameter(Mandatory)][string]$Expected, [switch]$Prepared)
 $ErrorActionPreference = "Stop"
 $stage = 10
 try {
@@ -16,12 +16,17 @@ try {
     $env:APPDATA = Join-Path $homeDir 'AppData\Roaming'
     $local = Join-Path $homeDir 'AppData\Local'
     if (!(Test-Path -LiteralPath $local -PathType Container)) { exit 13 }
-    $shellLocal = [Environment]::GetFolderPath('LocalApplicationData', 'DoNotVerify')
-    if ($shellLocal -ne $local) { exit 14 }
     $env:LOCALAPPDATA = $local
     $env:TEMP = $env:TMP = Join-Path $local "Temp"
     [IO.Directory]::CreateDirectory($env:TEMP) | Out-Null
     $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+    if (!$Prepared) {
+        # Recreate the shell after replacing inherited runner paths.
+        & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -File $PSCommandPath $Expected -Prepared
+        exit $LASTEXITCODE
+    }
+    $shellLocal = [Environment]::GetFolderPath('LocalApplicationData', 'DoNotVerify')
+    if ($shellLocal -ne $local) { exit 14 }
     $dir = Join-Path $local "Programs\SentinelAI"
     if (Test-Path $dir) { exit 12 }
     $stage = 20

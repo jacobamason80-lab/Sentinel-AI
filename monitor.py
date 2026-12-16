@@ -6,10 +6,23 @@ from pathlib import Path
 
 import psutil
 
+# Get-WinEvent may mask a denied channel as a missing log. Open the
+# filtered query explicitly, without consuming any records.
+ACCESS_CHECK = r"""
+    $startUtc = $end.AddMinutes(-15).ToString('o')
+    $endUtc = $end.ToString('o')
+    $filter = "*[System[(EventID=4625 or EventID=4740) and TimeCreated[@SystemTime >= '$startUtc' and @SystemTime < '$endUtc']]]"
+    $channel = [System.Diagnostics.Eventing.Reader.EventLogQuery]::new(
+        'Security', [System.Diagnostics.Eventing.Reader.PathType]::LogName, $filter)
+    $reader = [System.Diagnostics.Eventing.Reader.EventLogReader]::new($channel)
+    $reader.Dispose()
+"""
+
 QUERY = r"""
 $ErrorActionPreference = 'Stop'
 $end = [DateTimeOffset]::FromUnixTimeSeconds(END_TIME).UtcDateTime
 try {
+""" + ACCESS_CHECK + r"""
     $records = @(Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625,4740;StartTime=$end.AddMinutes(-15);EndTime=$end} |
         Where-Object { $_.TimeCreated.ToUniversalTime() -lt $end } |
         Select-Object -First 2001 |
@@ -18,8 +31,12 @@ try {
     'END,' + $records.Count
     exit 0
 } catch {
+    $cause = $_.Exception
+    while ($null -ne $cause) {
+        if ($cause -is [UnauthorizedAccessException] -or $cause.HResult -eq -2147024891) { exit 5 }
+        $cause = $cause.InnerException
+    }
     if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { 'END,0'; exit 0 }
-    if ($_.Exception -is [UnauthorizedAccessException]) { exit 5 }
     exit 1
 }
 """

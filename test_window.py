@@ -11,7 +11,9 @@ END = 1800000000
 def fixture_query(records):
     if monitor.QUERY.count("Get-WinEvent") != 1:
         raise ValueError("Unexpected event source")
-    script = monitor.QUERY.replace("Get-WinEvent", "Read-Fixture")
+    script = monitor.QUERY.replace(monitor.ACCESS_CHECK, "").replace("Get-WinEvent", "Read-Fixture")
+    if "EventLogReader" in script:
+        raise ValueError("Live reader in fixture")
     # Emulate an inclusive time range. The actual transform runs in PowerShell.
     return r"""
 function Read-Fixture {
@@ -50,6 +52,14 @@ class WindowChecks(unittest.TestCase):
         self.assertNotIn("Get-WinEvent", script)
         self.assertIn("EndTime=$end}", script)
         self.assertLess(script.index("ToUniversalTime() -lt $end"), script.index("Select-Object -First 2001"))
+
+    @unittest.skipUnless(os.name == "nt", "Requires Windows PowerShell")
+    def test_wrapped_permission_denial(self):
+        script = fixture_query("").replace("try {", """try {
+    throw [Exception]::new('wrapped', [UnauthorizedAccessException]::new())
+""", 1)
+        with patch.object(monitor, "QUERY", script):
+            self.assertEqual(monitor.read_channel(END), ("Permission denied", []))
 
     @unittest.skipUnless(os.name == "nt", "Requires Windows PowerShell")
     def test_windows_last_tick(self):

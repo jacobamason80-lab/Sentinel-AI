@@ -56,8 +56,9 @@ try {
     $remove = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT /NORESTART" -PassThru -Wait
     if ($remove.ExitCode -or (Test-Path $dir)) { exit 41 }
     $stage = 50
-    $query = Get-Content "$PSScriptRoot\query.ps1" -Raw
-    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command $query *> $null
-    if ($LASTEXITCODE -ne 5) { exit 51 }
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -File "$PSScriptRoot\query.ps1" *> $null
+    if ($LASTEXITCODE -eq 0) { exit 52 }
+    if ($LASTEXITCODE -eq 1) { exit 53 }
+    if ($LASTEXITCODE -ne 5) { exit 54 }
     exit 0
 } catch { exit $stage }

@@ -7,6 +7,13 @@ import app
 
 
 class Coverage(TestCase):
+    def test_window_crossing_unix_epoch(self):
+        data = {"end": 1800}
+        app.coverage_summary(data, [(1740, 0, 0)])
+        self.assertEqual(data["gap"], "Longest gap: 1,439 min "
+                         "(1969-12-31 00:30 to 1970-01-01 00:29 UTC)")
+        self.assertEqual(app.utc_datetime(-1).isoformat(), "1969-12-31T23:59:59+00:00")
+
     def setUp(self):
         self.end = 86400 + 3600
         self.data = dict(end=self.end, state="OK", demo=False)

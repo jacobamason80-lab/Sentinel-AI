@@ -222,3 +222,7 @@ Source 777212d. Three local regression tests passed. A synthetic skipped test re
 Local checkpoint a093a3f reviewed for sensitive material. Public upgrade fixture 4134a6b2fa167581c074415cc8ee4eec27d9ffdc carries the 0.1.0 source from 5d593b4 without its legacy workflow. Only the public history is used for upgrade builds and sync. Windows preview runs on main with read-only repository permissions. Next verify hosted tests, installer, upgrade and evidence, then complete desktop and integration checks. No sign-off.
 
 Linux synthetic rerun on migration source passed 115 tests with three platform skips. Node render checks passed and five simulated handoffs persisted in isolated SOL storage. FastAPI test client emitted an httpx deprecation warning.
+
+### 2026-12-16 UTC · Windows date conversion
+
+[Run 1](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49875784390) on 3cc2569 stopped before packaging. The synthetic dashboard test crossed the Unix epoch, which raised a Windows timestamp conversion error. Switched coverage and PDF rendering to UTC arithmetic and added a dated gap assertion. Linux rerun passed 116 with three Windows skips, plus Node render checks. Windows retest required.

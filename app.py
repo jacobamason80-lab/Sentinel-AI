@@ -6,7 +6,7 @@ import unicodedata
 from uuid import uuid4
 import time
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from io import BytesIO
 from pathlib import Path
 from threading import Lock
@@ -22,6 +22,11 @@ from monitor import Traffic, sample
 
 UI = Path(__file__).parent / "ui"
 HOME = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "SentinelAI"
+
+
+def utc_datetime(seconds):
+    """Windows CRT rejects negative timestamps in synthetic UTC windows."""
+    return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds)
 
 
 def hourly(rows, end):
@@ -55,7 +60,7 @@ def coverage_summary(data, rows):
         data["gap"] = "No missing minutes in the last 24 hours."
     else:
         def utc(stamp):
-            return datetime.fromtimestamp(stamp, timezone.utc).strftime("%Y-%m-%d %H:%M")
+            return utc_datetime(stamp).strftime("%Y-%m-%d %H:%M")
         data["gap"] = (f"Longest gap: {longest // 60:,} min "
                        f"({utc(left)} to {utc(right)} UTC)")
     return hourly(rows, end)
@@ -218,8 +223,8 @@ def report(data):
     label(572, 750, "SYNTHETIC DEMO" if data["demo"] else "LOCAL WINDOWS SAMPLE",
           10, teal, True, True)
     label(40, 714, "Security overview", 24, ink, True)
-    end = datetime.fromtimestamp(data["end"], timezone.utc)
-    start = datetime.fromtimestamp(data["end"] - 900, timezone.utc)
+    end = utc_datetime(data["end"])
+    start = utc_datetime(data["end"] - 900)
     label(40, 691, f"15 minutes    {start:%Y-%m-%d %H:%M} to {end:%Y-%m-%d %H:%M} UTC (end excluded)", 11, gray)
     prefix = "at least " if data["partial"] else ""
     for x, title, key in [(40, "Failed sign-ins", "failed"), (315, "Account lockouts", "locked")]:
@@ -256,7 +261,7 @@ def report(data):
 
     row(283, ("UTC day", "Failed sign-ins", "Lockouts", "Minutes observed"), True)
     for i, (day, failed, locked, count) in enumerate(data["days"]):
-        row(261-i*21, (datetime.fromtimestamp(day, timezone.utc).date(),
+        row(261-i*21, (utc_datetime(day).date(),
                        f"{failed:,}", f"{locked:,}", f"{count:,}"))
     if not data["days"]:
         label(40, 261, "No saved daily readings shown.", 10, gray)

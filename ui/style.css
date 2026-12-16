@@ -1,0 +1,23 @@
+*{box-sizing:border-box}body{margin:0;background:#090f19;color:#f1f6ff;font:16px/1.5 system-ui,sans-serif}
+header{background:#101a28;border-bottom:1px solid #293646}header div,main{max-width:1120px;margin:auto;padding:20px 5%}
+header div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+b,small{color:#68e3cb}small,header b{letter-spacing:.1em;font-weight:650}
+#source{border:1px solid #395165;padding:4px 12px;border-radius:18px;font-size:14px}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:4px 0}h2{font-size:19px;margin:0;color:white}
+button,a{background:#72e8cf;border:0;border-radius:8px;padding:11px 17px;color:#07191e;font:600 15px system-ui;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.6}summary{cursor:pointer;color:#80d7ff} :focus-visible{outline:3px solid #ffbf70;outline-offset:4px}
+.cards,.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.split{grid-template-columns:1.6fr 1fr}
+article{min-width:0;padding:20px;border-radius:15px;background:#111d2d;border:1px solid #263549;margin-bottom:16px;overflow-wrap:anywhere}
+article,footer,#stamp{color:#b4c4da;font-size:14px}strong{display:block;color:white;font:600 34px/1.6 system-ui}
+#chart,#hourChart{height:128px;display:flex;align-items:end;gap:2%;border-bottom:1px solid #64748b;background:repeating-linear-gradient(#273449 0 1px,transparent 1px 32px)}
+#chart div,#hourChart div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%}
+i{background:#68e3cb}i:first-child{background:#ffaf72}em,#status,#alerts{color:#ffc28a;font-style:normal}
+#alerts{margin-top:14px;font-size:16px}table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:9px 4px;border-bottom:1px solid #2a394c}th{color:white}
+footer{text-align:center;padding:16px 0}
+@media(max-width:700px){.cards,.split{display:block}article{padding:15px}td,th{font-size:13px}}
+textarea{display:block;width:100%;background:#090f19;color:white;padding:10px;border:1px solid #59708b;font:inherit}a{display:inline-block}a[hidden]{display:none}
+
+#hourChart{gap:1%}
+#hourChart .missing{background:repeating-linear-gradient(135deg,#4e6076 0 2px,transparent 2px 6px)}
+#hourChart .partial{border-top:3px dotted #fff}

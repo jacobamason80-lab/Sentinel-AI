@@ -1,0 +1,9 @@
+*.db*
+*.sqlite*
+*.pdf
+__pycache__/
+.venv/
+.env
+build/
+dist/
+*.spec

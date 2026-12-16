@@ -27,6 +27,7 @@ jobs:
       - run: ./windows/build.ps1
       - run: ./windows/baseline.ps1
       - run: ./windows/smoke.ps1
+      - run: ./windows/standard.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Sentinel-Preview-${{ github.sha }}

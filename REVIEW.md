@@ -263,3 +263,7 @@ Added an installed Start menu demo shortcut test, simulated permission denial an
 * SentinelAI-Preview.exe SHA-256 d2ce666589d3fd2bebbed05d7ff9345dacf904deb3b6b635b9ce430c1e7eb54c
 
 Shortcut validation did not observe the default browser window. Permission denial was an intercepted snapshot, not a live Security channel. Next verify standard-user behavior in isolation, desktop accessibility and browser launch, then reconcile integrations and repeat release checks against a durable final package. No sign-off.
+
+### 2026-12-16 UTC · Standard account validation
+
+Added a disposable hosted Windows test for non-administrator setup, synthetic dashboard, removal and a separate read-only permission check using the source query at a fixed pre-VM time. Only pass/fail information is reported. No changes to Security log permissions. Local Linux suite passed 116 with three platform skips. Windows results pending.

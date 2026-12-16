@@ -288,3 +288,16 @@ The packaged checks recorded 2026-12-16T22:04:11Z. Downloaded the [unsigned prev
 * SentinelAI-Preview.exe SHA-256 5ceeefb45ef4c33d96dde3dec67172ce958c5beb0d6eb376ace1a238c74a8da4
 
 Next validate the allowed empty-window path in isolation, desktop browser launch and accessibility. Review privacy, integrations, documentation and all remaining requirements against a durable final installer. No v1.0 sign-off.
+
+### 2026-12-16 UTC · Authorized reader and forced colors
+
+[Run 11](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49924072239) passed 120 Windows tests at [0b0fff2](https://github.com/jacobamason80-lab/Sentinel-AI/commit/0b0fff26acae29cc69556bddb748f744b1567bea). The source reader on hosted Server 2022 confirmed zero matches in a fixed interval before the VM existed, with 15 empty buckets and no alerts. The standard account returned permission denied. No audit setting changes or attack traffic. Positive events remain synthetic.
+
+Installed clean and upgraded demos passed Chromium forced-color emulation at 320 CSS pixels. Checked distinct chart fills, matching legend, keyboard focus, pause, table expansion and horizontal fit. Standard account setup, synthetic launch and removal passed. Local Linux ran 116 passing tests and skipped four Windows checks. JavaScript checks passed locally. Local Chromium was unavailable.
+
+Packaged checks recorded 2026-12-16T22:48:27Z. Downloaded the [preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49924072239/artifacts/17058331192) and verified revision, installer and performance evidence with check_archive.py. Expires 2026-12-30T22:49:00Z.
+
+* ZIP SHA-256 5502edee462d8db543892f10c33fae13a4f974ca1f34a5befcbb29c8280792d3
+* SentinelAI-Preview.exe SHA-256 c55eb7934a06e6d1432d12b87556952fc46455df3c8867ecb456ee8143e72356
+
+Review remains open. Next verify desktop browser activation, assistive technology behavior and PDF readability. Reconcile remaining privacy, integration and lifecycle evidence against the final durable installer before sign-off.

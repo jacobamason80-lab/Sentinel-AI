@@ -135,7 +135,7 @@ Run the executable directly without arguments for a synthetic demo with manual b
 
 Each query covers 15 completed minutes in UTC. The start is included. An event exactly at the end belongs to the following minute. Sentinel filters that boundary before taking up to 2,001 matching records in Windows log order. If 2,001 arrive, Sentinel counts the newest 2,000 of those records by UTC timestamp. Ties within a second keep log order. Records outside that batch remain unknown, including any that arrived out of order. Malformed numeric fields or incomplete responses leave the window unavailable until a successful read. Events may appear in successive overlapping views. History keeps one aggregate per minute.
 
-The Windows tests in test_window.py substitute an in-memory event source for Get-WinEvent. They exercise the PowerShell time comparison and cap without reading a real Security log. The hosted standard-account test checks the real denial path with a pre-VM time window. Successful provider access still needs separate validation.
+The Windows tests in test_window.py substitute an in-memory event source for Get-WinEvent. They exercise the PowerShell time comparison and cap without reading a real Security log. The hosted standard-account test checks the real denial path with a pre-VM time window. The hosted authorized reader checks the same empty interval. All positive event cases remain synthetic.
 
 ### Duplicate launch checks
 
@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-16
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49915627194/artifacts/17053332655) while signed into GitHub. The artifact expires December 30, 2026 at 22:04 UTC. Check [run 10](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49915627194) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49924072239/artifacts/17058331192) while signed into GitHub. The artifact expires December 30, 2026 at 22:49 UTC. Check [run 11](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49924072239) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -211,3 +211,7 @@ The hosted Windows smoke test runs check_model_ui.py after the clean install. It
 ### Keyboard use and permission recovery
 
 Use Tab to reach Refresh and Enter to refresh. Refresh and Explain keep keyboard focus while waiting and ignore repeated activation until ready. Each table has an accessible name. If Security log access is denied, the dashboard shows unknown counts and hides the PDF and explanation actions. After authorized access is restored, refresh for a new sample after the next minute boundary. Use Synthetic demo to explore without log access.
+
+### Contrast themes and chart patterns
+
+In forced-color mode, solid bars show failed sign-ins and horizontal lines show lockouts. Diagonal lines mark gaps in the hourly chart. Use Tab to reach the minute or hourly totals and Enter to expand the table for exact counts. The hosted browser test emulates forced colors at 320 CSS pixels after installation and upgrade.

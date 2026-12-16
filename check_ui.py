@@ -1,4 +1,5 @@
 """Run after starting app.py in default synthetic mode."""
+import sys
 from pypdf import PdfReader
 from playwright.sync_api import sync_playwright, expect
 
@@ -104,5 +105,34 @@ with sync_playwright() as p:
     expect(page.locator("#failed")).to_have_text("11")
     expect(page.locator("#pdf")).to_be_visible()
     expect(refresh).to_be_focused()
+    if "--contrast" in sys.argv:
+        page.emulate_media(forced_colors="active")
+        page.goto("http://127.0.0.1:8765/")
+        expect(page.locator("#failed")).to_have_text("11")
+        assert page.evaluate("matchMedia('(forced-colors: active)').matches")
+        page.keyboard.press("Tab")
+        expect(refresh).to_be_focused()
+        assert refresh.evaluate("e => getComputedStyle(e).outlineWidth") == "3px"
+        page.keyboard.press("Tab")
+        expect(toggle).to_be_focused()
+        page.keyboard.press("Space")
+        expect(toggle).to_be_checked()
+        page.keyboard.press("Tab")
+        expect(page.locator("#timeline summary")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.get_by_role("table", name="Minute totals in UTC")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        def paint(selector):
+            return page.locator(selector).first.evaluate("""e => {
+                const s = getComputedStyle(e);
+                return [s.backgroundColor, s.backgroundImage];
+            }""")
+        solid = paint("#chart i:last-child")
+        hatch = paint("#chart i:first-child")
+        gaps = paint("#hourChart .missing")
+        assert solid == paint(".legend b") and solid[0] != paint("article")[0]
+        assert hatch == paint(".legend em") and "gradient" in hatch[1]
+        assert "gradient" in gaps[1] and gaps != hatch
+        print("Forced colors and keyboard navigation passed")
     assert not errors, errors
     browser.close()

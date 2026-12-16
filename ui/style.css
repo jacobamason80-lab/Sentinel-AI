@@ -25,3 +25,18 @@ textarea{display:block;width:100%;background:#090f19;color:white;padding:10px;bo
 #pause{width:1.25rem;height:1.25rem;vertical-align:middle;accent-color:#72e8cf}
 #paused{display:block;color:#ffc28a}
 #alertChanges{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* System colors preserve the selected contrast theme. Only chart marks
+   opt out of automatic background removal. */
+@media (forced-colors:active){
+  button,a{border:2px solid ButtonText}
+  :focus-visible{outline:3px solid CanvasText}
+  #chart i,#hourChart i,#hourChart .missing,.legend b,.legend em{
+    forced-color-adjust:none;background:CanvasText;color:CanvasText
+  }
+  #chart i:first-child,#hourChart i:first-child,.legend em{
+    background:repeating-linear-gradient(0deg,CanvasText 0 2px,Canvas 2px 4px)
+  }
+  #hourChart .missing{background:repeating-linear-gradient(135deg,CanvasText 0 1px,Canvas 1px 6px)}
+  .legend b,.legend em{display:inline-block;width:1em;height:1em;font-size:1em;vertical-align:middle;color:transparent}
+}

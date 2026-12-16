@@ -87,7 +87,7 @@ function Test-InstalledPreview {
             python check_performance.py $process.Id $Measurement $phase $installerHash
             if ($LASTEXITCODE) { throw "Performance evidence failed" }
         }
-        python check_ui.py
+        if ($Measurement) { python check_ui.py --contrast } else { python check_ui.py }
         if ($LASTEXITCODE) { throw "Browser checks failed" }
     } finally { if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() } }
 }

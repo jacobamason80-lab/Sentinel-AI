@@ -118,7 +118,7 @@ context.render({...sample,traffic:{receive:0,send:2,errors:1,seconds:60}});
 assert.match(ids.traffic.textContent,/Received 0 KiB.s .*Sent 2 KiB.s .*Packet errors 1/);
 
 async function transitions() {
-  ids.refresh.disabled=false;
+  ids.refresh.ariaDisabled="false";
   ids.exportStatus.textContent="PDF prepared.";
   context.render({...sample,revision:"current"});
   assert.equal(ids.exportStatus.textContent,"");
@@ -230,12 +230,14 @@ async function transitions() {
   context.fetch=async()=>({ok:false,status:503});
   await ids.explain.onclick();
   assert.match(ids.note.textContent,/^No usable reply/);
-  assert.equal(ids.explain.disabled,false);
+  assert.equal(ids.explain.ariaDisabled,"false");
   context.fetch=async()=>({ok:true,status:200,headers:jsonHeaders,json:async()=>({text:"Check counts."})});
   await ids.explain.onclick();
   assert.equal(ids.note.textContent,"Verify independently. Check counts.");
   context.fetch=()=>new Promise(resolve=>{finish=resolve;});
   const pendingModel=ids.explain.onclick();
+  assert.equal(ids.explain.ariaDisabled,"true");
+  assert.equal(ids.explain.disabled,undefined);
   context.render({...sample,revision:"changed"});
   finish({ok:false,status:503});
   await pendingModel;

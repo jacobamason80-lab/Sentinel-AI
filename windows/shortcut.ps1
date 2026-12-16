@@ -1,0 +1,34 @@
+# Run from smoke.ps1 on the clean hosted install only.
+$ErrorActionPreference = "Stop"
+if ($env:GITHUB_ACTIONS -ne "true" -or $env:RUNNER_ENVIRONMENT -ne "github-hosted") { throw "Hosted runner required" }
+Test-Shortcuts
+if (Get-Process -Name SentinelAI -ErrorAction SilentlyContinue) { throw "Already running" }
+if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw "Port busy" }
+$demoProcess = $null
+try {
+    Start-Process -FilePath (Join-Path $menu "Synthetic demo.lnk")
+    foreach ($attempt in 1..40) {
+        Start-Sleep -Milliseconds 500
+        $matchesFound = @(Get-Process -Name SentinelAI -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -eq "$dir\SentinelAI.exe" })
+        if ($matchesFound.Count -gt 1) { throw "Unexpected duplicate demo" }
+        if (!$matchesFound.Count) { continue }
+        $demoProcess = $matchesFound[0]
+        $listener = @(Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue)
+        if (!$listener.Count) { continue }
+        if ($listener.Count -ne 1 -or $listener[0].OwningProcess -ne $demoProcess.Id -or
+            $listener[0].LocalAddress -ne "127.0.0.1") { throw "Wrong demo listener" }
+        $reading = Invoke-RestMethod "$base/snapshot" -TimeoutSec 5
+        if (!$reading.demo -or $reading.ai -or $reading.failed -ne 11 -or $reading.locked -ne 1) {
+            throw "Wrong shortcut mode"
+        }
+        Write-Output "Installed Start menu shortcut launched the synthetic dashboard"
+        return
+    }
+    throw "Shortcut startup timed out"
+} finally {
+    if ($demoProcess -and !$demoProcess.HasExited) {
+        $demoProcess.Kill()
+        $demoProcess.WaitForExit()
+    }
+}

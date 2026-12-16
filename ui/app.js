@@ -96,8 +96,8 @@ function validateReading(d) {
 let automaticRequest = null;
 async function refresh(automatic = false) {
   if (automatic && (document.hidden || el("pause").checked)) return;
-  if (el("refresh").disabled) return;
-  el("refresh").disabled = true;
+  if (el("refresh").ariaDisabled === "true") return;
+  el("refresh").ariaDisabled = "true";
   const request = {discard:false};
   if (automatic) automaticRequest = request;
   try {
@@ -115,7 +115,7 @@ async function refresh(automatic = false) {
     put("status","Local service unavailable. Restart Sentinel and refresh.");
   } finally {
     automaticRequest = null;
-    el("refresh").disabled = false;
+    el("refresh").ariaDisabled = "false";
     if (request.discard && !el("pause").checked) refresh(true);
   }
 }
@@ -154,7 +154,8 @@ el("pause").onchange = () => {
   if (!paused) refresh(true);
 };
 el("explain").onclick = async () => {
-  el("explain").disabled = true;
+  if (el("explain").ariaDisabled === "true") return;
+  el("explain").ariaDisabled = "true";
   const revision = el("panel").dataset.revision;
   put("note","Generating a local explanation…");
   try {
@@ -173,7 +174,7 @@ el("explain").onclick = async () => {
         Array.from(answer.text).length > 900) throw Error();
     if (revision === el("panel").dataset.revision) put("note","Verify independently. "+answer.text);
   } catch { if (revision === el("panel").dataset.revision) put("note","Explanation unavailable. Refresh and try again."); }
-  finally { el("explain").disabled = false; }
+  finally { el("explain").ariaDisabled = "false"; }
 };
 refresh();
 setInterval(() => refresh(true),60000);

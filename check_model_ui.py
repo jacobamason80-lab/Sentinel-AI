@@ -52,6 +52,7 @@ def exercise(server, browser):
             button.press("Enter")
         assert response.value.status == (503 if wanted == failure else 200)
         expect(button).to_be_enabled()
+        expect(button).to_be_focused()
         expect(note).to_have_text(wanted)
         assert not note.locator("b").count()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

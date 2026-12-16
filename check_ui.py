@@ -1,6 +1,6 @@
 """Run after starting app.py in default synthetic mode."""
 from pypdf import PdfReader
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
@@ -24,6 +24,9 @@ with sync_playwright() as p:
         page.locator("#timeline summary").press("Enter")
         page.locator("#trend summary").press("Enter")
         assert "Longest gap: 1,425 min" in page.locator("#gap").inner_text()
+        for name in ("Minute totals in UTC", "Recent security events",
+                     "Hourly totals and coverage", "Daily totals"):
+            expect(page.get_by_role("table", name=name, exact=True)).to_be_visible()
         assert page.locator("#hours tr").count()==24
         assert page.locator("#hourChart .missing").count()==23
         assert page.locator("#hourChart .partial").count()==1
@@ -36,11 +39,11 @@ with sync_playwright() as p:
         with page.expect_response("**/snapshot"):
             page.locator("#refresh").press("Enter")
         assert toggle.is_checked()
-        page.wait_for_selector("#refresh:enabled")
+        expect(page.locator("#refresh")).to_be_enabled()
         with page.expect_response("**/snapshot"):
             toggle.press("Space")
         assert not toggle.is_checked()
-        page.wait_for_selector("#refresh:enabled")
+        expect(page.locator("#refresh")).to_be_enabled()
         with page.expect_download() as download:
             page.locator("#pdf").click()
         assert download.value.path().read_bytes().startswith(b"%PDF")
@@ -80,5 +83,26 @@ with sync_playwright() as p:
     page.unroute("**/snapshot")
     page.locator("#refresh").click()
     page.locator("#panel").wait_for(timeout=3000)
+    # Simulate an inaccessible Security channel without touching the real log.
+    denied = page.request.get("http://127.0.0.1:8765/snapshot").json()
+    denied.update(state="Permission denied", revision="denied", failed=None,
+                  locked=None, ai=True, minutes=[], events=[], hours=[], days=[],
+                  alerts=[], storage="No readings saved.")
+    page.route("**/snapshot", lambda route: route.fulfill(json=denied))
+    refresh = page.locator("#refresh")
+    refresh.press("Enter")
+    expect(page.locator("#status")).to_contain_text("Permission denied")
+    expect(refresh).to_be_focused()
+    for key in ("failed", "locked"):
+        expect(page.locator("#" + key)).to_have_text("unknown")
+    for key in ("pdf", "explain", "timeline", "trend"):
+        expect(page.locator("#" + key)).to_be_hidden()
+    expect(page.locator("#events tr")).to_have_count(0)
+    assert "Failed sign-ins unknown" in page.locator("#handoff").input_value()
+    page.unroute("**/snapshot")
+    page.keyboard.press("Enter")
+    expect(page.locator("#failed")).to_have_text("11")
+    expect(page.locator("#pdf")).to_be_visible()
+    expect(refresh).to_be_focused()
     assert not errors, errors
     browser.close()

@@ -5,7 +5,7 @@ b,small{color:#68e3cb}small,header b{letter-spacing:.1em;font-weight:650}
 #source{border:1px solid #395165;padding:4px 12px;border-radius:18px;font-size:14px}
 h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:4px 0}h2{font-size:19px;margin:0;color:white}
 button,a{background:#72e8cf;border:0;border-radius:8px;padding:11px 17px;color:#07191e;font:600 15px system-ui;cursor:pointer;text-decoration:none}
-button:disabled{opacity:.6}summary{cursor:pointer;color:#80d7ff} :focus-visible{outline:3px solid #ffbf70;outline-offset:4px}
+button[aria-disabled=true]{opacity:.6}summary{cursor:pointer;color:#80d7ff} :focus-visible{outline:3px solid #ffbf70;outline-offset:4px}
 .cards,.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.split{grid-template-columns:1.6fr 1fr}
 article{min-width:0;padding:20px;border-radius:15px;background:#111d2d;border:1px solid #263549;margin-bottom:16px;overflow-wrap:anywhere}
 article,footer,#stamp{color:#b4c4da;font-size:14px}strong{display:block;color:white;font:600 34px/1.6 system-ui}

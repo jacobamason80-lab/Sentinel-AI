@@ -250,3 +250,7 @@ Added synthetic server and keyboard browser coverage for failed and incomplete m
 * SentinelAI-Preview.exe SHA-256 06b43aa3e5fb64b8dea139fd6543bf2578df37f4717ccffddf8e5204f0f04827
 
 No real model or production logs used. Next check installed Start menu launch and permission failures. Desktop accessibility, optional integration review, full final revision QA and release availability remain open.
+
+### 2026-12-16 UTC · Keyboard and shortcut regression coverage
+
+Added an installed Start menu demo shortcut test, simulated permission denial and keyboard recovery, accessible table names and focus checks for Refresh and Explain. Linux passed 116 tests with three platform skips and Node rendering checks passed. Windows checks pending. No sign-off.

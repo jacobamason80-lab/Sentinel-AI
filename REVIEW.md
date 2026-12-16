@@ -226,3 +226,12 @@ Linux synthetic rerun on migration source passed 115 tests with three platform s
 ### 2026-12-16 UTC · Windows date conversion
 
 [Run 1](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49875784390) on 3cc2569 stopped before packaging. The synthetic dashboard test crossed the Unix epoch, which raised a Windows timestamp conversion error. Switched coverage and PDF rendering to UTC arithmetic and added a dated gap assertion. Linux rerun passed 116 with three Windows skips, plus Node render checks. Windows retest required.
+
+### 2026-12-16 18:51:49 UTC · Hosted Windows preview PASS · final review OPEN
+
+[Candidate 60e975e](https://github.com/jacobamason80-lab/Sentinel-AI/commit/60e975ed009972d04efa287b94ef0b478c29734a) passed [Windows run 2](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49876352719) on Server 2022. All 119 tests ran without failures or skips, including the date regression. Installed synthetic demo checks passed with a restricted PATH, clean install, launch, Chromium UI, PDF, performance, upgrade from rebuilt 0.1.0 (4134a6b), synthetic SQLite preservation, reinstall and uninstall. Downloaded artifact 17037210423 passed check_archive.py including both measurement digests.
+
+* ZIP SHA-256 f6778daf458db3401aca2263c674b61bcfc2c7a57a91520d66d51a56e256bebf
+* SentinelAI-Preview.exe SHA-256 640eeeb6718df470108c7850727345a89b98490023a202868a9f0b4ae7ced7e2
+
+Unsigned, temporary preview only. Next verify fresh desktop setup without development tools, Start menu browser launch, accessibility and recovery, permission and offline failures, and optional integrations. Recheck the full feature matrix and final package before sign-off. No live user telemetry was used for acceptance.

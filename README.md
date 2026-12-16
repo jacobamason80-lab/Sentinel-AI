@@ -1,6 +1,6 @@
 # Sentinel AI · development preview
 
-A local dashboard for a single trusted Windows user. The default mode uses synthetic events and adapters. No Windows installer has been verified. See REVIEW.md for evidence and outstanding work.
+A local dashboard for a single trusted Windows user. The default mode uses synthetic events and adapters. The unsigned 0.2.0 preview passed hosted Windows checks. Final QA remains open. See REVIEW.md for evidence and outstanding work.
 
 ## Run from source
 
@@ -45,7 +45,7 @@ For an optional simulated rendering check, run `node check_render.cjs` with Node
 
 The Windows job compares every installed application file with its frozen build, requires both nonempty Inno uninstall files, checks that the launched process owns the dashboard port and exercises the demo in Chromium. It first tests a clean 0.2.0 install and removal. It then installs a rebuilt 0.1.0 preview, seeds synthetic data using that revision, upgrades to 0.2.0, reinstalls and uninstalls. Checks cover registered versions, startup, database checksum and SQLite integrity. Only the candidate installer and evidence are uploaded. The baseline is rebuilt with the same dependencies and is not a historical signed binary. The smoke script refuses to run on an existing Sentinel profile or outside the hosted test environment.
 
-Before extracting a future preview, use the trusted source checkout for the candidate revision with Python 3.12 and requirements.txt installed. Obtain the complete commit SHA, numeric run ID and artifact ZIP SHA-256 independently from the successful GitHub Actions run. Use the original ZIP, since repacking changes its digest. Replace each placeholder below.
+Before extracting the preview, use the trusted source checkout for the candidate revision with Python 3.12 and requirements.txt installed. Obtain the complete commit SHA, numeric run ID and artifact ZIP SHA-256 independently from the successful GitHub Actions run. Use the original ZIP, since repacking changes its digest. Replace each placeholder below.
 
 ```powershell
 python check_archive.py preview.zip --revision FULL_COMMIT_SHA --run-id RUN_ID --digest sha256:ARTIFACT_DIGEST
@@ -199,3 +199,7 @@ The dashboard provides a polite screen-reader status region for changes to local
 ### Windows preview test requirements
 
 Run `python check_suite.py` from the repository root on Windows with the test dependencies installed. The preview workflow stops before packaging if discovery is empty or a test skips, fails, errors or has an expected failure. Use `python -m unittest` for partial development checks on other platforms. A passing suite still requires installer and desktop review.
+
+### Windows preview 0.2.0 · 2026-12-16
+
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49876352719/artifacts/17037210423) while signed into GitHub. The artifact expires December 30, 2026 at 18:51 UTC. Check [run 2](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49876352719) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.

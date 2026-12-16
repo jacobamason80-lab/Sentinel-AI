@@ -277,3 +277,14 @@ Added a disposable hosted Windows test for non-administrator setup, synthetic da
 Revision d48dd7aa6f5db70b397b4f43fceddf8e96a4d4c6 opens the filtered channel before querying and checks nested Windows exceptions for access denial. The hosted check runs the generated script as a file to avoid command-line quoting changes. Synthetic fixtures replace both event sources and include a wrapped denial regression. Local Linux tests passed 116 with four Windows skips.
 
 [Run 9](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49915180503) stopped before packaging at the synthetic cap test. The cause was not established. Reuse the identical in-window fixture object 2,001 times to reduce setup overhead and report only state and row count on assertion failure. Keep the excluded end-boundary event, production timeout and exact expected output unchanged.
+
+### 2026-12-16 UTC · Verified Windows preview, review open
+
+[Run 10](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49915627194) at [f8f6159](https://github.com/jacobamason80-lab/Sentinel-AI/commit/f8f61596c7efbb1339d01e5b311f77937f98a917) passed all 120 tests on hosted Windows Server 2022. The workflow passed clean installation, upgrade, synthetic dashboard shortcut launch, simulated model recovery, reinstall and removal. The disposable standard account passed setup, loopback demo and uninstall. Separately, the actual read-only Security query returned permission denied on this account for a window before the VM existed. This does not test successful live event ingestion or the complete installed UI against the real channel.
+
+The packaged checks recorded 2026-12-16T22:04:11Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49915627194/artifacts/17053332655) and verified archive, revision, installer and performance evidence with check_archive.py. Expires 2026-12-30T22:04:52Z.
+
+* ZIP SHA-256 b501d23f6e0c225b0e89b58d678eba5ccf18e54aced4b7203eed950fec1fb656
+* SentinelAI-Preview.exe SHA-256 5ceeefb45ef4c33d96dde3dec67172ce958c5beb0d6eb376ace1a238c74a8da4
+
+Next validate the allowed empty-window path in isolation, desktop browser launch and accessibility. Review privacy, integrations, documentation and all remaining requirements against a durable final installer. No v1.0 sign-off.

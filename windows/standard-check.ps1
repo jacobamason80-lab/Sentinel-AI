@@ -6,8 +6,18 @@ try {
     $principal = [Security.Principal.WindowsPrincipal]::new($identity)
     if ($Expected -notmatch '^Demo[0-9a-f]{12}$' -or $identity.Name -ne "$env:COMPUTERNAME\$Expected" -or
         $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { exit 10 }
-    $local = [Environment]::GetFolderPath('LocalApplicationData')
-    if (!$local -or $local -notlike "*\$Expected\AppData\Local") { exit 11 }
+    # A secondary logon can inherit the parent environment. Resolve the
+    # loaded profile from the authenticated account SID, not a name pattern.
+    $sid = $identity.User.Value
+    $profileKey = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid"
+    $homeDir = Get-ItemPropertyValue -LiteralPath $profileKey -Name ProfileImagePath
+    if (!$homeDir -or !(Test-Path -LiteralPath $homeDir -PathType Container)) { exit 11 }
+    $env:USERPROFILE = $homeDir
+    $env:APPDATA = Join-Path $homeDir 'AppData\Roaming'
+    $local = Join-Path $homeDir 'AppData\Local'
+    if (!(Test-Path -LiteralPath $local -PathType Container)) { exit 13 }
+    $shellLocal = [Environment]::GetFolderPath('LocalApplicationData', 'DoNotVerify')
+    if ($shellLocal -ne $local) { exit 14 }
     $env:LOCALAPPDATA = $local
     $env:TEMP = $env:TMP = Join-Path $local "Temp"
     [IO.Directory]::CreateDirectory($env:TEMP) | Out-Null

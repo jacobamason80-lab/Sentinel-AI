@@ -239,3 +239,5 @@ Unsigned, temporary preview only. Next verify fresh desktop setup without develo
 ### 2026-12-16 UTC · Installed explanation recovery checks
 
 Added synthetic server and keyboard browser coverage for failed and incomplete model replies, successful retry, prompt minimization and PDF availability at 320 CSS pixels. Local Python suite passed 116 with three Windows skips. Local Chromium executable missing. Hosted Windows validation pending. No final sign-off.
+
+[Run 3](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49888205640) passed all 119 Windows source tests and stopped before the new browser test. The copied Windows environment dictionary uses uppercase keys. Corrected the runner lookup to SYSTEMROOT. The installer remains unchanged in source. Retest pending.

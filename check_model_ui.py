@@ -74,7 +74,7 @@ def run():
     if os.name == "nt":
         if env.get("RUNNER_ENVIRONMENT") != "github-hosted" or env.get("GITHUB_ACTIONS") != "true":
             raise RuntimeError("Requires disposable hosted Windows")
-        root = Path(env["SystemRoot"])
+        root = Path(env["SYSTEMROOT"])
         env["PATH"] = os.pathsep.join(map(str, (root / "System32", root)))
         cmd = [str(Path(env["LOCALAPPDATA"]) / "Programs/SentinelAI/SentinelAI.exe")]
         options = {}

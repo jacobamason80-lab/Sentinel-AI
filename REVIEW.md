@@ -622,3 +622,11 @@ Next compare a clean interactive Windows installation without Python against thi
 | Edge welcome suppressed | PASS in both runs. Dashboard title visible on monitor and tab selected. | UI Automation did not confirm the visible pause control in this check. |
 
 The result suggests first-run behavior affects launch. It does not prove the exact cause. Keep the default failure open. Next verify on an interactive Windows desktop without Python, comparing a fresh profile with one where normal setup has been completed. Check keyboard access and audible NVDA feedback. No final sign-off.
+
+## December 17 · Isolate Edge setup from RC1 verification
+
+The [offline guide](qa/rc1.html) now separates file verification and printing from the two Windows test accounts. Opening the guide in Edge could itself initialize the fresh profile. Page two records automatic visibility independently from manual recovery and speech independently from visual changes.
+
+PASS for the guide only. Linux Node 24 passed all nine file selection cases with the original run 33 ZIP and extracted installer as data. Offline headless Chromium 141.0.7390.0 passed keyboard access, narrow layout, file selection and tampering checks with no external page requests. [Print regression](qa/browser_rc1.cjs) confirmed two pages with the expected instructions and comparison fields on Letter and A4. No application or installer changes.
+
+OPEN for RC1. Run both desktop cases on isolated Windows without Python and verify actual NVDA speech. No new Windows result or final sign-off.

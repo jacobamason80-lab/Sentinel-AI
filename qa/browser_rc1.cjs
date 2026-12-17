@@ -48,10 +48,16 @@ async function exercise(browser) {
   await pick([zip, exe], "Both hashes match");
   for (const format of ["Letter", "A4"]) {
     const pdf = await page.pdf({format, margin: {top:"12mm", bottom:"12mm", left:"12mm", right:"12mm"}});
-    const text = execFileSync("pdftotext", ["-", "-"], {input:pdf}).toString().replace(/\s+/g," ");
+    const pages = execFileSync("pdftotext", ["-", "-"], {input:pdf})
+      .toString().trim().split("\f").map(p => p.replace(/\s+/g," "));
+    assert.equal(pages.length, 2, format + " expected two sheets");
+    assert(pages[0].includes("Verify and print outside the test accounts"));
+    for (const label of ["RC1 launch comparison", "Fresh", "Prepared", "Automatic visible demo",
+      "Manual recovery", "Spoken stale warning", "Spoken outage", "Spoken recovery", "Uninstall",
+      "Record speech only when heard"]) assert(pages[1].includes(label), format + " missing " + label);
     for (const phrase of ["Both hashes match", "Installed apps", "Synthetic demo", "Readings may be stale",
       "Local service unavailable", "Local service reconnected", "cannot authorize release"]) {
-      assert(text.includes(phrase), format + " missing " + phrase);
+      assert(pages[0].includes(phrase), format + " missing " + phrase);
     }
     console.log(format, "print text passed");
   }

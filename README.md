@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 1.0.0-rc1 · 2026-12-17 UTC
 
-For a desktop without Python, download [the offline RC1 verification page](qa/rc1.html) using Download raw file. Open the saved HTML locally in Edge or Chrome. Check the original ZIP before extraction and both files before installation. Print the interactive steps before closing all browsers. This page is specific to run 33.
+For a desktop without Python, download [the offline RC1 verification page](qa/rc1.html) using Download raw file. Open the saved HTML locally in Edge or Chrome. Check the original ZIP before extraction and both files before installation. Verify and print both pages outside the test accounts so opening the guide cannot initialize the fresh Edge profile. This page is specific to run 33.
 
 [Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) while signed into GitHub. The artifact expires December 31, 2026 at 16:53 UTC. Check [run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 

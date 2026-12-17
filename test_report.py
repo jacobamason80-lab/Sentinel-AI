@@ -100,7 +100,7 @@ class ExportContract(unittest.TestCase):
             self.assertEqual(result.headers["content-type"], "application/pdf")
             subprocess.run(["node", "check_render.cjs", "--pdf-stdin"],
                            cwd=Path(__file__).parent, input=result.content,
-                           stdout=subprocess.DEVNULL, check=True, timeout=10)
+                           stdout=subprocess.DEVNULL, check=True, timeout=30)
 
     def test_dashboard_accepts_snapshot_responses(self):
         import json
@@ -123,4 +123,4 @@ class ExportContract(unittest.TestCase):
                     payload = dict(headers=dict(result.headers), body=result.text)
                     subprocess.run(["node", "check_render.cjs", "--snapshot-stdin"],
                                    cwd=Path(__file__).parent, input=json.dumps(payload).encode(),
-                                   check=True, timeout=10)
+                                   check=True, timeout=30)

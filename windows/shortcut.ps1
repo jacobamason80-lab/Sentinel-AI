@@ -42,6 +42,13 @@ try {
         # Some hosted sessions lack an interactive shell. Preserve the
         # preview while recording this separate final review requirement.
         if (!(Test-DemoWindow)) { Write-Warning "Browser window unverified on hosted desktop" }
+        python check_console.py --inspect-demo $demoProcess.Id
+        switch ($LASTEXITCODE) {
+            0 { Write-Output "Shortcut guidance and automatic dashboard request observed" }
+            10 { Write-Warning "Shortcut guidance verified, shell returned without observed dashboard request" }
+            11 { Write-Warning "Shortcut guidance verified, shell handoff unconfirmed" }
+            default { throw "Installed shortcut console check failed" }
+        }
         # Explicit navigation is independent of the shell's browser association.
         python check_console.py
         if ($LASTEXITCODE) { throw "Isolated console recovery failed" }

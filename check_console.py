@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import sys
 
 
 class Key(ct.Structure):
@@ -16,12 +17,12 @@ class Record(ct.Structure):
     _fields_ = [("kind", win.WORD), ("event", Key)]
 
 
-def exercise(child):
+def exercise(child, inspect_only=False):
     kernel = ct.WinDLL("kernel32", use_last_error=True)
     kernel.FreeConsole()
     deadline = time.monotonic() + 25
     while not kernel.AttachConsole(child.pid):
-        if child.poll() is not None or time.monotonic() >= deadline:
+        if time.monotonic() >= deadline or (not inspect_only and child.poll() is not None):
             raise RuntimeError("No separate duplicate console")
         time.sleep(0.1)
     handles = []
@@ -37,6 +38,24 @@ def exercise(child):
 
     try:
         output = console_handle("CONOUT$")
+        if inspect_only:
+            owners = (win.DWORD * 4)()
+            if (kernel.GetConsoleProcessList(owners, 4) != 2
+                    or set(owners[:2]) != {os.getpid(), child.pid}):
+                raise RuntimeError("Expected isolated shortcut console")
+            buffer = ct.create_unicode_buffer(8192)
+            count = win.DWORD()
+            if not kernel.ReadConsoleOutputCharacterW(output, buffer, len(buffer), 0, ct.byref(count)):
+                raise RuntimeError("Could not inspect shortcut console")
+            text = "".join(buffer[:count.value].split())
+            if not all(item in text for item in ("Dashboard:http://127.0.0.1:8765/", "Ctrl+C",
+                                                "pastetheaddressaboveintoyourbrowser")):
+                raise RuntimeError("Missing manual browser guidance")
+            if "Dashboardrequestedreadings" in text:
+                return 0
+            if "BrowserrequestsenttoWindows" in text:
+                return 10
+            return 11
         keyboard = console_handle("CONIN$")
         buffer = ct.create_unicode_buffer(8192)
         count = win.DWORD()
@@ -79,6 +98,12 @@ def main():
             or os.getenv("GITHUB_REF") != "refs/heads/main"):
         raise SystemExit("Requires disposable Windows main build")
     exe = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "SentinelAI" / "SentinelAI.exe"
+    if len(sys.argv) == 3 and sys.argv[1] == "--inspect-demo":
+        import psutil
+        child = psutil.Process(int(sys.argv[2]))
+        if Path(child.exe()) != exe or child.cmdline()[1:] != ["--open-browser"]:
+            raise RuntimeError("Expected installed synthetic demo")
+        raise SystemExit(exercise(child, inspect_only=True))
     with subprocess.Popen([str(exe), "--open-browser"], cwd=exe.parent,
                           creationflags=subprocess.CREATE_NEW_CONSOLE) as child:
         try:

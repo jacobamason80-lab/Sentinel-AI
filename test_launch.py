@@ -25,6 +25,8 @@ class LaunchTests(unittest.IsolatedAsyncioTestCase):
         await self.server.startup()
         self.server.browser_thread.join(timeout=2)
         self.startup.assert_awaited_once()
+        self.assertIn("Browser request sent to Windows", self.output.getvalue())
+        self.assertTrue(self.server.config.app.state.awaiting_dashboard)
         self.open.assert_called_once_with("http://127.0.0.1:8765/")
 
     async def test_stalled_shell_does_not_hold_startup(self):
@@ -182,3 +184,24 @@ class StartupRecovery(unittest.TestCase):
         stream = Mock()
         stream.readline.side_effect = OSError("private fixture")
         self.assertNotIn("private fixture", self.launch(True, stream))
+
+
+class DashboardReceipt(unittest.TestCase):
+    def test_only_first_successful_browser_request_reports(self):
+        from fastapi.testclient import TestClient
+
+        dashboard = app.create_app()
+        headers = {"Sec-Fetch-Site": "same-origin", "Sec-Fetch-Dest": "empty"}
+        with TestClient(dashboard, base_url="http://127.0.0.1:8765") as client, \
+                redirect_stdout(StringIO()) as output:
+            client.get("/snapshot", headers=headers)
+            dashboard.state.awaiting_dashboard = True
+            client.get("/snapshot")
+            client.get("/", headers=headers)
+            client.get("/snapshot", headers={**headers, "Sec-Fetch-Dest": "document"})
+            denied = client.get("/snapshot", headers={**headers, "Origin": "https://example.invalid"})
+            self.assertEqual(denied.status_code, 403)
+            self.assertEqual(output.getvalue(), "")
+            for _ in range(2):
+                self.assertEqual(client.get("/snapshot", headers=headers).status_code, 200)
+            self.assertEqual(output.getvalue().strip(), "Dashboard requested readings. Keep this console open.")

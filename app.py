@@ -274,6 +274,7 @@ def report(data):
 
 def create_app(demo=True, ai=False, path=HOME / "history.sqlite"):
     app = FastAPI(openapi_url=None)
+    app.state.awaiting_dashboard = False
     lock = Lock()
     model_lock = Lock()
     traffic = Traffic()
@@ -290,6 +291,16 @@ def create_app(demo=True, ai=False, path=HOME / "history.sqlite"):
             response = Response(status_code=403)
         else:
             response = await call_next(request)
+            # One local diagnostic only. Fetch metadata is a hint, never authentication.
+            if (app.state.awaiting_dashboard and request.method == "GET"
+                    and request.url.path == "/snapshot" and response.status_code == 200
+                    and request.headers.get("sec-fetch-site") == "same-origin"
+                    and request.headers.get("sec-fetch-dest") == "empty"):
+                app.state.awaiting_dashboard = False
+                try:
+                    print("Dashboard requested readings. Keep this console open.", flush=True)
+                except OSError:
+                    pass
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
         response.headers["Cache-Control"] = "no-store"
@@ -420,6 +431,7 @@ class DashboardServer(uvicorn.Server):
         if host != "127.0.0.1" or port != 8765:
             return
         url = "http://127.0.0.1:8765/"
+        self.config.app.state.awaiting_dashboard = True
         print(f"Dashboard: {url}  |  Stop Sentinel with Ctrl+C.", flush=True)
         print("If no browser opens, paste the address above into your browser.", flush=True)
         # A shell prompt or stalled association must not hold startup or exit.
@@ -432,6 +444,7 @@ class DashboardServer(uvicorn.Server):
     def open_dashboard(self, url):
         try:
             self.opener(url)
+            print("Browser request sent to Windows.", flush=True)
         except OSError:
             print("Could not launch the default browser. Open the address above manually.", flush=True)
 

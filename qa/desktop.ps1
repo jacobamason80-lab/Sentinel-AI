@@ -73,6 +73,26 @@ try {
     $sample = Invoke-RestMethod 'http://127.0.0.1:8765/snapshot' -TimeoutSec 5
     if (!$sample.demo -or $sample.ai -or $sample.failed -ne 11 -or $sample.locked -ne 1) { throw 'Incorrect demo' }
     Write-Output "Synthetic listener verified. Dashboard on monitor: $visible"
+    # Report only fixed categories, never browser titles, URLs or command lines.
+    foreach ($window in Get-BrowserWindows) {
+        $category = switch -Regex ($window.MainWindowTitle) {
+            'Sentinel AI' { 'dashboard'; break }
+            'Welcome|First Run|Get started|Set up|Sign in|Profile|Who.s using|Choose an account' { 'setup'; break }
+            'New Tab|about:blank' { 'blank'; break }
+            'localhost|127[.]0[.]0[.]1' { 'loopback'; break }
+            '^(Microsoft Edge|Google Chrome|Mozilla Firefox)$' { 'generic'; break }
+            default { 'other' }
+        }
+        Write-Output "Browser type $($window.ProcessName) category $category"
+    }
+    $association = Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice' -Name ProgId -ErrorAction SilentlyContinue
+    $handler = switch -Regex ("$association") {
+        '^MSEdge' { 'Edge'; break }
+        '^Chrome' { 'Chrome'; break }
+        '^Firefox' { 'Firefox'; break }
+        default { 'unspecified' }
+    }
+    Write-Output "HTTP preference $handler"
     powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"
     if ($LASTEXITCODE) { throw 'Browser check failed' }
 } finally {

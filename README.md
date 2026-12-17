@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50003387118/artifacts/17092337611) while signed into GitHub. The artifact expires December 31, 2026 at 07:49 UTC. Check [run 21](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50003387118) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50013237534/artifacts/17096358113) while signed into GitHub. The artifact expires December 31, 2026 at 08:49 UTC. Check [run 22](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50013237534) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -221,6 +221,8 @@ In forced-color mode, solid bars show failed sign-ins and horizontal lines show 
 ### Checking the installed demo
 
 Choose Synthetic demo in the Sentinel AI Start menu folder. If a browser window does not appear, check that the Sentinel console displays the dashboard address and remains open. Open http://127.0.0.1:8765/ in your browser and confirm the Synthetic demo label. If startup fails or another application owns the port, stop and resolve the conflict before opening that address. Press Ctrl+C in the console when finished.
+
+“Browser request sent to Windows” means Windows accepted the open request. “Dashboard requested readings” appears once when Sentinel serves a successful snapshot with same-origin browser fetch headers. Neither message guarantees a visible window. Check existing tabs or use the manual address above. Older browsers may omit those headers. This diagnostic stores no request details and cannot authenticate a browser.
 
 The one-page PDF uses US Letter paper and a minimum 10-point text size. Use the dashboard tables for an accessible alternative. The PDF has no verified screen-reader tagging. Keep exported files private.
 

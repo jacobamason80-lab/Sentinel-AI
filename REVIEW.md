@@ -422,3 +422,16 @@ Packaged checks recorded 2026-12-17T07:49:27Z. Downloaded and verified the [unsi
 * SentinelAI-Preview.exe SHA-256 4a297d86c15fffc2e33a4b571276adec853cb376792963510402f47d0077b545
 
 Review open. Next investigate automatic browser launch and fallback guidance. Screen reader announcements, remaining integration checks and full review of the final package are outstanding.
+
+### 2026-12-17 · Windows preview 0.2.0 · shortcut and manual recovery
+
+[Run 22](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50013237534) at [662534b](https://github.com/jacobamason80-lab/Sentinel-AI/commit/662534b0c4bb1ad44128b704d98d614dc5b558c0) passed all 128 Windows tests. The installed synthetic Start menu shortcut opened an isolated console on hosted Server 2022. The check confirmed the dashboard address, manual fallback and Ctrl+C guidance. A successful same-origin snapshot fetch was observed before explicit Edge navigation. The title check could not confirm a visible browser window. Request metadata alone cannot establish visibility or caller identity.
+
+Explicit Edge navigation, keyboard and Windows UI Automation checks passed. Simulated model timeout and concurrent PDF export, SOL source handoff with synthetic data, upgrade and standard account checks passed. Real inference was last tested in run 21 and must be repeated on the final package.
+
+Packaged checks recorded 2026-12-17T08:49:19Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50013237534/artifacts/17096358113) and verified the ZIP, installer, revision, run ID and performance reports with check_archive.py. Expires 2026-12-31T08:49:48Z.
+
+* ZIP SHA-256 6292ccf30eb70888fa94ff06977355b49118e60d650d2b46cbb696c19c2d35ff
+* SentinelAI-Preview.exe SHA-256 4f5c11f3f179f74278e8cd3b5cf1f70dd1ebaacb859c311c64dc6f1fe0413c54
+
+Review open. Next check screen reader announcements and automatic window visibility on an interactive desktop. Remaining integrations and full final package QA still require sign-off.

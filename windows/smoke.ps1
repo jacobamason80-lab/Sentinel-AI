@@ -114,6 +114,13 @@ $candidate = (Resolve-Path "dist/SentinelAI-Preview.exe").Path
 Install-Preview $candidate "0.2.0"
 Test-InstalledPreview "dist/performance-clean.json"
 & "$PSScriptRoot\shortcut.ps1"
+# Limit the multi-GB download to integration changes and manual QA runs.
+$changed = git diff --name-only HEAD^ HEAD -- check_real_model.py
+if ($LASTEXITCODE) { throw "Could not determine integration test changes" }
+if ($changed -or $env:GITHUB_EVENT_NAME -eq "workflow_dispatch") {
+    python check_real_model.py
+    if ($LASTEXITCODE) { throw "Real local model validation incomplete" }
+}
 python check_model_ui.py
 if ($LASTEXITCODE) { throw "Synthetic model recovery failed" }
 if (Test-Path "$data\history.sqlite") { throw "Demo opened live storage" }

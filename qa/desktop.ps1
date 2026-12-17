@@ -26,22 +26,21 @@ $shortcut = Join-Path $menu 'Synthetic demo.lnk'
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
 if ($link.TargetPath -ne "$dir\SentinelAI.exe" -or $link.Arguments -cne '--open-browser') { throw 'Incorrect demo shortcut' }
 Write-Output 'RC1 verified and installed with Python excluded from PATH'
-# Initialize blank profiles, then close their windows before the shell launch.
-foreach ($exe in @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
-                   "$env:ProgramFiles\Google\Chrome\Application\chrome.exe")) {
-    if (!(Test-Path $exe)) { continue }
-    Start-Process $exe -ArgumentList '--no-first-run --no-default-browser-check about:blank'
-    foreach ($i in 1..40) {
-        Start-Sleep -Milliseconds 500
-        $opened = @(Get-BrowserWindows | Where-Object { $_.Path -eq $exe })
-        if ($opened.Count) { break }
-    }
-    if (!$opened.Count) { throw 'Blank window missing' }
-    foreach ($window in $opened) { [void]$window.CloseMainWindow() }
-    Start-Sleep -Seconds 4
-    if (Get-BrowserWindows) { throw 'Browser remained open' }
-    Write-Output 'Blank browser window opened and closed'
+# Only initialize the handler under test. An unrelated browser may not start.
+$choice = 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice'
+if ((Get-ItemPropertyValue -Path $choice -Name ProgId) -notmatch '^MSEdge') { throw 'Expected Edge' }
+$exe = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+Start-Process $exe -ArgumentList '--no-first-run --no-default-browser-check about:blank'
+foreach ($i in 1..60) {
+    Start-Sleep -Milliseconds 500
+    $opened = @(Get-BrowserWindows | Where-Object { $_.Path -eq $exe })
+    if ($opened.Count) { break }
 }
+if (!$opened.Count) { throw 'Blank Edge window missing' }
+foreach ($window in $opened) { [void]$window.CloseMainWindow() }
+Start-Sleep -Seconds 4
+if (Get-BrowserWindows) { throw 'Browser remained open' }
+Write-Output 'Blank browser window opened and closed'
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;

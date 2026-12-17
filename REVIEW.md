@@ -609,3 +609,16 @@ Next verify RC1 on an isolated interactive Windows desktop without Python, inclu
 * The dedicated workflow depends on the run 33 artifact, expiring 2026-12-31T16:53:03Z. It neither builds nor publishes a replacement. Earlier manual navigation checks remain separate.
 
 Next compare a clean interactive Windows installation without Python against this hosted result. Check which page has focus before manual navigation and verify audible announcements. Release review remains open.
+
+## RC1 Edge first-run comparison · 2026-12-17 UTC
+
+[Initial comparison](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50164863429) stopped during unrelated Chrome initialization. The revised [desktop check](qa/desktop.ps1) verifies Edge as the HTTP handler and closes its blank window before launching the installed Synthetic demo shortcut. Both arms verify the original run 33 installer hash and synthetic listener. Only the disposable comparison account temporarily sets HideFirstRunExperience. Cleanup removed the test value. No changes to Sentinel or its installer.
+
+[Comparison](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50165167499) at 8fed904 and [repeat](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50165448547) at b7f4aae on hosted Windows Server 2022:
+
+| Condition | Automatic window and selected dashboard tab | Remaining uncertainty |
+| --- | --- | --- |
+| Default Edge | FAIL in both runs. A second shell request in the repeat also failed to show the dashboard. | No recognized welcome prompt. Exact obstruction unknown. |
+| Edge welcome suppressed | PASS in both runs. Dashboard title visible on monitor and tab selected. | UI Automation did not confirm the visible pause control in this check. |
+
+The result suggests first-run behavior affects launch. It does not prove the exact cause. Keep the default failure open. Next verify on an interactive Windows desktop without Python, comparing a fresh profile with one where normal setup has been completed. Check keyboard access and audible NVDA feedback. No final sign-off.

@@ -224,6 +224,8 @@ In forced-color mode, solid bars show failed sign-ins and horizontal lines show 
 
 On hosted Windows Server 2022, the Start menu shortcut opened a visible dashboard with a browser already running. With no browser window open, the dashboard requested readings but a visible window could not be confirmed. Direct navigation in fresh Edge and Chrome test profiles displayed the dashboard and supported keyboard pause.
 
+If Edge opens a setup screen, finish or dismiss it according to your preferences. Leave an ordinary browser window open before starting the demo. On hosted Windows, repeating the automatic open request alone did not reliably bring the dashboard into view. Sentinel does not change browser policies or choose setup options for you.
+
 Choose Synthetic demo in the Sentinel AI Start menu folder. If the dashboard is hidden, look for the Sentinel AI tab in your default browser. If you cannot find it, check that the Sentinel console displays the dashboard address and remains open. Open http://127.0.0.1:8765/ in your browser and confirm the Synthetic demo label. If startup fails or another application owns the port, stop and resolve the conflict before opening that address. Press Ctrl+C in the console when finished.
 
 “Browser request sent to Windows” means Windows accepted the open request. “Dashboard requested readings” appears once when Sentinel serves a successful snapshot with same-origin browser fetch headers. Neither message guarantees a visible window. Check existing tabs or use the manual address above. Older browsers may omit those headers. This diagnostic stores no request details and cannot authenticate a browser.

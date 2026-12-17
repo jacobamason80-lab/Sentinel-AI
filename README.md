@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49953492343/artifacts/17071570116) while signed into GitHub. The artifact expires December 31, 2026 at 01:50 UTC. Check [run 14](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49953492343) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49961857433/artifacts/17074842752) while signed into GitHub. The artifact expires December 31, 2026 at 02:48 UTC. Check [run 15](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49961857433) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -225,3 +225,7 @@ The one-page PDF uses US Letter paper and a minimum 10-point text size. Use the 
 ### Recovering from a lost connection
 
 When a refresh fails, Sentinel clears the readings, explanation and ticket text from the page and discards pending PDF responses. Previously saved downloads, clipboard contents and SQLite history remain. Pausing automatic refresh keeps the last sample displayed until a manual refresh or resume. After restoring the local service, press Refresh and check the source and UTC time before exporting.
+
+### When the shortcut reports a startup failure
+
+Both modes use port 8765. If you already have Sentinel running and want to change modes, press Ctrl+C in the original Sentinel console first. Close the failed shortcut with Enter and launch the desired mode again. If you cannot identify the program using the port, leave the address unopened and investigate the conflict first. A startup error can have other causes. Redirected input and ordinary command-line launches without --open-browser skip the Enter prompt.

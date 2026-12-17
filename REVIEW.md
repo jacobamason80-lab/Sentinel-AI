@@ -340,3 +340,16 @@ Packaged checks recorded 2026-12-17T01:49:45Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 bcddb5adf63bcf8fde6c6f3b347db944e9cec47b6d27727ca21974fb766e518c
 
 Review open. The shortcut started the service. Edge navigation was explicit. Verify automatic browser activation and assistive technology on an interactive Windows desktop. Model replies remain simulated and SOL handoff is manual. Complete remaining integration checks and repeat full QA on the final release package before sign-off.
+
+### 2026-12-17 UTC · Preview 15 startup recovery
+
+[Windows run 15](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49961857433) passed 127 tests at [24e3a17](https://github.com/jacobamason80-lab/Sentinel-AI/commit/24e3a1704595c82ec3bf9e441c3ef01908d9285b). Linux passed 123 with four Windows skips. A separate Linux process with a busy loopback socket and redirected input verified guidance, exit code 3 and no browser handoff.
+
+On hosted Windows Server 2022 after clean installation and upgrade, a second installed demo process with --open-browser and redirected input reported startup recovery instructions and exited with code 3 without prompting. The original process retained the listener and served synthetic readings and PDFs. The two port collisions were intentional. Interactive console input, missing input and interruption were simulated in unit tests. The Start menu shortcut started the service. Explicit Edge navigation and simulated offline recovery passed.
+
+Packaged checks recorded 2026-12-17T02:48:27Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49961857433/artifacts/17074842752) and verified the ZIP, revision, run ID, installer and performance reports with check_archive.py. Expires 2026-12-31T02:48:57Z.
+
+* ZIP SHA-256 b5dda44b4a7888951f5296229cff41ed2c8113c50b1d21a37d317054d031a4da
+* SentinelAI-Preview.exe SHA-256 fcb252118bafde5fd38996d2fb2635c69830e7b06c2b27b479f8131eb85bdfdd
+
+Review open. Verify default browser activation, visible shortcut failure prompt and assistive technology on an interactive desktop. Finish integration checks and review the full final package before release.

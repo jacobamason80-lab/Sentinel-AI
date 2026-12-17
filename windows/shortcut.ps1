@@ -1,7 +1,25 @@
 # Run from smoke.ps1 on the clean hosted install only.
 $ErrorActionPreference = "Stop"
 if ($env:GITHUB_ACTIONS -ne "true" -or $env:RUNNER_ENVIRONMENT -ne "github-hosted") { throw "Hosted runner required" }
+if ($env:GITHUB_REPOSITORY -ne "jacobamason80-lab/Sentinel-AI" -or
+    $env:GITHUB_REF -ne "refs/heads/main") { throw "Disposable main build required" }
 Test-Shortcuts
+# Model an existing browser session without changing the HTTP association.
+# Start blank windows only. The installed shortcut must supply the URL.
+foreach ($program in @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+                       "$env:ProgramFiles\Google\Chrome\Application\chrome.exe")) {
+    if (Test-Path -LiteralPath $program -PathType Leaf) {
+        Start-Process -FilePath $program -ArgumentList @("--no-first-run", "--no-default-browser-check", "about:blank")
+    }
+}
+foreach ($attempt in 1..30) {
+    $ready = @(Get-Process -Name msedge,chrome -ErrorAction SilentlyContinue |
+        Where-Object { $_.MainWindowHandle -ne 0 })
+    if ($ready.Count) { break }
+    Start-Sleep -Milliseconds 500
+}
+if (!$ready.Count) { throw "No desktop browser window available" }
+Write-Output "Existing browser session ready before shortcut test"
 if (Get-Process -Name SentinelAI -ErrorAction SilentlyContinue) { throw "Already running" }
 if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw "Port busy" }
 # Check only the known synthetic title in the disposable desktop session.

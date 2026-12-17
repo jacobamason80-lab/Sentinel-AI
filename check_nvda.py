@@ -156,14 +156,14 @@ def check(exe, markers):
             browser.close()
         print("NVDA controlled driver active", (markers / "controlled").exists(),
               "audio error", (markers / "audioError").exists(), flush=True)
+        if not (markers / "controlled").exists() or (markers / "audioError").exists():
+            raise RuntimeError("Controlled NVDA synthesis unavailable")
         for stage in ("requested", "dispatched", "driver", "audio"):
             seen = [key for key in ("paused", "offline", "restored")
                     if (markers / f"{stage}-{key}").exists()]
             print(f"NVDA {stage} matches {seen}", flush=True)
-            if stage == "requested" and len(seen) != 3:
-                raise RuntimeError("Incomplete NVDA announcement verification")
-            if stage == "dispatched" and len(seen) != 3:
-                print("NVDA synthesizer dispatch unverified", flush=True)
+            if len(seen) != 3:
+                raise RuntimeError(f"Incomplete NVDA verification at {stage}")
         # Independent SAPI test, never forward arbitrary desktop content.
         command = """
         $ErrorActionPreference = 'Stop'

@@ -435,3 +435,18 @@ Packaged checks recorded 2026-12-17T08:49:19Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 4f5c11f3f179f74278e8cd3b5cf1f70dd1ebaacb859c311c64dc6f1fe0413c54
 
 Review open. Next check screen reader announcements and automatic window visibility on an interactive desktop. Remaining integrations and full final package QA still require sign-off.
+
+### 2026-12-17 · Windows preview 0.2.0 · connection announcements
+
+[Run 23](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50023761046) at [962608c](https://github.com/jacobamason80-lab/Sentinel-AI/commit/962608c30116466dbfbc1fe90770d0a1fe0d3fad) passed all 128 Windows tests on hosted Server 2022. The simulated DOM regression test confirmed that consecutive failures write the outage status once. Recovery now reports reconnection and retains incomplete coverage warnings.
+
+In the installed synthetic demo, Edge exposed both outage and recovery messages through its accessibility tree during simulated connection loss. Windows emitted a live region change event during keyboard pause in the dedicated Edge process. This does not verify spoken content. UI Automation, offline recovery, simulated model timeout, SOL source handoff, upgrade and standard account checks passed. Real inference requires a final rerun.
+
+The shortcut produced a dashboard request and manual guidance. Neither the main window check nor enumeration of visible, non-minimized browser windows on a monitor confirmed automatic window visibility. Explicit Edge navigation passed.
+
+Packaged checks recorded 2026-12-17T09:48:56Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50023761046/artifacts/17101437478) and verified the archive, installer, revision, run ID and performance reports with check_archive.py. Expires 2026-12-31T09:49:21Z.
+
+* ZIP SHA-256 6127f935c2cc6111dbd105fbd324b20e8c4c08b6c65704a074da616e93ca57ca
+* SentinelAI-Preview.exe SHA-256 96b73f2b4f8eff16e4e93b6069342dec902e0124158eb5424893c08b18995f34
+
+Review open. Next verify spoken output in an isolated screen reader session and test automatic window visibility on an interactive desktop. Final integration and release package review remain outstanding.

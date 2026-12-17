@@ -582,3 +582,11 @@ node qa/check_rc1.cjs preview.zip SentinelAI-Preview.exe
 ```
 
 The local Chromium executable was unavailable. Browser file selection and printing still need a desktop check. Next verify the installed demo on a clean interactive Windows desktop without Python, including automatic window visibility and audible NVDA feedback. Review remains open.
+
+## RC1 offline verifier · 2026-12-17 UTC
+
+[Verifier revision](https://github.com/jacobamason80-lab/Sentinel-AI/blob/a2bc7356b1f668ee22a837d5df0233ce333babab/qa/rc1.html) tested against the original [run 33 download](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943). Archive metadata, installer digest and measurements passed check_archive.py again. No application or packaging changes.
+
+* PASS in offline headless Chromium 141.0.7390.0 on Linux using [browser_rc1.cjs](qa/browser_rc1.cjs). Automated file input accepted the original ZIP alone and both originals together. Clearing the selection, selecting only the executable, or altering one bit of either file failed verification. No external page requests observed.
+* PASS for keyboard focus and no horizontal overflow at 320 CSS pixels. Letter and A4 print-to-PDF text contained the success message, installation and recovery steps and release warning. The nine simulated Node checks also passed.
+* Scope excludes native dialogs, paper printing and Windows desktop behavior. Final review remains open. Next check clean Windows setup without Python, automatic visible launch from closed browsers and audible pause, disconnect and recovery announcements.

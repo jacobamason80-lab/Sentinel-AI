@@ -257,3 +257,13 @@ The hosted Windows check runs the installed executable with the synthetic shortc
 ### Keyboard recovery
 
 If a refresh fails while you are using a control inside the readings panel, focus returns to Refresh when the panel closes. Once the local service is available, press Enter to reload. Controls outside the panel retain focus. Windows UI Automation checks the accessible names and roles of Refresh, Pause automatic refresh and Download PDF summary in Edge. Screen reader speech and announcement timing still require separate testing.
+
+### RC1 offline browser regression
+
+For maintainers on Linux, use Node 24 with playwright-core 1.62.1 available to Node, a trusted Chromium executable and Poppler pdftotext on PATH. Set CHROMIUM_PATH to the executable. In a disposable environment, after verifying the run 33 archive with check_archive.py and extracting the installer, run
+
+```sh
+node qa/browser_rc1.cjs preview.zip SentinelAI-Preview.exe
+```
+
+The test reads both files without launching the installer. It checks the local page offline, changes one bit in each temporary copy separately and checks that a previous success is replaced by a failure. It also checks keyboard focus, horizontal overflow at 320 pixels and key phrases in Letter and A4 PDF output. It does not test the native Windows file dialog, physical printing or speech.

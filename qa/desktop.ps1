@@ -18,7 +18,7 @@ function Get-BrowserWindows {
 }
 if ((Get-BrowserWindows) -or (Get-Process SentinelAI -ErrorAction SilentlyContinue)) { throw 'Session busy' }
 if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Port busy' }
-$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
 if (Get-Command python,py -ErrorAction SilentlyContinue) { throw 'Python on path' }
 $install = Start-Process $setup -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
 if ($install.ExitCode) { throw 'Install failed' }

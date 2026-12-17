@@ -407,3 +407,18 @@ Clean install, upgrade, standard account denial, uninstall, explicit Edge keyboa
 * SentinelAI-Preview.exe SHA-256 a0ea920e0a527e3c3253dcc7ee55ddc89f3396b3e321ad4906bd5b2f31aa7904
 
 Review open. Next check cold model startup and timeout handling. Advice accuracy, desktop launch reliability, screen reader announcements, remaining integrations and full final package review remain open.
+
+### 2026-12-17 · Windows preview 0.2.0 · cold start and timeout recovery
+
+[Run 21](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50003387118) at [5bd34b2](https://github.com/jacobamason80-lab/Sentinel-AI/commit/5bd34b27ba0cc6d241c009e4d531e1b1ae57ac48) passed 127 Windows tests without skips. Hosted Server 2022, installed demo, synthetic counts only.
+
+* Real local Ollama with llama3.2:3b initially unloaded returned a displayed explanation in 6.5 seconds. After confirming the loaded model digest, a second request took 4.5 seconds. These are individual observations excluding model download. Advice accuracy remains unverified.
+* Simulated stalled service timed out at 20.0 seconds with HTTP 503. PDF download succeeded during the stall. Counts stayed visible and keyboard retry recovered with a valid fixture reply.
+* Standard account setup, permission denial and uninstall passed. Explicit Edge keyboard navigation and UI Automation passed. The Start menu launched the server but automatic browser opening was unconfirmed.
+
+Packaged checks recorded 2026-12-17T07:49:27Z. Downloaded and verified the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50003387118/artifacts/17092337611) against revision, run, digest and performance reports with check_archive.py. Expires 2026-12-31T07:49:57Z.
+
+* ZIP SHA-256 120eb3540b0a26a216c09a3fc698c543e1c4396980c94996702b694abadeca8a
+* SentinelAI-Preview.exe SHA-256 4a297d86c15fffc2e33a4b571276adec853cb376792963510402f47d0077b545
+
+Review open. Next investigate automatic browser launch and fallback guidance. Screen reader announcements, remaining integration checks and full review of the final package are outstanding.

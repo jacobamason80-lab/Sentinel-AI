@@ -113,6 +113,8 @@ $installerHash = (Get-FileHash "dist\SentinelAI-Preview.exe").Hash
 $candidate = (Resolve-Path "dist/SentinelAI-Preview.exe").Path
 Install-Preview $candidate "0.2.0"
 Test-InstalledPreview "dist/performance-clean.json"
+choco install nsis --version=3.11 --allow-downgrade -y --no-progress
+if ($LASTEXITCODE) { throw "SOL compiler unavailable" }
 & "$PSScriptRoot\shortcut.ps1"
 # Limit the multi-GB download to integration changes and manual QA runs.
 $changed = git diff --name-only HEAD^ HEAD -- check_real_model.py

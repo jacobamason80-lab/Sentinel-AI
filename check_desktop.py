@@ -145,6 +145,7 @@ def main():
         finally:
             browser.close()
         check_sol_ui.verify(driver)
+        check_sol_ui.verify(driver, packaged=True)
 
 
 

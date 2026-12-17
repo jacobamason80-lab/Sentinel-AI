@@ -1,7 +1,9 @@
-"""Browser handoff on a disposable hosted demo. No user profile or SOL installation."""
+"""Browser handoff on a disposable hosted demo. Use disposable ticket storage."""
 from contextlib import contextmanager
 from hashlib import sha256
+import json
 import os
+import time
 from pathlib import Path
 import re
 import subprocess
@@ -26,6 +28,62 @@ def fetch(name):
         return response.read(65537)
 
 
+BUILD = {
+    **PINS,
+    "diagnostics.html": "b79588a9bc411051795f2f29ad26c0e6f38f2f913936d70df583310770b3209b",
+    "index.html": "620da060954ac8868da68d734b8dad0ff147f012849c29ff9c2ff09d545d7836",
+    "packaging/setup.nsi": "fee2017918c9830a0e9458224e7d7cee02868c5357244626bba4f53367c8c149",
+    "packaging/build.py": "2346257ccae05a4bf1439f0e87168dfbcfc534b6464f81d847bec0f3d03fa488",
+    "requirements.txt": "ce972e5602f1badf47b56ce597ebf4a3cbc516ca6c8979c95ee75c067d275840",
+}
+MANIFEST = "7ae6ac2ca6787946a0771f2e90f435c580798b68aa4d65de7c58e8ec66bae2ea"
+
+
+def verify_payload(folder):
+    raw = (folder / "manifest.json").read_bytes()
+    if sha256(raw).hexdigest() != MANIFEST:
+        raise ValueError("SOL manifest mismatch")
+    for name, digest in json.loads(raw).items():
+        if sha256((folder / name).read_bytes()).hexdigest() != digest:
+            raise ValueError("Installed SOL payload mismatch")
+
+
+@contextmanager
+def installed(root):
+    if (os.name != "nt" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
+            or os.getenv("GITHUB_REPOSITORY") != "jacobamason80-lab/Sentinel-AI"
+            or os.getenv("GITHUB_REF") != "refs/heads/main"):
+        raise RuntimeError("Disposable Windows main build required")
+    app = Path(os.environ["LOCALAPPDATA"]) / "Programs/SOL"
+    if app.exists() or (Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/SOL Assistant.lnk").exists():
+        raise RuntimeError("Existing SOL installation")
+    (root / "packaging").mkdir()
+    for name, digest in BUILD.items():
+        data = fetch(name).replace(b"\r\n", b"\n")
+        if sha256(data).hexdigest() != digest:
+            raise ValueError("Unexpected SOL build input " + name)
+        (root / name).write_bytes(data)
+    compiler = Path(os.environ["ProgramFiles(x86)"]) / "NSIS/makensis.exe"
+    subprocess.run([sys.executable, "packaging/build.py", compiler], cwd=root,
+                   check=True, timeout=240, stdout=subprocess.DEVNULL)
+    verify_payload(root / "build/windows/payload")
+    setup = root / "dist/SOL-1.0.0-rc1-win-x64.exe"
+    subprocess.run([setup, "/S"], check=True, timeout=120)
+    verify_payload(app)
+    print("Installed SOL rebuild matches release payload", flush=True)
+    try:
+        with serve(root, [app / "python.exe", "-B", "-u", app / "sol.py", "--no-browser"]) as url:
+            yield url
+    finally:
+        subprocess.run([app / "Uninstall.exe", "/S"], check=True, timeout=120)
+        for _ in range(100):
+            if not app.exists():
+                break
+            time.sleep(.2)
+        if app.exists():
+            raise RuntimeError("SOL removal incomplete")
+
+
 @contextmanager
 def desk(root, read):
     for name, digest in PINS.items():
@@ -33,8 +91,14 @@ def desk(root, read):
         if sha256(data).hexdigest() != digest:
             raise ValueError("SOL release file mismatch")
         (root / name).write_bytes(data)
+    with serve(root, [sys.executable, "-E", "-s", "sol.py", "--no-browser"]) as url:
+        yield url
+
+
+@contextmanager
+def serve(root, command):
     env = dict(os.environ, LOCALAPPDATA=str(root), XDG_DATA_HOME=str(root))
-    with subprocess.Popen([sys.executable, "-E", "-s", "sol.py", "--no-browser"],
+    with subprocess.Popen(command,
                           cwd=root, env=env, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL) as child:
         try:
@@ -52,8 +116,8 @@ def desk(root, read):
                 child.kill()
 
 
-def verify(driver, read=fetch, executable=None):
-    with TemporaryDirectory() as folder, desk(Path(folder), read) as base:
+def verify(driver, read=fetch, executable=None, packaged=False):
+    with TemporaryDirectory() as folder, (installed(Path(folder)) if packaged else desk(Path(folder), read)) as base:
         browser = driver.chromium.launch(headless=True, executable_path=executable)
         try:
             context = browser.new_context(service_workers="block")
@@ -94,6 +158,7 @@ def verify(driver, read=fetch, executable=None):
             expect(page.locator('[name="status"]')).to_have_value("Open")
             if not (Path(folder) / "SOL" / "tickets.sqlite3").is_file():
                 raise RuntimeError("Missing disposable ticket database")
-            print("Synthetic browser copy, SOL source save and reopen passed")
+            print("Installed SOL ticket save and reopen passed" if packaged else
+                  "Synthetic browser copy, SOL source save and reopen passed")
         finally:
             browser.close()

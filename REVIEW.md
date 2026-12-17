@@ -327,3 +327,16 @@ Packaged checks recorded 2026-12-17T00:49:03Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 633aa9c1d6f12ea9df24acfda4c29d78afc2833e9539beff5a97aa04c3da5585
 
 Review open. Next check installed privacy and offline behavior, remaining integration evidence and desktop accessibility. Repeat the release checklist against the final installer before sign-off.
+
+### 2026-12-17 UTC · Preview 14 privacy and recovery checks
+
+[Windows run 14](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49953492343) passed 123 tests at [68feb78](https://github.com/jacobamason80-lab/Sentinel-AI/commit/68feb78118bfe36bf4b71662fa4a467ffb0aa6e8). Local Linux passed 119 with four Windows skips. The simulated DOM regression confirmed that a delayed PDF response is discarded even after reconnecting to the same revision.
+
+On the clean Windows installation, Edge displayed synthetic readings. The test intercepted requests to simulate loss of the local service. Refresh removed readings, table rows, the PDF link target and the ticket contents. Reconnecting and refreshing restored counts, the ticket and PDF action. Checked empty local and session storage, no intercepted requests outside loopback, no-store and no-referrer headers and an empty 403 response to an unexpected Origin. This covers the tested page session only. Clean installation, upgrade, standard account and removal checks passed.
+
+Packaged checks recorded 2026-12-17T01:49:45Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49953492343/artifacts/17071570116) and verified the archive, source revision, run ID, installer and performance files with check_archive.py. Expires 2026-12-31T01:50:14Z.
+
+* ZIP SHA-256 94bf4ffa3c36bd7620db5b4bb55f777ce412be2c8ec707ca496e22b3c98398fa
+* SentinelAI-Preview.exe SHA-256 bcddb5adf63bcf8fde6c6f3b347db944e9cec47b6d27727ca21974fb766e518c
+
+Review open. The shortcut started the service. Edge navigation was explicit. Verify automatic browser activation and assistive technology on an interactive Windows desktop. Model replies remain simulated and SOL handoff is manual. Complete remaining integration checks and repeat full QA on the final release package before sign-off.

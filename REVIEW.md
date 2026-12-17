@@ -379,3 +379,18 @@ Packaged checks recorded 2026-12-17T04:47:20Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 754b993d42ae0de5395b377687d7c7b44a145c5129de9540415ff3d00276cc25
 
 Review open. The console test does not establish foreground visibility or assistive technology behavior. Verify automatic browser activation, desktop accessibility, real model behavior and remaining integration checks before reviewing the full final package.
+
+### 2026-12-17 UTC · Preview 18 keyboard recovery and Windows accessibility
+
+[Windows run 18](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49986114165) passed 127 tests at [31a9aeb](https://github.com/jacobamason80-lab/Sentinel-AI/commit/31a9aeba528a3b45326fb08444fffb1be6055fd3). Linux passed 123 with four Windows skips. JavaScript regression checks passed.
+
+On hosted Windows Server 2022, no matching browser window was present before launching the installed Synthetic demo shortcut. A matching dashboard window appeared before explicit Edge navigation. This establishes one successful automatic launch. Earlier runs could not confirm this, so repeat on the final build. Foreground focus was not measured.
+
+In a separate Edge session, Windows UI Automation identified the keyboard-focusable Refresh button, checked Pause automatic refresh checkbox and enabled PDF link. During a simulated request failure with focus on the PDF link, the panel disappeared and focus returned to Refresh. Enter restored synthetic readings after reconnection. Forced colors, console recovery, SOL source handoff, simulated model retry, upgrade and standard account checks passed.
+
+Packaged checks recorded 2026-12-17T05:47:28Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49986114165/artifacts/17085487194) and verified the ZIP, revision, run ID, installer and performance reports with check_archive.py. Expires 2026-12-31T05:47:51Z.
+
+* ZIP SHA-256 94a7e19b92d949a4b7d5b9bb57024e7efcb16917063f693afe1187e1bf3a49b5
+* SentinelAI-Preview.exe SHA-256 f184cc45ad36b577ba12b3d127a2937464deb37f227a7a29775e8bfb26d5d1c0
+
+Review open. Verify screen reader announcements and real model behavior, complete remaining integration checks and repeat full QA against the final package.

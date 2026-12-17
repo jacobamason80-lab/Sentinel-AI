@@ -12,6 +12,10 @@ jobs:
   desktop:
     if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [default, suppress-welcome]
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -23,4 +27,28 @@ jobs:
           run-id: 50104904102
           name: Sentinel-Preview-67dcaf958e7d818c09f962344ee9b136e4e2107f
           path: ${{ runner.temp }}/candidate
-      - run: ./qa/desktop.ps1
+      - name: Test shortcut on disposable desktop
+        env:
+          PROFILE_CASE: ${{ matrix.profile }}
+        run: |
+          if ($env:PROFILE_CASE -eq 'default') {
+              ./qa/desktop.ps1
+              return
+          }
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:PROFILE_CASE -ne 'suppress-welcome') {
+              throw 'Disposable test only'
+          }
+          $key = 'HKCU:\SOFTWARE\Policies\Microsoft\Edge'
+          $name = 'HideFirstRunExperience'
+          if (Get-ItemProperty -Path $key -Name $name -ErrorAction SilentlyContinue) {
+              throw 'Existing user policy'
+          }
+          if (!(Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+          New-ItemProperty -Path $key -Name $name -PropertyType DWord -Value 1 | Out-Null
+          try {
+              if ((Get-ItemPropertyValue -Path $key -Name $name) -ne 1) { throw 'Test setup failed' }
+              ./qa/desktop.ps1
+          } finally {
+              Remove-ItemProperty -Path $key -Name $name
+              Write-Output 'Temporary welcome policy removed'
+          }

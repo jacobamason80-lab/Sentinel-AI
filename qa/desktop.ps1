@@ -26,21 +26,12 @@ $shortcut = Join-Path $menu 'Synthetic demo.lnk'
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
 if ($link.TargetPath -ne "$dir\SentinelAI.exe" -or $link.Arguments -cne '--open-browser') { throw 'Incorrect demo shortcut' }
 Write-Output 'RC1 verified and installed with Python excluded from PATH'
-# Only initialize the handler under test. An unrelated browser may not start.
+# Do not start Edge before the shortcut. Even a blank window can affect first run.
 $choice = 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice'
 if ((Get-ItemPropertyValue -Path $choice -Name ProgId) -notmatch '^MSEdge') { throw 'Expected Edge' }
-$exe = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
-Start-Process $exe -ArgumentList '--no-first-run --no-default-browser-check about:blank'
-foreach ($i in 1..60) {
-    Start-Sleep -Milliseconds 500
-    $opened = @(Get-BrowserWindows | Where-Object { $_.Path -eq $exe })
-    if ($opened.Count) { break }
-}
-if (!$opened.Count) { throw 'Blank Edge window missing' }
-foreach ($window in $opened) { [void]$window.CloseMainWindow() }
-Start-Sleep -Seconds 4
-if (Get-BrowserWindows) { throw 'Browser remained open' }
-Write-Output 'Blank browser window opened and closed'
+$state = Test-Path "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Local State"
+$background = [bool](Get-Process -Name msedge -ErrorAction SilentlyContinue)
+Write-Output "Edge state present before shortcut: $state. Edge process present: $background"
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -74,6 +65,8 @@ try {
     $sample = Invoke-RestMethod 'http://127.0.0.1:8765/snapshot' -TimeoutSec 5
     if (!$sample.demo -or $sample.ai -or $sample.failed -ne 11 -or $sample.locked -ne 1) { throw 'Incorrect demo' }
     Write-Output "Synthetic listener verified. Dashboard on monitor: $visible"
+    # Allow the accessibility tree to populate after a title first appears.
+    if ($visible) { Start-Sleep -Seconds 5 }
     # Report only fixed categories, never browser titles, URLs or command lines.
     foreach ($window in Get-BrowserWindows) {
         $category = switch -Regex ($window.MainWindowTitle) {

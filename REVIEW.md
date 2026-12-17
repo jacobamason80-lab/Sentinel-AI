@@ -1,6 +1,22 @@
-# Sentinel AI release checklist · 2026-12-13 UTC
+# Sentinel AI release checklist · 2026-12-17 UTC
 
 **OPEN · no release or final sign-off.** SOL prerequisite verified from private [final report](https://github.com/jacobamason80-lab/SOL-AI-Assistant/blob/cf252d1a9d787c549427f8d07cab142bda80f156/REVIEW.md) and matching [Windows run](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874).
+
+## Preview evidence as of December 17
+
+The dated entries below link each result to its tested revision. Earlier passes require a repeat on the final installer. The last entry records the latest Windows run.
+
+| Area | Evidence | Scope still open |
+| --- | --- | --- |
+| Dashboard and keyboard | Runs 11, 12 and 18 passed narrow layouts, forced colors and keyboard recovery. | Consistent automatic window visibility and audible screen reader playback |
+| Events, failed logins, lockouts, alerts and network health | Run 11 verified an empty interval and denied access on Windows. Positive event counts and alert thresholds use fixtures. | Repeat the read-only checks on the release build, keeping positive cases synthetic |
+| History and reporting | Preview upgrade checks and run 12 PDF layout checks | Repeat preservation and PDF export on the final installer |
+| Optional AI explanations | Runs 20 and 21 used real local inference. Later timeout cases used a simulated service. | Repeat real inference on the final build |
+| Optional SOL handoff | Run 16 passed a synthetic clipboard transfer to SOL running from source. | Verify the two installed applications together |
+| Privacy, recovery and performance | Run 14 checked browser storage, origin rejection and simulated outages. Preview archives include clean and upgrade measurements. | Repeat against the final revision and inspect the release contents |
+| Packaging and documentation | Windows previews cover installation, launch, upgrade and removal. | Validate setup instructions from scratch, publish a durable release and record final UTC sign-off |
+
+## Historical baseline · December 13
 
 Initial Linux development evidence through local commit 4a789e8. Tests use synthetic fixtures. No real Security channel, attacks, network probing or user databases involved.
 
@@ -463,3 +479,18 @@ Packaged checks recorded 2026-12-17T10:59:39Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 7a87d4fc65c1088436e6d6cd970b25a3bd40dc5d510384c0997867d722f44b8e
 
 Review open. Next verify speech output and automatic window visibility on an interactive Windows desktop, then repeat full integration and final package review.
+
+### 2026-12-17 UTC · Preview 27 · controlled NVDA dispatch
+
+[Run 27](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50045333440) at [c1ba404](https://github.com/jacobamason80-lab/Sentinel-AI/commit/c1ba40495ffbd5e448984a01ef94474298c94285) passed 128 Windows tests. Local Python passed 124 with four Windows skips. JavaScript checks passed.
+
+Portable NVDA in Edge on hosted Windows Server 2022 matched all three synthetic demo transitions at request, dispatch and driver entry. The controlled silent driver simulated completion callbacks and triggered Windows SAPI to render each matched fixed phrase in memory. All three streams exceeded 1,000 bytes. These observations were checked separately from the workflow result. No audible playback or default synthesizer claim.
+
+The Start menu shortcut triggered a dashboard request. A visible non-minimized browser window remained unconfirmed even with delayed title checks. Explicit Edge navigation, keyboard recovery, simulated model timeout with concurrent PDF, SOL source handoff, standard account denial and uninstall passed.
+
+Packaged checks recorded 2026-12-17T11:50:29Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50045333440/artifacts/17110064363) and verified the revision, run ID, archive, installer and performance records with check_archive.py. Expires 2026-12-31T11:50:55Z.
+
+* ZIP SHA-256 35d5c27b68550f606e2ccf93f7686178d5d7f065940285d244a1cea7b23f89df
+* SentinelAI-Preview.exe SHA-256 11bf8aa83f42ba3b3953c89e382172fc72bfa9a69faa8d0f6aaf0a16d45bf7cf
+
+Review open. Next verify automatic browser visibility and audible output on an interactive Windows desktop, then repeat integrations and full final package QA.

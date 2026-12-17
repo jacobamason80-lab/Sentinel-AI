@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50036433848/artifacts/17107012873) while signed into GitHub. The artifact expires December 31, 2026 at 11:00 UTC. Check [run 26](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50036433848) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50045333440/artifacts/17110064363) while signed into GitHub. The artifact expires December 31, 2026 at 11:50 UTC. Check [run 27](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50045333440) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -228,7 +228,7 @@ The one-page PDF uses US Letter paper and a minimum 10-point text size. Use the 
 
 ### Screen reader checks
 
-The disposable Windows build downloads portable NVDA 2025.3.3 with a pinned checksum. It checks for three fixed phrases in speech requests while the installed synthetic demo is paused, disconnected and reconnected in Edge. It reports synthesizer dispatch separately. An independent Windows speech check renders the same short phrases in memory. Neither check verifies audible playback. The test stores only match flags, with no speech transcripts or audio files. NVDA is excluded from the installer.
+The disposable Windows build downloads portable NVDA 2025.3.3 with a pinned checksum. It checks for three fixed phrases in speech requests while the installed synthetic demo is paused, disconnected and reconnected in Edge. It checks dispatch through a controlled silent driver with simulated completion callbacks. Each matched phrase triggers Windows SAPI synthesis of the fixed text in memory. This does not exercise the default audio device. An independent Windows speech check renders the same short phrases in memory. Neither check verifies audible playback. The test stores only match flags, with no speech transcripts or audio files. NVDA is excluded from the installer.
 
 ### Recovering from a lost connection
 

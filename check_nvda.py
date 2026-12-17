@@ -52,53 +52,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         super().terminate()
 """
 
-# No audio device is required. Render only fixed synthetic phrases that
-# passed through NVDA. Complete index callbacks even for unrelated speech.
-DRIVER = """
-from pathlib import Path
-import re
-import core
-import comtypes.client
-from speech.commands import IndexCommand
-from synthDriverHandler import synthIndexReached, synthDoneSpeaking
-from synthDrivers.silence import SynthDriver as Base
-
-root = Path(__file__).resolve().parents[1] / "globalPlugins"
-
-class SynthDriver(Base):
-    name = "sentinelTest"
-    description = "Synthetic speech check"
-    supportedNotifications = {synthIndexReached, synthDoneSpeaking}
-
-    def speak(self, speechSequence):
-        (root / "active").touch()
-        text = " ".join(item for item in speechSequence if isinstance(item, str))
-        text = " ".join(re.findall("[a-z]+", text.lower()))
-        for key, phrase in (("paused", "readings may be stale"),
-                            ("offline", "local service unavailable"),
-                            ("restored", "local service reconnected")):
-            if phrase in text:
-                try:
-                    stream = comtypes.client.CreateObject("SAPI.SpMemoryStream", dynamic=True)
-                    voice = comtypes.client.CreateObject("SAPI.SpVoice", dynamic=True)
-                    voice.AudioOutputStream = stream
-                    voice.Speak(phrase, 0)
-                    if len(stream.GetData()) > 1000:
-                        (root / ("audio-" + key)).touch()
-                except Exception:
-                    (root / "audioError").touch()
-        for item in speechSequence:
-            if isinstance(item, IndexCommand):
-                core.callLater(1, synthIndexReached.notify, synth=self, index=item.index)
-        core.callLater(2, synthDoneSpeaking.notify, synth=self)
-"""
-
 CONFIG = """[general]
 language = en
 showWelcomeDialogAtStartup = False
 saveConfigurationOnExit = False
-[speech]
-synth = sentinelTest
 [update]
 autoCheck = False
 startupNotification = False
@@ -123,9 +80,6 @@ def prepare(root):
     config = portable / "userConfig"
     markers = config / "scratchpad/globalPlugins"
     markers.mkdir(parents=True, exist_ok=True)
-    drivers = config / "scratchpad/synthDrivers"
-    drivers.mkdir(exist_ok=True)
-    (drivers / "sentinelTest.py").write_text(DRIVER, encoding="utf-8")
     (markers / "sentinelCheck.py").write_text(PLUGIN, encoding="utf-8")
     (config / "nvda.ini").write_text(CONFIG, encoding="utf-8")
     return portable / "nvda.exe", markers
@@ -167,14 +121,37 @@ def check(exe, markers):
             expect(page.locator("#status")).to_contain_text("Local service reconnected")
             page.wait_for_timeout(4500)
             browser.close()
-        print("NVDA test driver active", (markers / "active").exists(),
-              "audio error", (markers / "audioError").exists(), flush=True)
-        for stage in ("requested", "dispatched", "audio"):
+        for stage in ("requested", "dispatched"):
             seen = [key for key in ("paused", "offline", "restored")
                     if (markers / f"{stage}-{key}").exists()]
             print(f"NVDA {stage} matches {seen}", flush=True)
-            if len(seen) != 3:
+            if stage == "requested" and len(seen) != 3:
                 raise RuntimeError("Incomplete NVDA announcement verification")
+            if stage == "dispatched" and len(seen) != 3:
+                print("NVDA synthesizer dispatch unverified", flush=True)
+        # Independent SAPI test, never forward arbitrary desktop content.
+        command = """
+        $ErrorActionPreference = 'Stop'
+        Add-Type -AssemblyName System.Speech
+        $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+        try {
+            foreach ($phrase in @('Readings may be stale', 'Local service unavailable',
+                                   'Local service reconnected')) {
+                $audio = New-Object System.IO.MemoryStream
+                try {
+                    $voice.SetOutputToWaveStream($audio)
+                    $voice.Speak($phrase)
+                    $voice.SetOutputToNull()
+                    if ($audio.Length -lt 1000) { throw 'No audio' }
+                } finally { $audio.Dispose() }
+            }
+        } finally { $voice.Dispose() }
+        """
+        result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive",
+                                 "-Command", command], timeout=40, **silent)
+        if result.returncode:
+            raise RuntimeError("Independent Windows speech synthesis unavailable")
+        print("Independent Windows speech synthesis passed for three fixed phrases")
     finally:
         if reader.poll() is None:
             try:

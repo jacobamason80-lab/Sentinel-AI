@@ -91,7 +91,7 @@ BASELINE = "4134a6b2fa167581c074415cc8ee4eec27d9ffdc"
 
 
 COVERAGE = "Synthetic demo, clean install, same-version reinstall, relaunch, uninstall"
-UPGRADE = "0.1.0 to 0.2.0 with synthetic SQLite history"
+UPGRADE = "0.1.0 to 1.0.0-rc1 with synthetic SQLite history"
 PREVIEW_LIMITS = "Rebuilt baseline, restricted PATH, synthetic data. Full review pending."
 
 

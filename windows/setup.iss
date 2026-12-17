@@ -1,7 +1,9 @@
 [Setup]
 AppId=SentinelAI.LocalDashboard
 AppName=Sentinel AI
-AppVersion=0.2.0
+AppVersion=1.0.0-rc1
+VersionInfoVersion=1.0.0.0
+VersionInfoTextVersion=1.0.0-rc1
 DefaultDirName={localappdata}\Programs\SentinelAI
 PrivilegesRequired=lowest
 OutputDir=..\dist

@@ -16,7 +16,7 @@ $menu = Join-Path $programs "Sentinel AI"
 if (Test-Path $menu) { throw "Existing Start menu folder" }
 function Test-Shortcuts {
     $shell = New-Object -ComObject WScript.Shell
-    $browserFlag = if ((Get-ItemPropertyValue -Path $versionKey -Name DisplayVersion) -eq "0.2.0") { "--open-browser" } else { "" }
+    $browserFlag = if ((Get-ItemPropertyValue -Path $versionKey -Name DisplayVersion) -eq "1.0.0-rc1") { "--open-browser" } else { "" }
     $entries = @{"Synthetic demo" = $browserFlag; "Local monitoring" = ("--live " + $browserFlag).Trim()}
     foreach ($name in $entries.Keys) {
         $file = Join-Path $menu "$name.lnk"
@@ -111,13 +111,13 @@ function Test-PreservedHistory {
 }
 $installerHash = (Get-FileHash "dist\SentinelAI-Preview.exe").Hash
 $candidate = (Resolve-Path "dist/SentinelAI-Preview.exe").Path
-Install-Preview $candidate "0.2.0"
+Install-Preview $candidate "1.0.0-rc1"
 Test-InstalledPreview "dist/performance-clean.json"
 choco install nsis --version=3.11 --allow-downgrade -y --no-progress
 if ($LASTEXITCODE) { throw "SOL compiler unavailable" }
 & "$PSScriptRoot\shortcut.ps1"
-# Limit the multi-GB download to integration changes and manual QA runs.
-$changed = git diff --name-only HEAD^ HEAD -- check_real_model.py
+# Limit the multi-GB download to installer or integration changes and manual QA runs.
+$changed = git diff --name-only HEAD^ HEAD -- check_real_model.py windows/setup.iss
 if ($LASTEXITCODE) { throw "Could not determine integration test changes" }
 if ($changed -or $env:GITHUB_EVENT_NAME -eq "workflow_dispatch") {
     python check_real_model.py
@@ -140,11 +140,11 @@ try {
 if ((Get-FileHash $priorSetup).Hash -ne $priorHash) { throw "Baseline changed" }
 
 $before = (Get-FileHash "$data\history.sqlite").Hash
-Install-Preview $candidate "0.2.0"
+Install-Preview $candidate "1.0.0-rc1"
 Test-PreservedHistory
 Test-InstalledPreview "dist/performance-upgrade.json"
 Test-PreservedHistory
-Install-Preview $candidate "0.2.0"
+Install-Preview $candidate "1.0.0-rc1"
 Test-PreservedHistory
 Test-InstalledPreview
 Test-PreservedHistory

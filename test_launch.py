@@ -144,3 +144,41 @@ class LaunchOptions(unittest.TestCase):
                 app.main(args)
                 create.assert_called_once_with(demo, ai)
                 server.return_value.run.assert_called_once_with()
+
+
+class StartupRecovery(unittest.TestCase):
+    def launch(self, shortcut, stream, code=3, started=False):
+        server = Mock(started=started)
+        server.run.side_effect = SystemExit(code)
+        with redirect_stdout(StringIO()) as output, self.assertRaises(SystemExit) as error:
+            app.run_dashboard(server, shortcut, stream)
+        self.assertEqual(error.exception.code, code)
+        return output.getvalue()
+
+    def test_shortcut_keeps_guidance_visible(self):
+        stream = Mock()
+        stream.isatty.return_value = True
+        message = self.launch(True, stream)
+        stream.readline.assert_called_once_with()
+        for text in ("port 8765", "Ctrl+C", "Press Enter", "unknown listener"):
+            self.assertIn(text, message)
+        self.assertNotIn("http://", message)
+
+    def test_no_pause_for_scripts_or_missing_console(self):
+        for shortcut, tty in [(True, False), (False, True)]:
+            stream = Mock()
+            stream.isatty.return_value = tty
+            self.assertNotIn("Press Enter", self.launch(shortcut, stream))
+            stream.readline.assert_not_called()
+        self.assertIn("could not start", self.launch(True, None))
+
+    def test_no_prompt_on_other_exits(self):
+        stream = Mock()
+        self.assertEqual(self.launch(True, stream, code=0), "")
+        self.assertEqual(self.launch(True, stream, started=True), "")
+        stream.readline.assert_not_called()
+
+    def test_interrupted_console_preserves_exit_code(self):
+        stream = Mock()
+        stream.readline.side_effect = OSError("private fixture")
+        self.assertNotIn("private fixture", self.launch(True, stream))

@@ -70,10 +70,24 @@ function Test-InstalledPreview {
         if ($Measurement) {
             # Launch only the synthetic demo. A second copy must fail without
             # taking over the listener or disturbing the original process.
-            $duplicate = Start-Process "$dir\SentinelAI.exe" -WorkingDirectory $dir -PassThru
+            $info = [System.Diagnostics.ProcessStartInfo]::new()
+            $info.FileName = "$dir\SentinelAI.exe"
+            $info.WorkingDirectory = $dir
+            $info.Arguments = "--open-browser"
+            $info.UseShellExecute = $false
+            $info.RedirectStandardInput = $true
+            $info.RedirectStandardOutput = $true
+            $duplicate = [System.Diagnostics.Process]::Start($info)
             try {
+                $outputTask = $duplicate.StandardOutput.ReadToEndAsync()
                 if (!$duplicate.WaitForExit(20000)) { throw "Duplicate startup timed out" }
                 if ($duplicate.ExitCode -ne 3) { throw "Expected Uvicorn startup failure" }
+                if (!$outputTask.Wait(5000)) { throw "Console output timed out" }
+                $message = $outputTask.Result
+                if (!$message.Contains("Sentinel could not start") -or !$message.Contains("port 8765") -or
+                    !$message.Contains("Ctrl+C") -or $message.Contains("Dashboard:") -or
+                    $message.Contains("Press Enter")) { throw "Unexpected duplicate launch guidance" }
+                Write-Output "Installed duplicate launch guidance and redirected exit passed"
             } finally {
                 if (!$duplicate.HasExited) { $duplicate.Kill(); $duplicate.WaitForExit() }
                 $duplicate.Dispose()

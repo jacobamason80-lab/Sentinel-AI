@@ -457,7 +457,26 @@ def main(argv=None):
         parser.error("--open-browser requires Windows")
     config = uvicorn.Config(create_app(not args.live, args.ollama), host="127.0.0.1", port=8765,
                 access_log=False, proxy_headers=False)
-    DashboardServer(config, os.startfile if args.open_browser else None).run()
+    run_dashboard(DashboardServer(config, os.startfile if args.open_browser else None),
+                  args.open_browser, sys.stdin)
+
+
+def run_dashboard(server, shortcut, stream):
+    """Keep shortcut startup errors readable without blocking redirected launches."""
+    try:
+        server.run()
+    except SystemExit as error:
+        if error.code == 3 and not server.started:
+            print("Sentinel could not start. Check whether port 8765 is already in use. "
+                  "If another Sentinel console is running, stop it with Ctrl+C before "
+                  "switching modes. Do not open an unknown listener.", flush=True)
+            try:
+                if shortcut and stream is not None and stream.isatty():
+                    print("Press Enter to close.", flush=True)
+                    stream.readline()
+            except (EOFError, OSError, ValueError, KeyboardInterrupt):
+                pass
+        raise
 
 
 if __name__ == "__main__":

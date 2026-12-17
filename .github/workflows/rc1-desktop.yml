@@ -1,0 +1,26 @@
+name: RC1 desktop verification
+on:
+  push:
+    branches: [main]
+    paths: ['qa/desktop.ps1', '.github/workflows/rc1-desktop.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency: sentinel-rc1-desktop
+jobs:
+  desktop:
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50104904102
+          name: Sentinel-Preview-67dcaf958e7d818c09f962344ee9b136e4e2107f
+          path: ${{ runner.temp }}/candidate
+      - run: ./qa/desktop.ps1

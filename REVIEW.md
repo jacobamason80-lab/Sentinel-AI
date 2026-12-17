@@ -366,3 +366,16 @@ Packaged checks recorded 2026-12-17T03:49:06Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 40ff8e8b4159ed5cd9929d1238ba3160e3a9d35c6631dde899640518a6cf95de
 
 Review open. Next verify interactive Windows shortcut behavior and assistive technology. Model responses remain simulated. Complete outstanding integration checks and retest the final package before release.
+
+### 2026-12-17 UTC · Preview 17 Windows console recovery
+
+[Windows run 17](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49978058647) passed 127 tests at [488d0e5](https://github.com/jacobamason80-lab/Sentinel-AI/commit/488d0e560be3f7a69a633193167c9319c8194215). Linux passed 123 with four Windows skips. JavaScript regression checks passed.
+
+On hosted Windows Server 2022 the Start menu shortcut started the installed synthetic dashboard. A second installed executable with the same arguments displayed recovery instructions and the Enter prompt in a dedicated Windows console buffer. After checking ownership, the helper submitted a synthetic Enter event. The duplicate exited with code 3 and the original listener remained in place. Explicit Edge navigation, simulated outage recovery, browser handoff to SOL source, simulated model retry, upgrade and standard account checks passed.
+
+Packaged checks recorded 2026-12-17T04:47:20Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49978058647/artifacts/17082121513) and verified the ZIP, revision, run ID, installer and performance reports with check_archive.py. Expires 2026-12-31T04:47:54Z.
+
+* ZIP SHA-256 ff660aee6966d04ff8a512ba5cd248227ba137142788bdb5174772fd97cb0deb
+* SentinelAI-Preview.exe SHA-256 754b993d42ae0de5395b377687d7c7b44a145c5129de9540415ff3d00276cc25
+
+Review open. The console test does not establish foreground visibility or assistive technology behavior. Verify automatic browser activation, desktop accessibility, real model behavior and remaining integration checks before reviewing the full final package.

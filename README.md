@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851/artifacts/17077623519) while signed into GitHub. The artifact expires December 31, 2026 at 03:49 UTC. Check [run 16](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49978058647/artifacts/17082121513) while signed into GitHub. The artifact expires December 31, 2026 at 04:47 UTC. Check [run 17](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49978058647) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -235,3 +235,7 @@ Both modes use port 8765. If you already have Sentinel running and want to chang
 In Synthetic demo, pause automatic refresh and expand Prepare a SOL help desk note. Review the time and counts, select the description with Ctrl+A inside the text box and copy with Ctrl+C. In SOL Help desk choose New ticket, enter a title, paste into Description and save. Reopen the ticket to verify the text. Resume automatic refresh in Sentinel. Clipboard history and saved tickets can retain copied data.
 
 The disposable Windows workflow runs check_sol_ui.py through check_desktop.py. It downloads four public SOL source files from the pinned v1.0 revision and checks their release hashes before launch. The test uses a fresh browser and temporary storage. It copies a synthetic note into the actual SOL help desk page and checks it after saving and reloading. This test requires network access to obtain the fixtures. The installed dashboard does not download SOL or send tickets.
+
+### Checking the recovery prompt
+
+The hosted Windows check runs the installed executable with the synthetic shortcut arguments in a new console while the original demo owns the port. It checks the recovery text in the console buffer, verifies that only the test helper and duplicate own the console, submits Enter and checks that the original demo keeps its listener. No console contents are saved. This automated check does not assess screen reader output or whether a desktop window receives focus.

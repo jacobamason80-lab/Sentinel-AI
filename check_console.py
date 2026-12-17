@@ -92,7 +92,7 @@ def exercise(child, inspect_only=False):
         kernel.FreeConsole()
 
 
-def visible_demo():
+def visible_demo(expected_pid=None):
     """Check all top-level browser windows before manual navigation."""
     import psutil
     user = ct.WinDLL("user32", use_last_error=True)
@@ -104,6 +104,8 @@ def visible_demo():
         hwnd = win.HWND(handle)
         pid = win.DWORD()
         user.GetWindowThreadProcessId(hwnd, ct.byref(pid))
+        if expected_pid is not None and pid.value != expected_pid:
+            return True
         try:
             if psutil.Process(pid.value).name().lower() not in ("msedge.exe", "chrome.exe", "firefox.exe"):
                 return True
@@ -121,11 +123,47 @@ def visible_demo():
     return bool(found)
 
 
+def fresh_profiles():
+    """Test manual recovery separately from the shell-selected browser."""
+    from playwright.sync_api import expect, sync_playwright
+
+    base = "http://127.0.0.1:8765/"
+    with sync_playwright() as driver:
+        for channel in ("msedge", "chrome"):
+            # Each launch uses Playwright's new temporary user data directory.
+            browser = driver.chromium.launch(channel=channel, headless=False)
+            try:
+                context = browser.new_context(service_workers="block")
+                session = browser.new_browser_cdp_session()
+                processes = session.send("SystemInfo.getProcessInfo")["processInfo"]
+                pid = next(p["id"] for p in processes if p["type"] == "browser")
+                session.detach()
+                context.route("**/*", lambda r: r.continue_()
+                              if r.request.url.startswith(base) else r.abort())
+                page = context.new_page()
+                page.goto(base)
+                page.bring_to_front()
+                expect(page.locator("#source")).to_have_text("Synthetic demo")
+                page.locator("#pause").press("Space")
+                expect(page.locator("#pause")).to_be_checked()
+                deadline = time.monotonic() + 10
+                while not visible_demo(pid):
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("Fresh dashboard window not on monitor")
+                    page.wait_for_timeout(200)
+                print(f"Fresh {channel} profile visible, synthetic label and keyboard pause passed")
+            finally:
+                browser.close()
+
+
 def main():
     if (os.name != "nt" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
             or os.getenv("GITHUB_REPOSITORY") != "jacobamason80-lab/Sentinel-AI"
             or os.getenv("GITHUB_REF") != "refs/heads/main"):
         raise SystemExit("Requires disposable Windows main build")
+    if sys.argv[1:] == ["--fresh-profiles"]:
+        fresh_profiles()
+        return
     exe = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "SentinelAI" / "SentinelAI.exe"
     if len(sys.argv) == 3 and sys.argv[1] == "--inspect-demo":
         import psutil

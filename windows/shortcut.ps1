@@ -4,22 +4,11 @@ if ($env:GITHUB_ACTIONS -ne "true" -or $env:RUNNER_ENVIRONMENT -ne "github-hoste
 if ($env:GITHUB_REPOSITORY -ne "jacobamason80-lab/Sentinel-AI" -or
     $env:GITHUB_REF -ne "refs/heads/main") { throw "Disposable main build required" }
 Test-Shortcuts
-# Model an existing browser session without changing the HTTP association.
-# Start blank windows only. The installed shortcut must supply the URL.
-foreach ($program in @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
-                       "$env:ProgramFiles\Google\Chrome\Application\chrome.exe")) {
-    if (Test-Path -LiteralPath $program -PathType Leaf) {
-        Start-Process -FilePath $program -ArgumentList @("--no-first-run", "--no-default-browser-check", "about:blank")
-    }
-}
-foreach ($attempt in 1..30) {
-    $ready = @(Get-Process -Name msedge,chrome -ErrorAction SilentlyContinue |
-        Where-Object { $_.MainWindowHandle -ne 0 })
-    if ($ready.Count) { break }
-    Start-Sleep -Milliseconds 500
-}
-if (!$ready.Count) { throw "No desktop browser window available" }
-Write-Output "Existing browser session ready before shortcut test"
+# Leave browser defaults and initial setup screens untouched.
+$openWindows = @(Get-Process -Name msedge,chrome,firefox -ErrorAction SilentlyContinue |
+    Where-Object { $_.MainWindowHandle -ne 0 })
+if ($openWindows.Count) { throw "Expected no initial browser window" }
+Write-Output "No browser windows before Start menu launch"
 if (Get-Process -Name SentinelAI -ErrorAction SilentlyContinue) { throw "Already running" }
 if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw "Port busy" }
 # Check only the known synthetic title in the disposable desktop session.
@@ -74,6 +63,8 @@ try {
         if ($demoProcess.HasExited -or $stillRunning.Count -ne 1 -or
             $stillRunning[0].OwningProcess -ne $demoProcess.Id) { throw "Original demo was disturbed" }
         Write-Output "Installed console prompt, Enter and original listener passed"
+        python check_console.py --fresh-profiles
+        if ($LASTEXITCODE) { throw "Fresh profile fallback failed" }
         python check_desktop.py
         if ($LASTEXITCODE) { throw "Interactive browser recovery failed" }
         python check_nvda.py

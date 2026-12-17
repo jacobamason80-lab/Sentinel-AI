@@ -524,3 +524,16 @@ Packaged checks recorded 2026-12-17T13:49:16Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 d271c271f466184e25cac148986aef130f373ae3f8a245c27122238cb3a7f15b
 
 Review open. Next check the default browser for a first-run dialog using Windows UI Automation with fixed flags only. Audible playback, both installed applications together, real inference on the final revision and full release QA remain outstanding.
+
+### 2026-12-17 UTC · Preview 30 · hidden tab recovery
+
+[Windows run 30](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50079315448) at [63fb7ec](https://github.com/jacobamason80-lab/Sentinel-AI/commit/63fb7ecb5b55c8d2ab461c484192c489f1f73906) passed 129 tests including console guidance for locating the dashboard tab and opening the address manually. Local Python passed 125 with four Windows skips. JavaScript checks passed.
+
+Hosted Server 2022 launched the installed demo from Start with no initial browser windows. The dashboard requested readings. Windows UI Automation found a browser but no matching welcome text, dashboard tab or visible pause checkbox before explicit navigation. This does not exclude a setup dialog or establish the cause. Automatic visibility remains unverified. Direct navigation with new Edge and Chrome profiles passed visibility and keyboard checks. Controlled NVDA synthesis, SOL source ticket transfer, simulated model timeout with PDF export, upgrade preservation, permission denial and removal passed.
+
+Packaged checks recorded 2026-12-17T14:49:16Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50079315448/artifacts/17129910532) and verified the archive, run, revision, installer and performance records with check_archive.py. Expires 2026-12-31T14:49:40Z.
+
+* ZIP SHA-256 621eb440f9c8d312d4b71170a731b7669790a0cd99e78aa9c696c0361d5c1bee
+* SentinelAI-Preview.exe SHA-256 6d773a598af5cb1279e58253cbf3bccf6b5de240baf145be43a57725a59335e9
+
+Review open. Next verify the ticket handoff between installed products in an isolated Windows session. Interactive startup visibility and audible playback, real inference on the final revision and full release QA remain outstanding.

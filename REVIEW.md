@@ -353,3 +353,16 @@ Packaged checks recorded 2026-12-17T02:48:27Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 fcb252118bafde5fd38996d2fb2635c69830e7b06c2b27b479f8131eb85bdfdd
 
 Review open. Verify default browser activation, visible shortcut failure prompt and assistive technology on an interactive desktop. Finish integration checks and review the full final package before release.
+
+### 2026-12-17 UTC · Preview 16 SOL ticket handoff
+
+[Windows run 16](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851) passed 127 tests at [52c1548](https://github.com/jacobamason80-lab/Sentinel-AI/commit/52c1548c0581314735de23068e1396da310f431c). Linux passed 123 with four Windows skips and five simulated DOM ticket cases. Local Chromium was unavailable.
+
+On hosted Windows Server 2022, the installed demo supplied a synthetic note with 11 failures and one lockout. Headless Chromium copied and pasted it into the [SOL v1.0 help desk](https://github.com/jacobamason80-lab/SOL-AI-Assistant/tree/025ce3c424c45043a6d05cfe1823475fce0ac07a) running from four hash-verified source files on loopback. After saving to disposable SQLite, reloading and reopening, the description matched exactly with Normal priority and Open status. This checks the browser workflow with synthetic data. SOL was launched from source, so simultaneous use of both installed products remains unverified.
+
+Packaged checks recorded 2026-12-17T03:49:06Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851/artifacts/17077623519) and verified the ZIP, revision, run ID, installer and performance reports with check_archive.py. Expires 2026-12-31T03:49:34Z.
+
+* ZIP SHA-256 534995df607959f0778c735953a615dece6ccd6f2b6fba5312776cad1a8d646c
+* SentinelAI-Preview.exe SHA-256 40ff8e8b4159ed5cd9929d1238ba3160e3a9d35c6631dde899640518a6cf95de
+
+Review open. Next verify interactive Windows shortcut behavior and assistive technology. Model responses remain simulated. Complete outstanding integration checks and retest the final package before release.

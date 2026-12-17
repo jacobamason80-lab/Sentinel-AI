@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49961857433/artifacts/17074842752) while signed into GitHub. The artifact expires December 31, 2026 at 02:48 UTC. Check [run 15](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49961857433) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851/artifacts/17077623519) while signed into GitHub. The artifact expires December 31, 2026 at 03:49 UTC. Check [run 16](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -229,3 +229,9 @@ When a refresh fails, Sentinel clears the readings, explanation and ticket text 
 ### When the shortcut reports a startup failure
 
 Both modes use port 8765. If you already have Sentinel running and want to change modes, press Ctrl+C in the original Sentinel console first. Close the failed shortcut with Enter and launch the desired mode again. If you cannot identify the program using the port, leave the address unopened and investigate the conflict first. A startup error can have other causes. Redirected input and ordinary command-line launches without --open-browser skip the Enter prompt.
+
+### Browser test for the SOL help desk
+
+In Synthetic demo, pause automatic refresh and expand Prepare a SOL help desk note. Review the time and counts, select the description with Ctrl+A inside the text box and copy with Ctrl+C. In SOL Help desk choose New ticket, enter a title, paste into Description and save. Reopen the ticket to verify the text. Resume automatic refresh in Sentinel. Clipboard history and saved tickets can retain copied data.
+
+The disposable Windows workflow runs check_sol_ui.py through check_desktop.py. It downloads four public SOL source files from the pinned v1.0 revision and checks their release hashes before launch. The test uses a fresh browser and temporary storage. It copies a synthetic note into the actual SOL help desk page and checks it after saving and reloading. This test requires network access to obtain the fixtures. The installed dashboard does not download SOL or send tickets.

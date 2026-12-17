@@ -8,7 +8,7 @@ The dated entries below link each result to its tested revision. Earlier passes 
 
 | Area | Evidence | Scope still open |
 | --- | --- | --- |
-| Dashboard and keyboard | Runs 11, 12 and 18 passed narrow layouts, forced colors and keyboard recovery. | First launch with a fresh browser profile and audible screen reader playback |
+| Dashboard and keyboard | Runs 11, 12 and 18 passed narrow layouts, forced colors and keyboard recovery. | Automatic window visibility with all browsers closed and audible screen reader playback |
 | Events, failed logins, lockouts, alerts and network health | Run 11 verified an empty interval and denied access on Windows. Positive event counts and alert thresholds use fixtures. | Repeat the read-only checks on the release build, keeping positive cases synthetic |
 | History and reporting | Preview upgrade checks and run 12 PDF layout checks | Repeat preservation and PDF export on the final installer |
 | Optional AI explanations | Runs 20 and 21 used real local inference. Later timeout cases used a simulated service. | Repeat real inference on the final build |
@@ -509,3 +509,18 @@ Packaged checks recorded 2026-12-17T12:48:08Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 3b5f8cd8dc7a2681fda60a6ca109341e549ad7b7b76749b6bdfb02e43af6805c
 
 Review open. Next test fresh browser startup separately from the existing session. Interactive audio, both installed applications together, real inference and the full final package review remain outstanding.
+
+### 2026-12-17 UTC · Preview 29 · launch with no browser window
+
+[Windows run 29](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50067158174) at [afed00d](https://github.com/jacobamason80-lab/Sentinel-AI/commit/afed00d74a7e27f4c3e03af3dc64104183f1da04) passed 128 tests. Local Python passed 124 with four Windows skips. Local JavaScript checks passed.
+
+Hosted Server 2022 had no visible browser window before the installed synthetic shortcut launched. The console recorded the automatic dashboard request. Window visibility remained unconfirmed. This observation is a warning and remains open despite workflow success. The state of the default browser profile was unknown.
+
+Separate direct navigation passed in fresh Playwright profiles for Edge and Chrome. Each browser process owned a visible non-minimized dashboard window on a monitor, displayed the synthetic label and accepted keyboard pause. These checks model recovery using the documented address. Controlled NVDA synthesis, SOL source handoff, simulated model timeout, concurrent PDF, upgrade, standard account denial and removal passed.
+
+Packaged checks recorded 2026-12-17T13:49:16Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50067158174/artifacts/17123556312) and verified the revision, run ID, archive, installer and performance records with check_archive.py. Expires 2026-12-31T13:49:40Z.
+
+* ZIP SHA-256 bf35afc5a4a1e835ec83064bb32eafa165765f819e511a2a49bee588e8e69c1e
+* SentinelAI-Preview.exe SHA-256 d271c271f466184e25cac148986aef130f373ae3f8a245c27122238cb3a7f15b
+
+Review open. Next check the default browser for a first-run dialog using Windows UI Automation with fixed flags only. Audible playback, both installed applications together, real inference on the final revision and full release QA remain outstanding.

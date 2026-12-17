@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50055770794/artifacts/17117132642) while signed into GitHub. The artifact expires December 31, 2026 at 12:48 UTC. Check [run 28](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50055770794) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50067158174/artifacts/17123556312) while signed into GitHub. The artifact expires December 31, 2026 at 13:49 UTC. Check [run 29](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50067158174) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -220,7 +220,7 @@ In forced-color mode, solid bars show failed sign-ins and horizontal lines show 
 
 ### Checking the installed demo
 
-On hosted Windows Server 2022, the Start menu shortcut opened a visible dashboard with a browser already running. First launch on a fresh browser profile remains unconfirmed.
+On hosted Windows Server 2022, the Start menu shortcut opened a visible dashboard with a browser already running. With no browser window open, the dashboard requested readings but a visible window could not be confirmed. Direct navigation in fresh Edge and Chrome test profiles displayed the dashboard and supported keyboard pause.
 
 Choose Synthetic demo in the Sentinel AI Start menu folder. If a browser window does not appear, check that the Sentinel console displays the dashboard address and remains open. Open http://127.0.0.1:8765/ in your browser and confirm the Synthetic demo label. If startup fails or another application owns the port, stop and resolve the conflict before opening that address. Press Ctrl+C in the console when finished.
 

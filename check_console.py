@@ -92,6 +92,35 @@ def exercise(child, inspect_only=False):
         kernel.FreeConsole()
 
 
+def visible_demo():
+    """Check all top-level browser windows before manual navigation."""
+    import psutil
+    user = ct.WinDLL("user32", use_last_error=True)
+    user.MonitorFromWindow.restype = win.HANDLE
+    found = []
+
+    @ct.WINFUNCTYPE(win.BOOL, win.HWND, win.LPARAM)
+    def visit(handle, _):
+        hwnd = win.HWND(handle)
+        pid = win.DWORD()
+        user.GetWindowThreadProcessId(hwnd, ct.byref(pid))
+        try:
+            if psutil.Process(pid.value).name().lower() not in ("msedge.exe", "chrome.exe", "firefox.exe"):
+                return True
+        except psutil.Error:
+            return True
+        if user.IsWindowVisible(hwnd) and not user.IsIconic(hwnd) and user.MonitorFromWindow(hwnd, 0):
+            title = ct.create_unicode_buffer(256)
+            user.GetWindowTextW(hwnd, title, len(title))
+            if title.value.startswith("Sentinel AI · Security overview"):
+                found.append(True)
+        return True
+
+    if not user.EnumWindows(visit, 0):
+        raise ct.WinError(ct.get_last_error())
+    return bool(found)
+
+
 def main():
     if (os.name != "nt" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
             or os.getenv("GITHUB_REPOSITORY") != "jacobamason80-lab/Sentinel-AI"
@@ -103,6 +132,9 @@ def main():
         child = psutil.Process(int(sys.argv[2]))
         if Path(child.exe()) != exe or child.cmdline()[1:] != ["--open-browser"]:
             raise RuntimeError("Expected installed synthetic demo")
+        observed = visible_demo()
+        print("Non-minimized Sentinel window on monitor observed" if observed else
+              "Non-minimized Sentinel window on monitor unconfirmed", flush=True)
         raise SystemExit(exercise(child, inspect_only=True))
     with subprocess.Popen([str(exe), "--open-browser"], cwd=exe.parent,
                           creationflags=subprocess.CREATE_NEW_CONSOLE) as child:

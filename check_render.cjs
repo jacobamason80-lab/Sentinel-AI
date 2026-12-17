@@ -256,6 +256,10 @@ async function transitions() {
   assert.ok(ids.handoff.textContent);
   assert.equal(ids.events.children.length,1);
   context.fetch=()=>new Promise(resolve=>{finish=resolve;});
+  const messages=[];
+  Object.defineProperty(ids.status,"textContent",{
+    get(){return messages.at(-1);}, set(value){messages.push(value);}
+  });
   const delayed=ids.pdf.onclick(click);
   context.fetch=async()=>{throw Error("offline");};
   await context.refresh();
@@ -264,7 +268,16 @@ async function transitions() {
   for (const id of ["events","minutes","chart","hours","hourChart","days"])
     assert.equal(ids[id].children.length,0);
   assert.equal(ids.pdf.href,undefined);
+  await context.refresh();
+  assert.deepEqual(messages,["Local service unavailable. Restart Sentinel and refresh."]);
   context.render(quiet); // Reconnect with the same cached revision.
+  assert.equal(ids.status.textContent,"Local service reconnected.");
+  context.render(quiet);
+  assert.equal(ids.status.textContent,"");
+  await context.refresh();
+  context.render(sample);
+  assert.match(ids.status.textContent,/reconnected.*Limited.*incomplete/);
+  console.log("Repeated disconnect suppression and recovery announcements passed");
   finish({status:200,headers:pdfHeaders,blob:async()=>pdf});
   await delayed;
   assert.equal(downloads,1);

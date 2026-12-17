@@ -1,8 +1,54 @@
 """Check explicit navigation after the installed Start menu demo starts."""
+import ctypes as ct
+from ctypes import wintypes as win
+from contextlib import contextmanager
+import time
 import os
 import subprocess
 import check_sol_ui
 from playwright.sync_api import expect, sync_playwright
+
+
+@contextmanager
+def edge_events(browser):
+    # Observe only live-region notifications from the disposable Edge process.
+    session = browser.new_browser_cdp_session()
+    info = session.send("SystemInfo.getProcessInfo")["processInfo"]
+    pid = next(item["id"] for item in info if item["type"] == "browser")
+    session.detach()
+    user = ct.WinDLL("user32", use_last_error=True)
+    callback = ct.WINFUNCTYPE(None, win.HANDLE, win.DWORD, win.HWND, win.LONG,
+                              win.LONG, win.DWORD, win.DWORD)
+    changes = []
+
+    @callback
+    def changed(*_):
+        changes.append(True)
+
+    user.SetWinEventHook.restype = win.HANDLE
+    user.UnhookWinEvent.argtypes = [win.HANDLE]
+    event = 0x8019  # EVENT_OBJECT_LIVEREGIONCHANGED
+    hook = user.SetWinEventHook(event, event, None, changed, pid, 0, 0)
+    if not hook:
+        raise ct.WinError(ct.get_last_error())
+
+    def drain(seconds):
+        msg = win.MSG()
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            # Deliver out-of-context callbacks on this thread without consuming
+            # unrelated window messages.
+            user.PeekMessageW(ct.byref(msg), None, 0, 0, 0)
+            time.sleep(.02)
+        seen = bool(changes)
+        changes.clear()
+        return seen
+
+    try:
+        drain(.4)
+        yield drain
+    finally:
+        user.UnhookWinEvent(hook)
 
 
 def main():
@@ -43,7 +89,13 @@ def main():
             expect(refresh).to_be_enabled()
             expect(refresh).to_be_focused()
             page.keyboard.press("Tab")
-            page.keyboard.press("Space")
+            with edge_events(browser) as drain:
+                page.keyboard.press("Space")
+                expect(page.locator("#paused")).to_contain_text("Paused.")
+                if drain(1.5):
+                    print("Windows live region event observed during Edge pause")
+                else:
+                    print("Windows live region event unconfirmed during Edge pause")
             expect(page.locator("#pause")).to_be_checked()
             tree = page.locator("main").aria_snapshot()
             assert 'checkbox "Pause automatic refresh" [checked]' in tree
@@ -68,6 +120,10 @@ def main():
             page.evaluate("refresh()")
             expect(refresh).to_be_focused()
             expect(page.locator("#source")).to_have_text("Disconnected")
+            status = page.locator("#status")
+            expect(status).to_have_role("status")
+            expect(status).to_contain_text("Local service unavailable")
+            assert "Local service unavailable" in status.aria_snapshot()
             expect(page.locator("#panel")).to_be_hidden()
             assert not handoff.input_value()
             assert not page.locator("#failed").text_content()
@@ -79,6 +135,9 @@ def main():
             expect(refresh).to_be_focused()
             expect(page.locator("#failed")).to_have_text("11")
             assert "Synthetic demo" in handoff.input_value()
+            expect(status).to_contain_text("Local service reconnected.")
+            assert "Local service reconnected." in status.aria_snapshot()
+            print("Edge accessibility tree exposed disconnect and recovery status")
             expect(page.locator("#pdf")).to_be_visible()
             assert page.evaluate("localStorage.length === 0 && sessionStorage.length === 0")
             assert not blocked

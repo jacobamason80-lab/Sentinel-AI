@@ -22,9 +22,11 @@ function render(d) {
     put("note", "");
     put("exportStatus", "");
   }
+  const restored = el("source").textContent === "Disconnected";
   put("source", d.demo ? "Synthetic demo" : "Local device");
   put("stamp", minuteUTC(d.end - 900) + " to " + minuteUTC(d.end) + " UTC · end excluded");
-  const status = d.state === "OK" ? "" : d.state + " · Security counts may be incomplete or unavailable.";
+  const warning = d.state === "OK" ? "" : d.state + " · Security counts may be incomplete or unavailable.";
+  const status = restored ? ("Local service reconnected. " + warning).trim() : warning;
   if (el("status").textContent !== status) put("status", status);
   const count = key => {
     if (d[key] == null || (d.partial && d[key] === 0)) return "unknown";
@@ -122,7 +124,8 @@ async function refresh(automatic = false) {
     if (restoreFocus) el("refresh").focus();
     put("source","Disconnected");
     put("stamp","No current sample");
-    put("status","Local service unavailable. Restart Sentinel and refresh.");
+    const unavailable = "Local service unavailable. Restart Sentinel and refresh.";
+    if (el("status").textContent !== unavailable) put("status", unavailable);
   } finally {
     automaticRequest = null;
     el("refresh").ariaDisabled = "false";

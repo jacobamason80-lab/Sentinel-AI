@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel AI · RC1 desktop checks</title>
+<style>
+body{font:1.05rem/1.55 system-ui;margin:auto;padding:1rem;max-width:44rem;color:#182d3e;background:white}
+h1,h2{line-height:1.2}li{margin-bottom:.65rem}input{max-width:100%}
+section{border:2px solid;padding:1rem}output{display:block;font-weight:bold;margin-top:.6rem}
+@media print{body{font-size:10pt}input{display:none}}
+</style>
+<main>
+<h1>Sentinel AI · Windows RC1</h1>
+<p>Run 33 · 1.0.0-rc1 · unsigned · synthetic demo only. Use a disposable Windows desktop with no Python or previous Sentinel installation. Prepare NVDA with working speech. Keep local monitoring off.</p>
+<section>
+<label for="files">Select the original Actions ZIP first. After it matches, extract SentinelAI-Preview.exe into the same folder and select both files together.</label>
+<p>Use only the verified repository copy of this page. SHA-256 is checked locally. Neither file is run or uploaded. A match confirms file identity only.</p>
+<input id="files" type="file" multiple>
+<output id="result" role="status">Unchecked. Do not install yet.</output>
+</section>
+<h2>Interactive checks</h2>
+<ol>
+<li>Only after both hashes match, install as a standard user. Stop if Windows blocks installation. Do not bypass security controls. Confirm version 1.0.0-rc1 in Installed apps.</li>
+<li>Print these steps first. Close all browser windows including this page. With port 8765 free, choose Sentinel AI → Synthetic demo from Start. Leave the console running. Check whether a visible dashboard opens automatically at http://127.0.0.1:8765/ with the Synthetic demo label. Manual navigation does not count. If hidden, record the failure before trying the README fallback.</li>
+<li>With NVDA speaking, Tab to Pause automatic refresh and press Space. Listen for “Readings may be stale.” Leave pause checked.</li>
+<li>Stop the demo with Ctrl+C in its console. Return to the same tab and activate Refresh. Check that readings clear and listen for “Local service unavailable.”</li>
+<li>Restart the installed SentinelAI.exe directly with no arguments to avoid opening another tab. In the original tab activate Refresh. Confirm synthetic readings return and listen for “Local service reconnected.” Stop the demo and uninstall.</li>
+</ol>
+<p>Record the UTC time, build, Windows and browser versions, NVDA version, and pass, fail or untested for each step. Separate visible changes from audible speech. Omit identifying information, screenshots, recordings and logs. These checks alone cannot authorize release.</p>
+</main>
+<script>
+const expected = {
+  zip: "0ab8983ac8be7bf93cb607ff1099c009c66fda9a10fcde3182e7f924e102267c",
+  exe: "c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d"
+};
+const picker = document.getElementById("files");
+const statusBox = document.getElementById("result");
+let selection = 0;
+picker.onchange = async () => {
+  const id = ++selection;
+  const files = Array.from(picker.files);
+  statusBox.textContent = "Checking both files. Do not install yet.";
+  try {
+    const zip = files.find(f => /\.zip$/i.test(f.name));
+    const exe = files.find(f => f.name === "SentinelAI-Preview.exe");
+    if (!zip || !(files.length === 1 || (files.length === 2 && exe))) throw Error();
+    for (const [kind, file] of [["zip", zip], ["exe", exe]]) {
+      if (!file) continue;
+      if (!file.size || file.size > 32 * 1024 * 1024) throw Error();
+      const bytes = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+      const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
+      if (hash !== expected[kind]) throw Error();
+    }
+    if (id === selection) statusBox.textContent = !exe ? "ZIP matches. Extract and select both files before installing." : "Both hashes match run 33. Desktop testing is still required.";
+  } catch {
+    if (id === selection) statusBox.textContent = "Verification failed. Do not install. Check both files and use a current browser with Web Crypto.";
+  }
+};
+</script>
+</html>

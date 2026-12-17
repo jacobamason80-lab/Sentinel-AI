@@ -570,3 +570,15 @@ Review open. Next prepare the release candidate and repeat real local inference 
 | Accessibility and launch | Fresh Edge and Chrome keyboard checks, UI Automation and NVDA generated audio passed. Start menu launched the dashboard and a browser requested it. Window visibility with browsers initially closed and actual audible playback remain unverified. |
 
 Next use an isolated interactive Windows desktop to follow the README from scratch, check cold Start menu visibility and listen for pause, disconnect and recovery announcements. Reconcile the full checklist above and repeat affected tests on any revised build before sign-off. No final UTC sign-off yet.
+
+## RC1 source setup and verification tools · 2026-12-17 UTC
+
+A clean Python 3.12 Linux environment using only the documented runtime dependencies produced four errors and 12 skips. The test suite needs pypdf. Added requirements-test.txt with the same reader version used in run 33. Dependency checks passed and the corrected setup ran 125 passing tests with four Windows-only skips. The runtime, installer and run 33 hashes are unchanged.
+
+Rechecked the downloaded run 33 archive with check_archive.py. The [offline checker and desktop steps](qa/rc1.html) use the two recorded hashes. On Node 24, nine simulated file selection checks passed with real Web Crypto, including corrupt files and a stale result after clearing the selection. Repeat with Node 22 or newer using:
+
+```sh
+node qa/check_rc1.cjs preview.zip SentinelAI-Preview.exe
+```
+
+The local Chromium executable was unavailable. Browser file selection and printing still need a desktop check. Next verify the installed demo on a clean interactive Windows desktop without Python, including automatic window visibility and audible NVDA feedback. Review remains open.

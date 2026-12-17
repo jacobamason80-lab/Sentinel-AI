@@ -4,11 +4,11 @@ A local dashboard for a single trusted Windows user. The default mode uses synth
 
 ## Run from source
 
-Use 64-bit Python 3.12 on Windows. From this folder in PowerShell run
+Use 64-bit Python 3.12 on Windows. For the full test suite put Node.js on PATH and use requirements-test.txt, which includes the PDF reader. The application alone needs only requirements.txt. From this folder in PowerShell run
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m pip install -r requirements-test.txt
 .\.venv\Scripts\python -m unittest -v
 .\.venv\Scripts\python app.py
 ```
@@ -201,6 +201,8 @@ The dashboard provides a polite screen-reader status region for changes to local
 Run `python check_suite.py` from the repository root on Windows with the test dependencies installed. The preview workflow stops before packaging if discovery is empty or a test skips, fails, errors or has an expected failure. Use `python -m unittest` for partial development checks on other platforms. A passing suite still requires installer and desktop review.
 
 ### Windows preview 1.0.0-rc1 · 2026-12-17 UTC
+
+For a desktop without Python, download [the offline RC1 verification page](qa/rc1.html) using Download raw file. Open the saved HTML locally in Edge or Chrome. Check the original ZIP before extraction and both files before installation. Print the interactive steps before closing all browsers. This page is specific to run 33.
 
 [Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) while signed into GitHub. The artifact expires December 31, 2026 at 16:53 UTC. Check [run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 

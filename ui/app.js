@@ -109,6 +109,7 @@ async function refresh(automatic = false) {
   } catch {
     if (request.discard) return;
     delete el("panel").dataset.revision;
+    const restoreFocus = document.activeElement && el("panel").contains(document.activeElement);
     el("panel").hidden = true;
     connection++;
     for (const id of ["failed","locked","links","traffic","coverage","alerts","note",
@@ -118,6 +119,7 @@ async function refresh(automatic = false) {
       el(id).replaceChildren();
     el("pdf").removeAttribute("href");
     el("pdf").hidden = el("explain").hidden = true;
+    if (restoreFocus) el("refresh").focus();
     put("source","Disconnected");
     put("stamp","No current sample");
     put("status","Local service unavailable. Restart Sentinel and refresh.");

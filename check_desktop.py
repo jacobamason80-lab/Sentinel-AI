@@ -1,5 +1,6 @@
 """Check explicit navigation after the installed Start menu demo starts."""
 import os
+import subprocess
 import check_sol_ui
 from playwright.sync_api import expect, sync_playwright
 
@@ -56,16 +57,26 @@ def main():
             assert denied.headers["cache-control"] == "no-store"
             handoff = page.locator("#handoff")
             assert "Synthetic demo" in handoff.input_value()
+            expect(refresh).to_have_accessible_name("Refresh")
+            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File",
+                            "windows/accessibility.ps1"], check=True, timeout=45)
+            pdf = page.locator("#pdf")
+            pdf.focus()
+            expect(pdf).to_be_focused()
             offline = True
-            refresh.press("Enter")
+            # Trigger a failed read without first shifting focus to the button.
+            page.evaluate("refresh()")
+            expect(refresh).to_be_focused()
             expect(page.locator("#source")).to_have_text("Disconnected")
             expect(page.locator("#panel")).to_be_hidden()
             assert not handoff.input_value()
             assert not page.locator("#failed").text_content()
             assert page.locator("#pdf").get_attribute("href") is None
             expect(page.locator("#events tr, #minutes tr, #chart div")).to_have_count(0)
+            expect(refresh).to_be_enabled()
             offline = False
-            refresh.press("Enter")
+            page.keyboard.press("Enter")
+            expect(refresh).to_be_focused()
             expect(page.locator("#failed")).to_have_text("11")
             assert "Synthetic demo" in handoff.input_value()
             expect(page.locator("#pdf")).to_be_visible()

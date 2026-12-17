@@ -8,7 +8,7 @@ The dated entries below link each result to its tested revision. Earlier passes 
 
 | Area | Evidence | Scope still open |
 | --- | --- | --- |
-| Dashboard and keyboard | Runs 11, 12 and 18 passed narrow layouts, forced colors and keyboard recovery. | Consistent automatic window visibility and audible screen reader playback |
+| Dashboard and keyboard | Runs 11, 12 and 18 passed narrow layouts, forced colors and keyboard recovery. | First launch with a fresh browser profile and audible screen reader playback |
 | Events, failed logins, lockouts, alerts and network health | Run 11 verified an empty interval and denied access on Windows. Positive event counts and alert thresholds use fixtures. | Repeat the read-only checks on the release build, keeping positive cases synthetic |
 | History and reporting | Preview upgrade checks and run 12 PDF layout checks | Repeat preservation and PDF export on the final installer |
 | Optional AI explanations | Runs 20 and 21 used real local inference. Later timeout cases used a simulated service. | Repeat real inference on the final build |
@@ -494,3 +494,18 @@ Packaged checks recorded 2026-12-17T11:50:29Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 11bf8aa83f42ba3b3953c89e382172fc72bfa9a69faa8d0f6aaf0a16d45bf7cf
 
 Review open. Next verify automatic browser visibility and audible output on an interactive Windows desktop, then repeat integrations and full final package QA.
+
+### 2026-12-17 UTC · Preview 28 · existing browser session
+
+[Windows run 28](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50055770794) at [f3d7cc4](https://github.com/jacobamason80-lab/Sentinel-AI/commit/f3d7cc4ca17b9b2df0d82f5a7bbc4b805cda89fb) passed 128 tests. Local Python passed 124 with four Windows skips. Local JavaScript checks passed.
+
+On disposable Server 2022, blank browser windows were opened with first-run prompts suppressed. The installed Start menu shortcut supplied the synthetic dashboard URL. The automatic request arrived and a non-minimized dashboard window was observed on the monitor. This covers an existing browser session only. No application launch behavior changed.
+
+The workflow now fails if any of the three NVDA messages misses a controlled synthesis stage. All three passed through driver entry and fixed-phrase audio generation in memory. Physical playback remains unverified. Explicit Edge keyboard and accessibility checks, SOL source ticket transfer, simulated model timeout with concurrent PDF export, upgrade, standard account denial and removal passed.
+
+Packaged checks recorded 2026-12-17T12:48:08Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50055770794/artifacts/17117132642) and verified the revision, run ID, archive, installer and performance records with check_archive.py. Expires 2026-12-31T12:48:34Z.
+
+* ZIP SHA-256 d0320e3e17bfa10cd09d26b4487677ebf6ac631df661a8f055f2c61938bce450
+* SentinelAI-Preview.exe SHA-256 3b5f8cd8dc7a2681fda60a6ca109341e549ad7b7b76749b6bdfb02e43af6805c
+
+Review open. Next test fresh browser startup separately from the existing session. Interactive audio, both installed applications together, real inference and the full final package review remain outstanding.

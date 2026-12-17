@@ -12,7 +12,7 @@ The dated entries below link each result to its tested revision. Earlier passes 
 | Events, failed logins, lockouts, alerts and network health | Run 11 verified an empty interval and denied access on Windows. Positive event counts and alert thresholds use fixtures. | Repeat the read-only checks on the release build, keeping positive cases synthetic |
 | History and reporting | Preview upgrade checks and run 12 PDF layout checks | Repeat preservation and PDF export on the final installer |
 | Optional AI explanations | Runs 20 and 21 used real local inference. Later timeout cases used a simulated service. | Repeat real inference on the final build |
-| Optional SOL handoff | Run 16 passed a synthetic clipboard transfer to SOL running from source. | Verify the two installed applications together |
+| Optional SOL handoff | Run 32 passed synthetic ticket transfer to both source and installed SOL with a verified release payload. | Repeat on the final Sentinel build |
 | Privacy, recovery and performance | Run 14 checked browser storage, origin rejection and simulated outages. Preview archives include clean and upgrade measurements. | Repeat against the final revision and inspect the release contents |
 | Packaging and documentation | Windows previews cover installation, launch, upgrade and removal. | Validate setup instructions from scratch, publish a durable release and record final UTC sign-off |
 
@@ -537,3 +537,18 @@ Packaged checks recorded 2026-12-17T14:49:16Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 6d773a598af5cb1279e58253cbf3bccf6b5de240baf145be43a57725a59335e9
 
 Review open. Next verify the ticket handoff between installed products in an isolated Windows session. Interactive startup visibility and audible playback, real inference on the final revision and full release QA remain outstanding.
+
+### 2026-12-17 UTC · Preview 32 · installed SOL handoff
+
+[Run 31](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092415674) timed out in a Node snapshot contract check before integration testing. Increased only the Node test subprocess limits from 10 to 30 seconds. Both contract tests passed locally. The local suite had 125 passes and four Windows skips before that adjustment.
+
+[Run 32](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092952865) at [d4dcd6f](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d4dcd6f5f472529bf51180073f56a9dee5a48c8f) passed 129 Windows tests. The disposable Server 2022 runner installed Sentinel and a rebuild of [SOL](https://github.com/jacobamason80-lab/SOL-AI-Assistant/commit/025ce3c424c45043a6d05cfe1823475fce0ac07a). The staged and installed SOL payloads matched the original release manifest (SHA-256 7ae6ac2ca6787946a0771f2e90f435c580798b68aa4d65de7c58e8ec66bae2ea). The installer wrapper was rebuilt. The original SOL installer was not run in this test.
+
+Headless Chromium copied the synthetic note into SOL running on its bundled interpreter with temporary storage. The exact description, Normal priority and Open status survived save, reload and reopen. SOL removal passed. No live event data was transferred. Fresh Edge and Chrome navigation, controlled NVDA synthesis, simulated model timeout with concurrent PDF, upgrade preservation and standard account checks passed.
+
+Packaged checks recorded 2026-12-17T15:54:19Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092952865/artifacts/17134307961) and verified the archive, run, revision, installer and performance records with check_archive.py. Expires 2026-12-31T15:54:53Z.
+
+* ZIP SHA-256 e67e131243b6192b2f668859aca2d037d2e524c953199611cfb0efc1604a1678
+* SentinelAI-Preview.exe SHA-256 ad15a430130432dda3e4ab76d6de254b9af3b947bfabbf5a89edb0025689ce67
+
+Review open. Next prepare the release candidate and repeat real local inference and integrated package QA. Automatic browser visibility from a closed desktop and audible playback remain unverified.

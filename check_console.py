@@ -112,7 +112,7 @@ def visible_demo():
         if user.IsWindowVisible(hwnd) and not user.IsIconic(hwnd) and user.MonitorFromWindow(hwnd, 0):
             title = ct.create_unicode_buffer(256)
             user.GetWindowTextW(hwnd, title, len(title))
-            if title.value.startswith("Sentinel AI · Security overview"):
+            if "Sentinel AI · Security overview" in title.value:
                 found.append(True)
         return True
 
@@ -133,6 +133,11 @@ def main():
         if Path(child.exe()) != exe or child.cmdline()[1:] != ["--open-browser"]:
             raise RuntimeError("Expected installed synthetic demo")
         observed = visible_demo()
+        for _ in range(20):
+            if observed:
+                break
+            time.sleep(.25)
+            observed = visible_demo()
         print("Non-minimized Sentinel window on monitor observed" if observed else
               "Non-minimized Sentinel window on monitor unconfirmed", flush=True)
         raise SystemExit(exercise(child, inspect_only=True))

@@ -21,7 +21,10 @@ from pathlib import Path
 import globalPluginHandler
 import re
 from speech.extensions import pre_speech
-from synthDriverHandler import pre_synthSpeak
+import core
+import speech
+from speech.commands import IndexCommand
+from synthDriverHandler import getSynth, pre_synthSpeak, synthIndexReached, synthDoneSpeaking
 
 root = Path(__file__).resolve().parent
 def match(stage, sequence):
@@ -32,6 +35,17 @@ def match(stage, sequence):
                         ("restored", "local service reconnected")):
         if phrase in text:
             (root / (stage + key)).touch()
+            if stage == "driver-" and not (root / ("audio-" + key)).exists():
+                try:
+                    from comtypes.client import CreateObject
+                    voice = CreateObject("SAPI.SpVoice", dynamic=True)
+                    stream = CreateObject("SAPI.SpMemoryStream", dynamic=True)
+                    voice.AudioOutputStream = stream
+                    voice.Speak(phrase, 0)
+                    if len(stream.GetData()) > 1000:
+                        (root / ("audio-" + key)).touch()
+                except Exception:
+                    (root / "audioError").touch()
 
 def requested(speechSequence, **kwargs):
     match("requested-", speechSequence)
@@ -44,9 +58,26 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         super().__init__()
         pre_speech.register(requested)
         pre_synthSpeak.register(dispatched)
+        speech.setSpeechMode(speech.SpeechMode.talk)
+        self.driver = getSynth()
+        if self.driver and self.driver.name == "silence":
+            self.original = self.driver.speak
+            self.driver.speak = self.consume
+            (root / "controlled").touch()
         (root / "ready").touch()
 
+    def consume(self, speechSequence):
+        # Model completion callbacks on a runner with no audio device.
+        self.original(speechSequence)
+        match("driver-", speechSequence)
+        for item in speechSequence:
+            if isinstance(item, IndexCommand):
+                core.callLater(1, synthIndexReached.notify, synth=self.driver, index=item.index)
+        core.callLater(2, synthDoneSpeaking.notify, synth=self.driver)
+
     def terminate(self):
+        if hasattr(self, "original"):
+            self.driver.speak = self.original
         pre_speech.unregister(requested)
         pre_synthSpeak.unregister(dispatched)
         super().terminate()
@@ -56,6 +87,8 @@ CONFIG = """[general]
 language = en
 showWelcomeDialogAtStartup = False
 saveConfigurationOnExit = False
+[speech]
+synth = silence
 [update]
 autoCheck = False
 startupNotification = False
@@ -121,7 +154,9 @@ def check(exe, markers):
             expect(page.locator("#status")).to_contain_text("Local service reconnected")
             page.wait_for_timeout(4500)
             browser.close()
-        for stage in ("requested", "dispatched"):
+        print("NVDA controlled driver active", (markers / "controlled").exists(),
+              "audio error", (markers / "audioError").exists(), flush=True)
+        for stage in ("requested", "dispatched", "driver", "audio"):
             seen = [key for key in ("paused", "offline", "restored")
                     if (markers / f"{stage}-{key}").exists()]
             print(f"NVDA {stage} matches {seen}", flush=True)

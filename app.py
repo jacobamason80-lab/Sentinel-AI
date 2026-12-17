@@ -433,7 +433,7 @@ class DashboardServer(uvicorn.Server):
         url = "http://127.0.0.1:8765/"
         self.config.app.state.awaiting_dashboard = True
         print(f"Dashboard: {url}  |  Stop Sentinel with Ctrl+C.", flush=True)
-        print("If no browser opens, paste the address above into your browser.", flush=True)
+        print("If the dashboard is hidden, check the Sentinel AI tab or paste the address above into your browser.", flush=True)
         # A shell prompt or stalled association must not hold startup or exit.
         self.browser_thread = Thread(target=self.open_dashboard, args=(url,), daemon=True)
         try:

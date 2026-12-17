@@ -56,6 +56,8 @@ try {
             11 { Write-Warning "Shortcut guidance verified, shell handoff unconfirmed" }
             default { throw "Installed shortcut console check failed" }
         }
+        powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot/browser-state.ps1"
+        if ($LASTEXITCODE) { throw "Browser state check failed" }
         # Explicit navigation is independent of the shell's browser association.
         python check_console.py
         if ($LASTEXITCODE) { throw "Isolated console recovery failed" }

@@ -29,6 +29,15 @@ class LaunchTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.server.config.app.state.awaiting_dashboard)
         self.open.assert_called_once_with("http://127.0.0.1:8765/")
 
+    async def test_hidden_tab_recovery(self):
+        self.server.started = True
+        await self.server.startup()
+        self.server.browser_thread.join(timeout=2)
+        lines = self.output.getvalue().splitlines()
+        self.assertIn("http://127.0.0.1:8765/", lines[0])
+        self.assertIn("check the Sentinel AI tab", lines[1])
+        self.assertIn("paste the address above", lines[1])
+
     async def test_stalled_shell_does_not_hold_startup(self):
         import asyncio
         from threading import Event

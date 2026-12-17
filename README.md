@@ -129,7 +129,7 @@ The dashboard, PDF and manual SOL note flag the discrepancy on the affected samp
 
 ### Browser launch troubleshooting
 
-Run the executable directly without arguments for a synthetic demo with manual browser navigation. Add `--open-browser` on Windows for the shortcut behavior. If browser launch fails after startup, open the printed local URL manually. If startup fails because the port is busy, verify which process is listening before opening any dashboard. Stop a previous instance before changing modes. The automated installer checks inspect shortcut arguments and use Playwright separately. A Windows desktop test must still confirm the default browser opens and that the selected mode is correct.
+Run the executable directly without arguments for a synthetic demo with manual browser navigation. Add `--open-browser` on Windows for the shortcut behavior. If browser launch fails after startup, open the printed local URL manually. If startup fails because the port is busy, verify which process is listening before opening any dashboard. Stop a previous instance before changing modes. The shortcut opens the browser on a separate thread so a delayed Windows prompt cannot hold up dashboard startup. The hosted test also navigates directly to the installed demo in Edge. A Windows desktop test must still confirm the default browser opens and that the selected mode is correct.
 
 ### Event window boundaries
 
@@ -200,9 +200,9 @@ The dashboard provides a polite screen-reader status region for changes to local
 
 Run `python check_suite.py` from the repository root on Windows with the test dependencies installed. The preview workflow stops before packaging if discovery is empty or a test skips, fails, errors or has an expected failure. Use `python -m unittest` for partial development checks on other platforms. A passing suite still requires installer and desktop review.
 
-### Windows preview 0.2.0 · 2026-12-16
+### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49934573213/artifacts/17060943793) while signed into GitHub. The artifact expires December 30, 2026 at 23:48 UTC. Check [run 12](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49934573213) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49944262360/artifacts/17066504686) while signed into GitHub. The artifact expires December 31, 2026 at 00:49 UTC. Check [run 13](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49944262360) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 

@@ -314,3 +314,16 @@ Packaged checks recorded 2026-12-16T23:48:17Z. Verified the [unsigned preview ZI
 
 * ZIP SHA-256 0c928d5950f2a780cf6598be541ef006e098437cdde36a6d8a4146dac5c61617
 * SentinelAI-Preview.exe SHA-256 cdcbfd4a4ddf6e58d8120f92acf6a5e0b45840aee1489313fb99b16b68e34251
+
+### 2026-12-17 UTC · Windows startup and Edge recovery
+
+[Run 13](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49944262360) at [81c7ba1](https://github.com/jacobamason80-lab/Sentinel-AI/commit/81c7ba16720b43b40e6ddb37cc1ce417904fb5c5) passed 123 Windows tests. Simulated a stalled shell and a failure to start the browser thread. Both preserve server startup and print manual navigation guidance. Local Linux passed 119 tests with four platform skips. JavaScript checks passed.
+
+The installed Start menu shortcut served the synthetic dashboard on loopback. Automatic default browser activation remains unverified. Explicit navigation in a separate non-headless Microsoft Edge session passed on hosted Windows Server 2022. Checked synthetic counts, keyboard refresh and retained focus, pause and the accessible checked state and stale-data message. No real screen reader was used. Clean installation, upgrade, PDF checks, simulated model recovery, standard-user setup and removal passed.
+
+Packaged checks recorded 2026-12-17T00:49:03Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49944262360/artifacts/17066504686) and verified the archive, revision, installer and performance reports using check_archive.py. Expires 2026-12-31T00:49:30Z.
+
+* ZIP SHA-256 d22dc4de37f34c81e7c3016755181c0907f2acbaec49b5bf0c361c12e33d31bc
+* SentinelAI-Preview.exe SHA-256 633aa9c1d6f12ea9df24acfda4c29d78afc2833e9539beff5a97aa04c3da5585
+
+Review open. Next check installed privacy and offline behavior, remaining integration evidence and desktop accessibility. Repeat the release checklist against the final installer before sign-off.

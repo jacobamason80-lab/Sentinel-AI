@@ -53,17 +53,19 @@ public static class DesktopCheck {
 if (Get-BrowserWindows) { throw 'Expected closed browsers' }
 Write-Output 'No browser main window before shortcut'
 Start-Process $shortcut
-$visible = $false
-foreach ($i in 1..60) {
-    Start-Sleep -Milliseconds 500
-    foreach ($window in Get-BrowserWindows) {
-        $h = $window.MainWindowHandle
-        if ($window.MainWindowTitle -like '*Sentinel AI * Security overview*' -and
-            [DesktopCheck]::IsWindowVisible($h) -and ![DesktopCheck]::IsIconic($h) -and
-            [DesktopCheck]::MonitorFromWindow($h,0) -ne [IntPtr]::Zero) { $visible = $true }
+function Wait-Dashboard {
+    foreach ($i in 1..60) {
+        Start-Sleep -Milliseconds 500
+        foreach ($window in Get-BrowserWindows) {
+            $h = $window.MainWindowHandle
+            if ($window.MainWindowTitle -like '*Sentinel AI * Security overview*' -and
+                [DesktopCheck]::IsWindowVisible($h) -and ![DesktopCheck]::IsIconic($h) -and
+                [DesktopCheck]::MonitorFromWindow($h,0) -ne [IntPtr]::Zero) { return $true }
+        }
     }
-    if ($visible) { break }
+    return $false
 }
+$visible = Wait-Dashboard
 $listener = @(Get-NetTCPConnection -LocalPort 8765 -State Listen)
 if ($listener.Count -ne 1 -or $listener[0].LocalAddress -ne '127.0.0.1') { throw 'Wrong listener' }
 $app = Get-Process -Id $listener[0].OwningProcess
@@ -94,6 +96,17 @@ try {
     Write-Output "HTTP preference $handler"
     powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"
     if ($LASTEXITCODE) { throw 'Browser check failed' }
+    if (!$visible) {
+        # Separate explicit retry only after verifying ownership and synthetic mode.
+        Start-Process 'http://127.0.0.1:8765/'
+        $retry = Wait-Dashboard
+        Write-Output "Second shell request visible: $retry"
+        if ($retry) {
+            Start-Sleep -Seconds 3
+            powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"
+            if ($LASTEXITCODE) { throw 'Retry browser check failed' }
+        }
+    }
 } finally {
     if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
 }

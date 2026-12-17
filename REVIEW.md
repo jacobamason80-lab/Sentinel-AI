@@ -394,3 +394,16 @@ Packaged checks recorded 2026-12-17T05:47:28Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 f184cc45ad36b577ba12b3d127a2937464deb37f227a7a29775e8bfb26d5d1c0
 
 Review open. Verify screen reader announcements and real model behavior, complete remaining integration checks and repeat full QA against the final package.
+
+### 2026-12-17 · Windows preview 0.2.0 · real local inference
+
+[Run 19](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49994903394) returned HTTP 503 with a partial CLI distribution on first inference. The exact cause was not isolated. The revised test uses the complete distribution, checks pinned digests and validates model loading separately. No change to app downloads or timeouts.
+
+[Run 20](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49995521148) at [cc67517](https://github.com/jacobamason80-lab/Sentinel-AI/commit/cc67517671d577015570349fa78f752cac925225) passed 127 Windows tests without skips. Installed synthetic demo on hosted Server 2022 passed keyboard-triggered real loopback Ollama v0.40.23 inference with preloaded llama3.2:3b. A 318-character plain text reply appeared with the verification warning in 6.2 seconds. Simulated model rejection, retry, aggregate prompt and PDF availability passed separately. No response text retained in evidence.
+
+Clean install, upgrade, standard account denial, uninstall, explicit Edge keyboard and UI Automation checks passed. Automatic browser opening was unconfirmed on this run. Packaged checks recorded 2026-12-17T06:55:41Z. Downloaded and verified the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49995521148/artifacts/17089068543) against the revision, run, digest and performance evidence with check_archive.py. Expires 2026-12-31T06:56:05Z.
+
+* ZIP SHA-256 dd0157eaf5e577c64c0f588bc13a05774154e05466d672e27592cfdb015197ad
+* SentinelAI-Preview.exe SHA-256 a0ea920e0a527e3c3253dcc7ee55ddc89f3396b3e321ad4906bd5b2f31aa7904
+
+Review open. Next check cold model startup and timeout handling. Advice accuracy, desktop launch reliability, screen reader announcements, remaining integrations and full final package review remain open.

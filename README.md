@@ -202,11 +202,13 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49986114165/artifacts/17085487194) while signed into GitHub. The artifact expires December 31, 2026 at 05:47 UTC. Check [run 18](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49986114165) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49995521148/artifacts/17089068543) while signed into GitHub. The artifact expires December 31, 2026 at 06:56 UTC. Check [run 20](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49995521148) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
-The hosted Windows smoke test runs check_model_ui.py after the clean install. It starts the installed demo with --ollama and a temporary simulated model on loopback port 11434. The fixture checks the exact aggregate prompt, service failure, incomplete response, keyboard retry, literal text rendering and PDF availability. No model download or real event data is required. Use a disposable runner with ports 8765 and 11434 free. This does not validate a real model.
+The hosted Windows smoke test runs check_model_ui.py after the clean install. It starts the installed demo with --ollama and a temporary simulated model on loopback port 11434. The fixture checks the exact aggregate prompt, service failure, incomplete response, keyboard retry, literal text rendering and PDF availability. No model download or real event data is required. Use a disposable runner with ports 8765 and 11434 free. This fixture runs independently of real inference.
+
+On manual workflow dispatch or changes to check_real_model.py in the latest commit, the disposable hosted Windows runner also downloads the full Ollama CLI distribution and llama3.2:3b into temporary storage (several GB). It checks pinned SHA-256 digests, preloads the model and submits synthetic totals through the installed dashboard. A failed download or validation blocks that preview. The installer includes neither the model nor the download script. This check covers a warm response and plain text rendering. Cold startup and advice accuracy remain unverified.
 
 ### Keyboard use and permission recovery
 

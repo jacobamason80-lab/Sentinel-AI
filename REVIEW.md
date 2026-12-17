@@ -450,3 +450,16 @@ Packaged checks recorded 2026-12-17T09:48:56Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 96b73f2b4f8eff16e4e93b6069342dec902e0124158eb5424893c08b18995f34
 
 Review open. Next verify spoken output in an isolated screen reader session and test automatic window visibility on an interactive desktop. Final integration and release package review remain outstanding.
+
+### 2026-12-17 · Windows preview 0.2.0 · NVDA speech requests
+
+[Run 24](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50034663092) detected all three requests but failed dispatch verification and encountered a locked temporary library. [Run 25](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50035551296) could not activate the experimental driver. Removed that driver. Cleanup tolerates locked temporary files on the disposable hosted VM. Dispatch remains an open release check.
+
+[Run 26](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50036433848) at [e0b2424](https://github.com/jacobamason80-lab/Sentinel-AI/commit/e0b2424b91889ef7efb670338fc2ad66fdc212df) passed 128 Windows tests. On hosted Server 2022, real portable NVDA received speech requests matching pause, simulated outage and reconnection in the installed Edge demo. Zero of three phrases were confirmed at synthesizer dispatch. Independent Windows synthesis rendered all three fixed phrases in memory. These separate results do not establish end-to-end speech. Automatic browser window visibility also remains unconfirmed.
+
+Packaged checks recorded 2026-12-17T10:59:39Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50036433848/artifacts/17107012873) and verified the archive, installer, revision, run ID and performance reports with check_archive.py. Expires 2026-12-31T11:00:02Z.
+
+* ZIP SHA-256 17d12b10e9cba10d0090d53bea8a272d1207012272362c84c7b83ce376112afe
+* SentinelAI-Preview.exe SHA-256 7a87d4fc65c1088436e6d6cd970b25a3bd40dc5d510384c0997867d722f44b8e
+
+Review open. Next verify speech output and automatic window visibility on an interactive Windows desktop, then repeat full integration and final package review.

@@ -202,7 +202,7 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 ### Windows preview 0.2.0 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50023761046/artifacts/17101437478) while signed into GitHub. The artifact expires December 31, 2026 at 09:49 UTC. Check [run 23](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50023761046) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50036433848/artifacts/17107012873) while signed into GitHub. The artifact expires December 31, 2026 at 11:00 UTC. Check [run 26](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50036433848) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
@@ -225,6 +225,10 @@ Choose Synthetic demo in the Sentinel AI Start menu folder. If a browser window 
 “Browser request sent to Windows” means Windows accepted the open request. “Dashboard requested readings” appears once when Sentinel serves a successful snapshot with same-origin browser fetch headers. Neither message guarantees a visible window. Check existing tabs or use the manual address above. Older browsers may omit those headers. This diagnostic stores no request details and cannot authenticate a browser.
 
 The one-page PDF uses US Letter paper and a minimum 10-point text size. Use the dashboard tables for an accessible alternative. The PDF has no verified screen-reader tagging. Keep exported files private.
+
+### Screen reader checks
+
+The disposable Windows build downloads portable NVDA 2025.3.3 with a pinned checksum. It checks for three fixed phrases in speech requests while the installed synthetic demo is paused, disconnected and reconnected in Edge. It reports synthesizer dispatch separately. An independent Windows speech check renders the same short phrases in memory. Neither check verifies audible playback. The test stores only match flags, with no speech transcripts or audio files. NVDA is excluded from the installer.
 
 ### Recovering from a lost connection
 

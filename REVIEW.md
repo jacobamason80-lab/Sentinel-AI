@@ -552,3 +552,21 @@ Packaged checks recorded 2026-12-17T15:54:19Z. Downloaded the [unsigned preview]
 * SentinelAI-Preview.exe SHA-256 ad15a430130432dda3e4ab76d6de254b9af3b947bfabbf5a89edb0025689ce67
 
 Review open. Next prepare the release candidate and repeat real local inference and integrated package QA. Automatic browser visibility from a closed desktop and audible playback remain unverified.
+
+## 1.0.0-rc1 · 2026-12-17 · review open
+
+[Run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) tested [67dcaf9](https://github.com/jacobamason80-lab/Sentinel-AI/commit/67dcaf958e7d818c09f962344ee9b136e4e2107f). Package evidence recorded 2026-12-17T16:52:38Z. Downloaded and verified the [unsigned candidate](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) with check_archive.py against the run, source, digest and measurement records. Expires 2026-12-31T16:53:03Z.
+
+* ZIP SHA-256 0ab8983ac8be7bf93cb607ff1099c009c66fda9a10fcde3182e7f924e102267c
+* SentinelAI-Preview.exe SHA-256 c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d
+
+| Candidate check | Result and scope |
+| --- | --- |
+| Regression | 129 Windows tests passed without skips. Local Python passed 125 with four Windows skips. Dashboard render checks passed. |
+| Install and history | Hosted clean install, upgrade from rebuilt 0.1.0, reinstall and uninstall passed with synthetic SQLite integrity and checksum checks. Standard account setup, demo and Security access denial passed. Positive login failures and lockouts remain synthetic. |
+| Local AI and PDF | Real Ollama with synthetic totals passed cold in 10.5 s and warm in 8.1 s. Simulated stall timed out in 20 s with concurrent PDF export working. Advice accuracy unverified. |
+| SOL | Synthetic ticket saved and reopened in source and installed rebuild matching SOL release payload. |
+| Performance | Clean synthetic run measured p95 of 2.232 ms across 100 snapshots and 6.492 ms across five reports. No long-term performance claim. |
+| Accessibility and launch | Fresh Edge and Chrome keyboard checks, UI Automation and NVDA generated audio passed. Start menu launched the dashboard and a browser requested it. Window visibility with browsers initially closed and actual audible playback remain unverified. |
+
+Next use an isolated interactive Windows desktop to follow the README from scratch, check cold Start menu visibility and listen for pause, disconnect and recovery announcements. Reconcile the full checklist above and repeat affected tests on any revised build before sign-off. No final UTC sign-off yet.

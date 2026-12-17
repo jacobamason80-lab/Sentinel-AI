@@ -1,6 +1,6 @@
 # Sentinel AI · development preview
 
-A local dashboard for a single trusted Windows user. The default mode uses synthetic events and adapters. The unsigned 0.2.0 preview passed hosted Windows checks. Final QA remains open. See REVIEW.md for evidence and outstanding work.
+A local dashboard for a single trusted Windows user. The default mode uses synthetic events and adapters. The unsigned 1.0.0-rc1 preview passed hosted Windows checks. Final QA remains open. See REVIEW.md for evidence and outstanding work.
 
 ## Run from source
 
@@ -43,7 +43,7 @@ For an optional simulated rendering check, run `node check_render.cjs` with Node
 
 ### Checking a Windows preview
 
-The Windows job compares every installed application file with its frozen build, requires both nonempty Inno uninstall files, checks that the launched process owns the dashboard port and exercises the demo in Chromium. It first tests a clean 0.2.0 install and removal. It then installs a rebuilt 0.1.0 preview, seeds synthetic data using that revision, upgrades to 0.2.0, reinstalls and uninstalls. Checks cover registered versions, startup, database checksum and SQLite integrity. Only the candidate installer and evidence are uploaded. The baseline is rebuilt with the same dependencies and is not a historical signed binary. The smoke script refuses to run on an existing Sentinel profile or outside the hosted test environment.
+The Windows job compares every installed application file with its frozen build, requires both nonempty Inno uninstall files, checks that the launched process owns the dashboard port and exercises the demo in Chromium. It first tests a clean 1.0.0-rc1 install and removal. It then installs a rebuilt 0.1.0 preview, seeds synthetic data using that revision, upgrades to 1.0.0-rc1, reinstalls and uninstalls. Checks cover registered versions, startup, database checksum and SQLite integrity. Only the candidate installer and evidence are uploaded. The baseline is rebuilt with the same dependencies and is not a historical signed binary. The smoke script refuses to run on an existing Sentinel profile or outside the hosted test environment.
 
 Before extracting the preview, use the trusted source checkout for the candidate revision with Python 3.12 and requirements.txt installed. Obtain the complete commit SHA, numeric run ID and artifact ZIP SHA-256 independently from the successful GitHub Actions run. Use the original ZIP, since repacking changes its digest. Replace each placeholder below.
 
@@ -200,15 +200,15 @@ The dashboard provides a polite screen-reader status region for changes to local
 
 Run `python check_suite.py` from the repository root on Windows with the test dependencies installed. The preview workflow stops before packaging if discovery is empty or a test skips, fails, errors or has an expected failure. Use `python -m unittest` for partial development checks on other platforms. A passing suite still requires installer and desktop review.
 
-### Windows preview 0.2.0 · 2026-12-17 UTC
+### Windows preview 1.0.0-rc1 · 2026-12-17 UTC
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092952865/artifacts/17134307961) while signed into GitHub. The artifact expires December 31, 2026 at 15:54 UTC. Check [run 32](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092952865) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) while signed into GitHub. The artifact expires December 31, 2026 at 16:53 UTC. Check [run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 ### Optional explanation recovery test
 
 The hosted Windows smoke test runs check_model_ui.py after the clean install. It starts the installed demo with --ollama and a temporary simulated model on loopback port 11434. The fixture checks the exact aggregate prompt, service failure, incomplete response, keyboard retry, literal text rendering and PDF availability. No model download or real event data is required. Use a disposable runner with ports 8765 and 11434 free. This fixture runs independently of real inference.
 
-On manual workflow dispatch or changes to check_real_model.py in the latest commit, the disposable hosted Windows runner also downloads the full Ollama CLI distribution and llama3.2:3b into temporary storage (several GB). It checks pinned SHA-256 digests, verifies an empty model list in memory, requests an explanation for synthetic totals through the installed dashboard and checks the loaded digest before repeating the request. A failed download or validation blocks that preview. The installer includes neither the model nor the download script. This check covers cold and warm responses and plain text rendering. Advice accuracy remains unverified. The separate simulated service holds a request open to check that PDF export works during inference and that the dashboard allows retry after the 20-second timeout.
+On manual workflow dispatch or changes to check_real_model.py or windows/setup.iss in the latest commit, the disposable hosted Windows runner also downloads the full Ollama CLI distribution and llama3.2:3b into temporary storage (several GB). It checks pinned SHA-256 digests, verifies an empty model list in memory, requests an explanation for synthetic totals through the installed dashboard and checks the loaded digest before repeating the request. A failed download or validation blocks that preview. The installer includes neither the model nor the download script. This check covers cold and warm responses and plain text rendering. Advice accuracy remains unverified. The separate simulated service holds a request open to check that PDF export works during inference and that the dashboard allows retry after the 20-second timeout.
 
 ### Keyboard use and permission recovery
 

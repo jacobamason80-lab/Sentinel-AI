@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -21,7 +22,7 @@ HOST = "127.0.0.1:11434"
 
 
 def download(root):
-    url = "https://api.github.com/repos/ollama/ollama/releases/latest"
+    url = "https://api.github.com/repos/ollama/ollama/releases/tags/v0.40.23"
     with urllib.request.urlopen(url, timeout=30) as response:
         release = json.load(response)
     name = "ollama-windows-amd64.zip"
@@ -34,14 +35,12 @@ def download(root):
         shutil.copyfileobj(src, dst, 1024 * 1024)
     with archive.open("rb") as src:
         digest = hashlib.file_digest(src, "sha256").hexdigest()
-    if asset.get("digest") != "sha256:" + digest:
+    if (asset.get("digest") != "sha256:" + digest
+            or digest != "c43626a8ce01eb4c7b87cc2feca472871ce4acf040c8a3ddccde176e02af8358"):
         raise ValueError("Ollama release checksum mismatch")
     print("Ollama", release["tag_name"], "verified SHA256", digest, flush=True)
     with zipfile.ZipFile(archive) as package:
-        for item in package.namelist():
-            if item == "ollama.exe" or item.startswith("lib/ollama/") and item.endswith(".dll"):
-                if not any(x in item.lower() for x in ("cuda", "vulkan", "rocm")):
-                    package.extract(item, root)
+        package.extractall(root)
     archive.unlink()
     return root / "ollama.exe"
 
@@ -104,7 +103,8 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         exe = download(root)
-        env = {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP", "PATH", "LOCALAPPDATA")}
+        env = {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP", "PATH", "LOCALAPPDATA",
+                                         "WINDIR", "PROGRAMDATA", "NUMBER_OF_PROCESSORS", "PATHEXT")}
         env.update(OLLAMA_HOST=HOST, OLLAMA_MODELS=str(root / "models"), OLLAMA_NO_CLOUD="1",
                    OLLAMA_NUM_PARALLEL="1", USERPROFILE=tmp, HOME=tmp)
         with listener([exe, "serve"], env, 11434):
@@ -113,9 +113,23 @@ def main():
             client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             with client.open(f"http://{HOST}/api/tags", timeout=10) as response:
                 digest = next(m["digest"] for m in json.load(response)["models"] if m["name"] == MODEL)
-            if not digest.startswith("a80c4f17acd5"):
+            if digest != "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72":
                 raise ValueError("Unexpected model version")
             print("Ollama model verified", digest, flush=True)
+            request = urllib.request.Request(f"http://{HOST}/api/generate",
+                data=json.dumps(dict(model=MODEL, prompt="", stream=False)).encode(),
+                headers={"Content-Type": "application/json"})
+            try:
+                with client.open(request, timeout=90) as response:
+                    if json.load(response).get("done") is not True:
+                        raise RuntimeError("Model preload incomplete")
+            except urllib.error.HTTPError as exc:
+                detail = exc.read(4096).lower()
+                flags = [key for key in ("memory", "runner", "library", "load", "cuda", "model",
+                         "not found", "access", "process", "exit status", "unsupported", "cpu")
+                         if key.encode() in detail]
+                raise RuntimeError(f"Ollama preload HTTP {exc.code}, categories {flags}") from None
+            print("Ollama preload passed", flush=True)
             app = Path(env["LOCALAPPDATA"]) / "Programs/SentinelAI/SentinelAI.exe"
             with listener([app, "--ollama"], os.environ.copy(), 8765):
                 exercise()

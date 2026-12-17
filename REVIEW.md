@@ -599,3 +599,13 @@ The local Chromium executable was unavailable. Browser file selection and printi
 [Restart regression](qa/restart.cjs) passed three times in headless Chromium 141 on Linux. A real synthetic-mode process stopped and a second started. The original tab cleared readings and ticket content, kept pause selected, displayed disconnect and recovery messages and downloaded a new PDF. The previous report URL returned HTTP 409. Local Python suite passed 125 tests with four Windows skips.
 
 Next verify RC1 on an isolated interactive Windows desktop without Python, including visible cold launch and audible NVDA feedback. No final sign-off.
+
+## RC1 shortcut with closed browsers · 2026-12-17 UTC
+
+**FAIL for automatic visibility on hosted Windows Server 2022.** [Desktop test](qa/desktop.ps1) uses the original run 33 installer and checks its SHA-256 before installation. The [initial environment check](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50153480188) stopped before installation because a Python command remained discoverable. Removing the Windows root from the test PATH resolved that precondition.
+
+* [First test](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50153635819) and [diagnostic repeat](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50153993931) at [804453f](https://github.com/jacobamason80-lab/Sentinel-AI/commit/804453f362d3f1d8ced5feab33adf785dbf98080) both passed hash, restricted PATH setup, shortcut arguments, installed listener ownership, synthetic counts and uninstall checks. Python was excluded from PATH. The VM still has developer tools installed.
+* Both tests opened and closed blank Edge and Chrome windows before invoking the installed Start menu shortcut. Neither found a visible, non-minimized dashboard on a monitor within 30 seconds. UI Automation found no matching dashboard tab, visible pause control or recognized welcome prompt. The diagnostic repeat confirmed Edge as the HTTP preference and observed an Edge window. The cause remains unknown. Neither test establishes a failure on a personal Windows desktop.
+* The dedicated workflow depends on the run 33 artifact, expiring 2026-12-31T16:53:03Z. It neither builds nor publishes a replacement. Earlier manual navigation checks remain separate.
+
+Next compare a clean interactive Windows installation without Python against this hosted result. Check which page has focus before manual navigation and verify audible announcements. Release review remains open.

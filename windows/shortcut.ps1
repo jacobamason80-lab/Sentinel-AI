@@ -35,13 +35,16 @@ try {
         foreach ($tick in 1..30) {
             if (Test-DemoWindow) {
                 Write-Output "Synthetic browser window observed"
-                return
+                break
             }
             Start-Sleep -Milliseconds 500
         }
         # Some hosted sessions lack an interactive shell. Preserve the
         # preview while recording this separate final review requirement.
-        Write-Warning "Browser window unverified on hosted desktop"
+        if (!(Test-DemoWindow)) { Write-Warning "Browser window unverified on hosted desktop" }
+        # Explicit navigation is independent of the shell's browser association.
+        python check_desktop.py
+        if ($LASTEXITCODE) { throw "Interactive browser recovery failed" }
         return
     }
     throw "Shortcut startup timed out"

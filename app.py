@@ -9,7 +9,7 @@ from contextlib import closing
 from datetime import datetime, timezone, timedelta
 from io import BytesIO
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 
 import httpx
 import uvicorn
@@ -408,6 +408,7 @@ class DashboardServer(uvicorn.Server):
     def __init__(self, config, opener=None):
         super().__init__(config)
         self.opener = opener
+        self.browser_thread = None
 
     async def startup(self, sockets=None):
         await super().startup(sockets=sockets)
@@ -418,9 +419,17 @@ class DashboardServer(uvicorn.Server):
             return
         url = "http://127.0.0.1:8765/"
         print(f"Dashboard: {url}  |  Stop Sentinel with Ctrl+C.", flush=True)
+        print("If no browser opens, paste the address above into your browser.", flush=True)
+        # A shell prompt or stalled association must not hold startup or exit.
+        self.browser_thread = Thread(target=self.open_dashboard, args=(url,), daemon=True)
         try:
-            import asyncio
-            await asyncio.to_thread(self.opener, url)
+            self.browser_thread.start()
+        except RuntimeError:
+            print("Browser launch unavailable. Open the address above manually.", flush=True)
+
+    def open_dashboard(self, url):
+        try:
+            self.opener(url)
         except OSError:
             print("Could not launch the default browser. Open the address above manually.", flush=True)
 

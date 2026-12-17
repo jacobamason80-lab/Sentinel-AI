@@ -23,8 +23,33 @@ class LaunchTests(unittest.IsolatedAsyncioTestCase):
     async def test_ready(self):
         self.server.started = True
         await self.server.startup()
+        self.server.browser_thread.join(timeout=2)
         self.startup.assert_awaited_once()
         self.open.assert_called_once_with("http://127.0.0.1:8765/")
+
+    async def test_stalled_shell_does_not_hold_startup(self):
+        import asyncio
+        from threading import Event
+        release = Event()
+        self.open.side_effect = lambda url: release.wait(5)
+        self.server.started = True
+        try:
+            await asyncio.wait_for(self.server.startup(), timeout=2)
+            self.assertTrue(self.server.browser_thread.daemon)
+            self.assertTrue(self.server.browser_thread.is_alive())
+            self.assertIn("paste the address", self.output.getvalue())
+        finally:
+            release.set()
+            if self.server.browser_thread:
+                self.server.browser_thread.join(timeout=2)
+
+    async def test_thread_unavailable(self):
+        self.server.started = True
+        with patch("app.Thread.start", side_effect=RuntimeError("private fixture")):
+            await self.server.startup()
+        self.open.assert_not_called()
+        self.assertIn("manually", self.output.getvalue())
+        self.assertNotIn("private fixture", self.output.getvalue())
 
     async def test_busy_port(self):
         self.startup.side_effect = OSError("occupied")
@@ -47,6 +72,7 @@ class LaunchTests(unittest.IsolatedAsyncioTestCase):
         self.server.started = True
         self.open.side_effect = OSError("private fixture")
         await self.server.startup()
+        self.server.browser_thread.join(timeout=2)
         self.assertIn("manually", self.output.getvalue())
         self.assertIn("http://127.0.0.1:8765/", self.output.getvalue())
         self.assertNotIn("private fixture", self.output.getvalue())

@@ -2,19 +2,20 @@
 
 **OPEN · no release or final sign-off.** SOL prerequisite verified from private [final report](https://github.com/jacobamason80-lab/SOL-AI-Assistant/blob/cf252d1a9d787c549427f8d07cab142bda80f156/REVIEW.md) and matching [Windows run](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874).
 
-## Preview evidence as of December 17
+## Candidate evidence as of December 17
 
-The dated entries below link each result to its tested revision. Earlier passes require a repeat on the final installer. The last entry records the latest Windows run.
+[Windows run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) tested [67dcaf9](https://github.com/jacobamason80-lab/Sentinel-AI/commit/67dcaf958e7d818c09f962344ee9b136e4e2107f). The RC1 entry below records artifact hashes. Repeat affected checks after any build change.
 
-| Area | Evidence | Scope still open |
+| Requirement | Candidate result | Limits or remaining work |
 | --- | --- | --- |
-| Dashboard and keyboard | Runs 11, 12 and 18 passed narrow layouts, forced colors and keyboard recovery. | Automatic window visibility with all browsers closed and audible screen reader playback |
-| Events, failed logins, lockouts, alerts and network health | Run 11 verified an empty interval and denied access on Windows. Positive event counts and alert thresholds use fixtures. | Repeat the read-only checks on the release build, keeping positive cases synthetic |
-| History and reporting | Preview upgrade checks and run 12 PDF layout checks | Repeat preservation and PDF export on the final installer |
-| Optional AI explanations | Runs 20 and 21 used real local inference. Later timeout cases used a simulated service. | Repeat real inference on the final build |
-| Optional SOL handoff | Run 32 passed synthetic ticket transfer to both source and installed SOL with a verified release payload. | Repeat on the final Sentinel build |
-| Privacy, recovery and performance | Run 14 checked browser storage, origin rejection and simulated outages. Preview archives include clean and upgrade measurements. | Repeat against the final revision and inspect the release contents |
-| Packaging and documentation | Windows previews cover installation, launch, upgrade and removal. | Validate setup instructions from scratch, publish a durable release and record final UTC sign-off |
+| Dashboard and accessibility | PASS at 320, 375 and 1280 pixels, forced colors, keyboard, Edge and Chrome profiles, UI Automation and NVDA synthesis | OPEN for automatic visible launch with all browsers closed and audible speech |
+| Read-only events and analysis | PASS for standard account Security query denial and Windows fixture tests including empty intervals, cutoff and cap | Failed sign-ins and lockouts use synthetic events. No live attack or positive production audit validation |
+| Alerts and network health | PASS for simulated adapters, alert transitions, repeat suppression and incomplete responses | No operational network assessment |
+| Historical analytics and PDF | PASS for synthetic SQLite preservation during upgrade, reinstall and removal, report exports and invalid PDF retry | Upgrade baseline rebuilt from 0.1.0. PDF tagging unverified |
+| Optional AI explanations | PASS for real cold and warm local inference plus simulated timeout and retry | Advice accuracy unverified |
+| Optional SOL handoff | PASS for synthetic copy, ticket save and reopen against source and matching installed rebuild | Manual handoff only |
+| Privacy, recovery and performance | PASS for hosted Edge page privacy, simulated outage and archived clean and upgrade measurements | Short synthetic workloads only. Source restart test below |
+| Packaging and documentation | PASS for hosted setup, duplicate launch handling, removal and 129 Windows tests. Corrected test dependencies and checked offline verification | OPEN for clean interactive Windows setup without Python, durable release and UTC sign-off. RC1 unsigned |
 
 ## Historical baseline · December 13
 
@@ -590,3 +591,11 @@ The local Chromium executable was unavailable. Browser file selection and printi
 * PASS in offline headless Chromium 141.0.7390.0 on Linux using [browser_rc1.cjs](qa/browser_rc1.cjs). Automated file input accepted the original ZIP alone and both originals together. Clearing the selection, selecting only the executable, or altering one bit of either file failed verification. No external page requests observed.
 * PASS for keyboard focus and no horizontal overflow at 320 CSS pixels. Letter and A4 print-to-PDF text contained the success message, installation and recovery steps and release warning. The nine simulated Node checks also passed.
 * Scope excludes native dialogs, paper printing and Windows desktop behavior. Final review remains open. Next check clean Windows setup without Python, automatic visible launch from closed browsers and audible pause, disconnect and recovery announcements.
+
+## Service restart · 2026-12-17 UTC
+
+[Source baseline](https://github.com/jacobamason80-lab/Sentinel-AI/commit/e6d2562a869bed8f554ca0a1afc6a2b648f20488) retains the run 33 application code. Rechecked the RC1 ZIP and reviewed Windows job 154486068406. No installer changes.
+
+[Restart regression](qa/restart.cjs) passed three times in headless Chromium 141 on Linux. A real synthetic-mode process stopped and a second started. The original tab cleared readings and ticket content, kept pause selected, displayed disconnect and recovery messages and downloaded a new PDF. The previous report URL returned HTTP 409. Local Python suite passed 125 tests with four Windows skips.
+
+Next verify RC1 on an isolated interactive Windows desktop without Python, including visible cold launch and audible NVDA feedback. No final sign-off.

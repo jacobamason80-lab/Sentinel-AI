@@ -267,3 +267,7 @@ node qa/browser_rc1.cjs preview.zip SentinelAI-Preview.exe
 ```
 
 The test reads both files without launching the installer. It checks the local page offline, changes one bit in each temporary copy separately and checks that a previous success is replaced by a failure. It also checks keyboard focus, horizontal overflow at 320 pixels and key phrases in Letter and A4 PDF output. It does not test the native Windows file dialog, physical printing or speech.
+
+### Restart regression
+
+With the same Linux browser environment and the Python source dependencies above, leave port 8765 free and run `node qa/restart.cjs`. Set PYTHON to your virtual environment interpreter if needed. The test starts two successive synthetic servers and keeps one browser tab open. It checks keyboard controls, clearing of stale content, rejection of an expired report and a fresh PDF download. It stops only its own processes. It does not test Start menu behavior or audible speech.

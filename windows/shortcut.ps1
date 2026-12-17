@@ -58,6 +58,8 @@ try {
         Write-Output "Installed console prompt, Enter and original listener passed"
         python check_desktop.py
         if ($LASTEXITCODE) { throw "Interactive browser recovery failed" }
+        python check_nvda.py
+        if ($LASTEXITCODE) { throw "Screen reader check incomplete" }
         return
     }
     throw "Shortcut startup timed out"

@@ -1,5 +1,6 @@
 """Check explicit navigation after the installed Start menu demo starts."""
 import os
+import check_sol_ui
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -73,6 +74,7 @@ def main():
             print("Installed Edge simulated offline recovery and page privacy checks passed")
         finally:
             browser.close()
+        check_sol_ui.verify(driver)
 
 
 

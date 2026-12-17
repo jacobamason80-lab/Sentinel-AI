@@ -43,6 +43,12 @@ try {
         # preview while recording this separate final review requirement.
         if (!(Test-DemoWindow)) { Write-Warning "Browser window unverified on hosted desktop" }
         # Explicit navigation is independent of the shell's browser association.
+        python check_console.py
+        if ($LASTEXITCODE) { throw "Isolated console recovery failed" }
+        $stillRunning = @(Get-NetTCPConnection -LocalPort 8765 -State Listen)
+        if ($demoProcess.HasExited -or $stillRunning.Count -ne 1 -or
+            $stillRunning[0].OwningProcess -ne $demoProcess.Id) { throw "Original demo was disturbed" }
+        Write-Output "Installed console prompt, Enter and original listener passed"
         python check_desktop.py
         if ($LASTEXITCODE) { throw "Interactive browser recovery failed" }
         return

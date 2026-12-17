@@ -1,0 +1,92 @@
+"""Test only the duplicate synthetic process on a disposable Windows runner."""
+import ctypes as ct
+from ctypes import wintypes as win
+import os
+from pathlib import Path
+import subprocess
+import time
+
+
+class Key(ct.Structure):
+    _fields_ = [("down", win.BOOL), ("repeat", win.WORD), ("vk", win.WORD),
+                ("scan", win.WORD), ("char", win.WCHAR), ("state", win.DWORD)]
+
+
+class Record(ct.Structure):
+    _fields_ = [("kind", win.WORD), ("event", Key)]
+
+
+def exercise(child):
+    kernel = ct.WinDLL("kernel32", use_last_error=True)
+    kernel.FreeConsole()
+    deadline = time.monotonic() + 25
+    while not kernel.AttachConsole(child.pid):
+        if child.poll() is not None or time.monotonic() >= deadline:
+            raise RuntimeError("No separate duplicate console")
+        time.sleep(0.1)
+    handles = []
+
+    def console_handle(name):
+        # Standard streams may still point at CI pipes after AttachConsole.
+        kernel.CreateFileW.restype = win.HANDLE
+        handle = win.HANDLE(kernel.CreateFileW(name, win.DWORD(0xC0000000), 3, None, 3, 0, None))
+        if handle.value == win.HANDLE(-1).value:
+            raise RuntimeError("Cannot open isolated console")
+        handles.append(handle)
+        return handle
+
+    try:
+        output = console_handle("CONOUT$")
+        keyboard = console_handle("CONIN$")
+        buffer = ct.create_unicode_buffer(8192)
+        count = win.DWORD()
+        while child.poll() is None and time.monotonic() < deadline:
+            # COORD(0, 0) is a pair of zero 16-bit values passed by value.
+            if not kernel.ReadConsoleOutputCharacterW(output, buffer, len(buffer), 0,
+                                                       ct.byref(count)):
+                raise RuntimeError("Could not inspect isolated console")
+            screen = "".join(buffer[:count.value].split())
+            if "PressEntertoclose." in screen:
+                break
+            time.sleep(0.2)
+        else:
+            raise RuntimeError("Missing Enter prompt")
+        if not all(word in screen for word in ("Sentinelcouldnotstart", "port8765", "Ctrl+C")):
+            raise RuntimeError("Missing recovery instructions")
+        if "Dashboard:" in screen:
+            raise RuntimeError("Unexpected duplicate dashboard")
+        time.sleep(0.5)
+        # Never send input to a shared desktop or a pre-existing console.
+        pids = (win.DWORD * 4)()
+        if (child.poll() is not None or kernel.GetConsoleProcessList(pids, 4) != 2
+                or set(pids[:2]) != {os.getpid(), child.pid}):
+            raise RuntimeError("Unexpected console ownership")
+        enter = (Record * 2)(*(Record(1, Key(down, 1, 13, 28, "\r", 0))
+                               for down in (True, False)))
+        if not kernel.WriteConsoleInputW(keyboard, enter, 2, ct.byref(count)) or count.value != 2:
+            raise RuntimeError("Could not submit Enter")
+        if child.wait(timeout=10) != 3:
+            raise RuntimeError("Unexpected duplicate exit")
+    finally:
+        for handle in handles:
+            kernel.CloseHandle(handle)
+        kernel.FreeConsole()
+
+
+def main():
+    if (os.name != "nt" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
+            or os.getenv("GITHUB_REPOSITORY") != "jacobamason80-lab/Sentinel-AI"
+            or os.getenv("GITHUB_REF") != "refs/heads/main"):
+        raise SystemExit("Requires disposable Windows main build")
+    exe = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "SentinelAI" / "SentinelAI.exe"
+    with subprocess.Popen([str(exe), "--open-browser"], cwd=exe.parent,
+                          creationflags=subprocess.CREATE_NEW_CONSOLE) as child:
+        try:
+            exercise(child)
+        finally:
+            if child.poll() is None:
+                child.kill()
+
+
+if __name__ == "__main__":
+    main()

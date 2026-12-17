@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from threading import Thread
+from threading import Event, Thread
 from time import monotonic, sleep
 
 from playwright.sync_api import sync_playwright, expect
@@ -20,6 +20,11 @@ PROMPT = ("Explain these 15-minute totals in plain English. Failed logins 11, "
 class Model(Fixture):
     def do_POST(self):
         self.server.paths.append(self.path)
+        if self.server.hold:
+            self.server.requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            self.server.entered.set()
+            self.server.release.wait(35)
+            return
         super().do_POST()
 
 
@@ -42,6 +47,27 @@ def exercise(server, browser):
     expect(note).to_have_attribute("role", "status")
     failure = "No usable reply. Check local Ollama and the installed model, then try again."
     reply = "<b>Check the synthetic example</b>"
+    server.entered, server.release = Event(), Event()
+    server.hold = True
+    start = monotonic()
+    try:
+        with page.expect_response("**/explain?*", timeout=30000) as response:
+            button.press("Enter")
+            assert server.entered.wait(5)
+            expect(button).to_be_disabled()
+            with page.expect_download(timeout=10000) as pdf:
+                page.locator("#pdf").press("Enter")
+            assert pdf.value.path().read_bytes().startswith(b"%PDF")
+            assert monotonic() - start < 18
+        elapsed = monotonic() - start
+        assert response.value.status == 503 and 19 <= elapsed < 25
+        expect(note).to_have_text(failure)
+        expect(button).to_be_enabled()
+        expect(page.locator("#failed")).to_have_text("11")
+        print(f"Simulated stalled service released after {elapsed:.1f}s, concurrent PDF passed")
+    finally:
+        server.hold = False
+        server.release.set()
     for status, body, wanted in [
         (503, b'{}', failure),
         (200, b'{"done":false,"response":"incomplete"}', failure),
@@ -61,9 +87,9 @@ def exercise(server, browser):
             with page.expect_download() as pdf:
                 page.locator("#pdf").press("Enter")
             assert pdf.value.path().read_bytes().startswith(b"%PDF")
-    assert server.paths == ["/api/generate"] * 3
+    assert server.paths == ["/api/generate"] * 4
     expected = dict(model="llama3.2:3b", prompt=PROMPT, stream=False, options={"num_predict": 140})
-    if server.requests != [expected] * 3 or errors:
+    if server.requests != [expected] * 4 or errors:
         raise AssertionError("Unexpected requests or script errors")
     page.close()
 

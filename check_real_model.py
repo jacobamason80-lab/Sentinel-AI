@@ -8,7 +8,6 @@ import shutil
 import subprocess
 import tempfile
 import time
-import urllib.error
 import urllib.request
 import zipfile
 
@@ -70,7 +69,7 @@ def listener(cmd, env, port):
                 psutil.wait_procs(children, timeout=10)
 
 
-def exercise():
+def exercise(state):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()
@@ -92,7 +91,7 @@ def exercise():
         if not value.startswith(prefix) or not value[len(prefix):].strip() or note.locator("*").count():
             raise RuntimeError("Expected a plain text explanation with verification warning")
         expect(page.locator("#failed")).to_have_text("11")
-        print(f"Real model UI passed in {time.monotonic()-start:.1f}s, {len(value)-len(prefix)} characters")
+        print(f"Real model {state} UI passed in {time.monotonic()-start:.1f}s, {len(value)-len(prefix)} characters")
         browser.close()
 
 
@@ -116,23 +115,18 @@ def main():
             if digest != "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72":
                 raise ValueError("Unexpected model version")
             print("Ollama model verified", digest, flush=True)
-            request = urllib.request.Request(f"http://{HOST}/api/generate",
-                data=json.dumps(dict(model=MODEL, prompt="", stream=False)).encode(),
-                headers={"Content-Type": "application/json"})
-            try:
-                with client.open(request, timeout=90) as response:
-                    if json.load(response).get("done") is not True:
-                        raise RuntimeError("Model preload incomplete")
-            except urllib.error.HTTPError as exc:
-                detail = exc.read(4096).lower()
-                flags = [key for key in ("memory", "runner", "library", "load", "cuda", "model",
-                         "not found", "access", "process", "exit status", "unsupported", "cpu")
-                         if key.encode() in detail]
-                raise RuntimeError(f"Ollama preload HTTP {exc.code}, categories {flags}") from None
-            print("Ollama preload passed", flush=True)
+            def loaded():
+                with client.open(f"http://{HOST}/api/ps", timeout=10) as response:
+                    return [m["digest"] for m in json.load(response)["models"]]
+
+            if loaded():
+                raise RuntimeError("Expected an unloaded model before the first request")
             app = Path(env["LOCALAPPDATA"]) / "Programs/SentinelAI/SentinelAI.exe"
             with listener([app, "--ollama"], os.environ.copy(), 8765):
-                exercise()
+                exercise("cold")
+                if loaded() != [digest]:
+                    raise RuntimeError("Expected the verified model in memory")
+                exercise("warm")
 
 
 if __name__ == "__main__":

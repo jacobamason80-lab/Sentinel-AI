@@ -630,3 +630,13 @@ The [offline guide](qa/rc1.html) now separates file verification and printing fr
 PASS for the guide only. Linux Node 24 passed all nine file selection cases with the original run 33 ZIP and extracted installer as data. Offline headless Chromium 141.0.7390.0 passed keyboard access, narrow layout, file selection and tampering checks with no external page requests. [Print regression](qa/browser_rc1.cjs) confirmed two pages with the expected instructions and comparison fields on Letter and A4. No application or installer changes.
 
 OPEN for RC1. Run both desktop cases on isolated Windows without Python and verify actual NVDA speech. No new Windows result or final sign-off.
+
+## December 17 UTC · Shortcut without browser preparation
+
+[Windows Server 2022 comparison](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50185863343) at [5f7c395](https://github.com/jacobamason80-lab/Sentinel-AI/commit/5f7c395bee151a8e27ff4d106b0d03ebb2d06f23) used the original run 33 installer with Python excluded from PATH. Both disposable machines had an Edge Local State file and no running Edge process before launch. Neither test opened a blank browser window first. The file alone cannot establish whether setup had finished.
+
+* Default FAIL. Correct installed synthetic listener, no visible dashboard or matching tab, and no visible dashboard after the second shell request. This reproduces the failure without a preliminary browser launch.
+* Welcome suppressed PASS for visibility and tab selection only. The temporary policy was removed. Even with a five-second settling period UI Automation did not confirm the pause control. Neither case establishes audible speech.
+* Linux regression suite passed 125 tests and skipped four Windows PowerShell tests. Original ZIP and executable SHA-256 values matched. Application and installer unchanged.
+
+OPEN. Compare genuinely fresh and normally configured Edge profiles on interactive Windows without Python using the printed guide. Check keyboard operation and audible NVDA output. No release approval.

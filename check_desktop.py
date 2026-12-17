@@ -12,7 +12,21 @@ def main():
         browser = driver.chromium.launch(headless=False, channel="msedge",
                                          args=["--force-renderer-accessibility"])
         try:
-            page = browser.new_page()
+            page = browser.new_page(service_workers="block")
+            base = "http://127.0.0.1:8765/"
+            blocked = []
+            offline = False
+
+            def restrict(route):
+                if not route.request.url.startswith(base):
+                    blocked.append(True)
+                    route.abort()
+                elif offline:
+                    route.abort("internetdisconnected")
+                else:
+                    route.continue_()
+
+            page.context.route("**/*", restrict)
             page.set_default_timeout(10000)
             page.goto("http://127.0.0.1:8765/")
             expect(page.locator("#source")).to_have_text("Synthetic demo")
@@ -33,8 +47,33 @@ def main():
             assert 'checkbox "Pause automatic refresh" [checked]' in tree
             assert "Paused. Readings may be stale" in tree
             print("Explicit headed Edge demo, refresh, pause and accessibility tree passed")
+            assert response.value.headers["cache-control"] == "no-store"
+            assert response.value.headers["referrer-policy"] == "no-referrer"
+            denied = page.context.request.get(base + "snapshot", max_redirects=0,
+                                              headers={"Origin": "https://example.invalid"})
+            assert denied.status == 403 and not denied.body()
+            assert denied.headers["cache-control"] == "no-store"
+            handoff = page.locator("#handoff")
+            assert "Synthetic demo" in handoff.input_value()
+            offline = True
+            refresh.press("Enter")
+            expect(page.locator("#source")).to_have_text("Disconnected")
+            expect(page.locator("#panel")).to_be_hidden()
+            assert not handoff.input_value()
+            assert not page.locator("#failed").text_content()
+            assert page.locator("#pdf").get_attribute("href") is None
+            expect(page.locator("#events tr, #minutes tr, #chart div")).to_have_count(0)
+            offline = False
+            refresh.press("Enter")
+            expect(page.locator("#failed")).to_have_text("11")
+            assert "Synthetic demo" in handoff.input_value()
+            expect(page.locator("#pdf")).to_be_visible()
+            assert page.evaluate("localStorage.length === 0 && sessionStorage.length === 0")
+            assert not blocked
+            print("Installed Edge simulated offline recovery and page privacy checks passed")
         finally:
             browser.close()
+
 
 
 if __name__ == "__main__":

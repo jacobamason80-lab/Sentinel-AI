@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 function element() {
   return {dataset:{},style:{},cells:[],insertCell(){const cell=element();this.cells.push(cell);return cell;},append(){},
+    removeAttribute(name){ delete this[name]; },
     replaceChildren(...children) { this.children=children; }};
 }
 const html=fs.readFileSync("ui/index.html","utf8");
@@ -251,6 +252,24 @@ async function transitions() {
   assert.equal(ids.panel.hidden,false);
   assert.match(ids.stamp.textContent,/UTC/);
   console.log("Model failure, retry and stale response checks passed");
+  context.render({...quiet,events:[[840,4625]],minutes:[[840,1,0]]});
+  assert.ok(ids.handoff.textContent);
+  assert.equal(ids.events.children.length,1);
+  context.fetch=()=>new Promise(resolve=>{finish=resolve;});
+  const delayed=ids.pdf.onclick(click);
+  context.fetch=async()=>{throw Error("offline");};
+  await context.refresh();
+  for (const id of ["failed","locked","traffic","handoff","alerts","note","exportStatus"])
+    assert.equal(ids[id].textContent,"");
+  for (const id of ["events","minutes","chart","hours","hourChart","days"])
+    assert.equal(ids[id].children.length,0);
+  assert.equal(ids.pdf.href,undefined);
+  context.render(quiet); // Reconnect with the same cached revision.
+  finish({status:200,headers:pdfHeaders,blob:async()=>pdf});
+  await delayed;
+  assert.equal(downloads,1);
+  assert.equal(ids.exportStatus.textContent,"");
+  console.log("Offline clearing and delayed PDF suppression passed");
   console.log("Paused, manual, resumed and delayed export checks passed");
 }
 transitions().catch(err=>{console.error(err);process.exitCode=1;});

@@ -93,6 +93,7 @@ function validateReading(d) {
         !count(d.failed) || !count(d.locked) || d.failed + d.locked > 2000))
     throw Error("Invalid reading");
 }
+let connection = 0;
 let automaticRequest = null;
 async function refresh(automatic = false) {
   if (automatic && (document.hidden || el("pause").checked)) return;
@@ -109,7 +110,14 @@ async function refresh(automatic = false) {
     if (request.discard) return;
     delete el("panel").dataset.revision;
     el("panel").hidden = true;
-    put("alertChanges", "");
+    connection++;
+    for (const id of ["failed","locked","links","traffic","coverage","alerts","note",
+                      "storage","observed","gap","exportStatus","handoff","alertChanges"])
+      put(id, "");
+    for (const id of ["chart","hourChart","minutes","hours","events","days"])
+      el(id).replaceChildren();
+    el("pdf").removeAttribute("href");
+    el("pdf").hidden = el("explain").hidden = true;
     put("source","Disconnected");
     put("stamp","No current sample");
     put("status","Local service unavailable. Restart Sentinel and refresh.");
@@ -122,8 +130,9 @@ async function refresh(automatic = false) {
 let exporting = false;
 el("pdf").onclick = async event => {
   event.preventDefault();
-  if (exporting) return;
+  if (exporting || !el("panel").dataset.revision) return;
   exporting = true;
+  const started = connection;
   const revision = el("panel").dataset.revision;
   const url = event.currentTarget.href;
   put("exportStatus", "Preparing PDF…");
@@ -135,15 +144,16 @@ el("pdf").onclick = async event => {
     if (body.type.split(";")[0] !== "application/pdf" ||
         await body.slice(0,5).text() !== "%PDF-" ||
         !(await body.slice(-32).text()).trimEnd().endsWith("%%EOF")) throw Error();
+    if (started !== connection) return;
     const file = URL.createObjectURL(body);
     const link = document.createElement("a");
     link.href = file;
     link.download = "sentinel.pdf";
     link.click();
     setTimeout(() => URL.revokeObjectURL(file), 30000);
-    if (revision === el("panel").dataset.revision) put("exportStatus", "PDF prepared.");
+    if (started === connection && revision === el("panel").dataset.revision) put("exportStatus", "PDF prepared.");
   } catch {
-    if (revision === el("panel").dataset.revision) put("exportStatus", "Report unavailable. Refresh and try again.");
+    if (started === connection && revision === el("panel").dataset.revision) put("exportStatus", "Report unavailable. Refresh and try again.");
   } finally { exporting = false; }
 };
 el("refresh").onclick = () => refresh();
@@ -156,24 +166,25 @@ el("pause").onchange = () => {
 el("explain").onclick = async () => {
   if (el("explain").ariaDisabled === "true") return;
   el("explain").ariaDisabled = "true";
+  const started = connection;
   const revision = el("panel").dataset.revision;
   put("note","Generating a local explanation…");
   try {
     const r = await fetch("/explain?revision="+encodeURIComponent(revision),{redirect:"error",method:"POST",headers:{"X-Sentinel":"local"},signal:AbortSignal.timeout(25000)});
     if (r.status === 503) {
-      if (revision === el("panel").dataset.revision) put("note","No usable reply. Check local Ollama and the installed model, then try again.");
+      if (started === connection && revision === el("panel").dataset.revision) put("note","No usable reply. Check local Ollama and the installed model, then try again.");
       return;
     }
     if (r.status === 429) {
-      if (revision === el("panel").dataset.revision) put("note","Another explanation is running. Try again shortly.");
+      if (started === connection && revision === el("panel").dataset.revision) put("note","Another explanation is running. Try again shortly.");
       return;
     }
     requireComplete(r, "application/json");
     const answer = await r.json();
     if (typeof answer.text !== "string" || !answer.text.trim() ||
         Array.from(answer.text).length > 900) throw Error();
-    if (revision === el("panel").dataset.revision) put("note","Verify independently. "+answer.text);
-  } catch { if (revision === el("panel").dataset.revision) put("note","Explanation unavailable. Refresh and try again."); }
+    if (started === connection && revision === el("panel").dataset.revision) put("note","Verify independently. "+answer.text);
+  } catch { if (started === connection && revision === el("panel").dataset.revision) put("note","Explanation unavailable. Refresh and try again."); }
   finally { el("explain").ariaDisabled = "false"; }
 };
 refresh();

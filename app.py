@@ -287,8 +287,10 @@ def create_app(demo=True, ai=False, path=HOME / "history.sqlite"):
         if (request.headers.get("host") != "127.0.0.1:8765" or
                 request.headers.get("sec-fetch-site") not in (None, "same-origin", "none") or
                 request.headers.get("origin") not in (None, "http://127.0.0.1:8765")):
-            return Response(status_code=403)
-        response = await call_next(request)
+            response = Response(status_code=403)
+        else:
+            response = await call_next(request)
+        response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"

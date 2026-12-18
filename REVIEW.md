@@ -675,3 +675,12 @@ OPEN. Verify both launches on interactive Windows without Python or policy overr
 * Welcome unchanged — FAIL on initial automatic visibility and explicit retry despite a correct synthetic listener. No selected dashboard tab. Pause and reopen were untested in this case.
 
 OPEN. Investigate default browser startup and check both shortcut launches, keyboard controls and audible NVDA feedback on interactive Windows without Python or browser policy changes. No release sign-off.
+
+## 2026-12-18 UTC · Edge startup diagnostics
+
+[Hosted Windows Server 2022 test](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50219506749) at [278a48a](https://github.com/jacobamason80-lab/Sentinel-AI/commit/278a48ae2af0fc954fb1fefd55f9dedfe37bce87) used the unchanged run 33 installer with synthetic data and disposable Edge profiles. Linux regression tests passed 125 with four platform skips.
+
+* Default welcome behavior — FAIL. The local demo service responded, but the initial launch and explicit retry failed the visible dashboard check. Three read-only UI Automation samples found visible Edge controls. None matched the tested setup, account, import, connection error, dashboard document or loopback address patterns. These limited matches cannot exclude other prompts or identify the cause. Reopen untested.
+* Welcome suppressed — PASS. Initial launch and reopen both selected the dashboard and passed the visible Pause checkbox toggle and restore check. Both jobs reported cleanup of temporary policies.
+
+OPEN. Next compare browser navigation with dashboard requests using synthetic test data only. Interactive Windows launch and reopen without Python or policy overrides, keyboard input and audible NVDA checks remain outstanding. No final sign-off.

@@ -653,3 +653,16 @@ OPEN. Compare genuinely fresh and normally configured Edge profiles on interacti
 Both uninstall checks passed. The local ZIP and installer hashes matched run 33. Linux regression tests passed 125 with four Windows-only skips. No application or installer changes.
 
 OPEN. The earlier default-path failure persists in the record. The new data directory and profile policy changed together, so the cause remains uncertain. Do not change user browser policies as a workaround. Next compare normal fresh and configured accounts on interactive Windows without Python and verify keyboard operation and audible NVDA announcements. Hosted machines excluded Python from PATH only. No final sign-off.
+
+## 2026-12-18 UTC · Installed shortcut relaunch
+
+[Windows Server 2022 run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50203595147) at [26aece2](https://github.com/jacobamason80-lab/Sentinel-AI/commit/26aece2351be36e6258ed5c6d10b8d289d75ec6f) now requires both an on-monitor dashboard and a selected dashboard tab. Both disposable machines created new Edge state in temporary directories. Original run 33 ZIP and installer hashes matched. No product or installer change.
+
+| Welcome setting | Initial shortcut | Reopen with same redirected directory |
+| --- | --- | --- |
+| Unchanged | FAIL. Correct synthetic listener, no visible dashboard or selected tab. Explicit retry also failed visibility. | Not run because initial launch failed |
+| Suppressed | PASS | PASS. Stopped demo process, closed demo window and verified no Edge process before restarting from shortcut. Correct synthetic listener and selected dashboard tab. |
+
+The unchanged welcome case passed in run 50195049136 and failed here. A new directory alone does not reliably resolve the hosted launch problem. Both jobs removed temporary profile redirection. The comparison job removed its welcome policy. UI Automation did not confirm a visible pause control. Linux regression suite passed 125 with four Windows-only skips.
+
+OPEN. Verify both launches on interactive Windows without Python or policy overrides, with keyboard and audible NVDA checks. No final sign-off.

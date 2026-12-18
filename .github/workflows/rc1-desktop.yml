@@ -49,6 +49,8 @@ jobs:
               if ((Get-ItemPropertyValue -Path $key -Name $name) -ne 1) { throw 'Test setup failed' }
               ./qa/desktop.ps1
           } finally {
-              Remove-ItemProperty -Path $key -Name $name
+              if ((Get-Item $key).GetValueNames() -contains $name) {
+                  Remove-ItemProperty -Path $key -Name $name
+              }
               Write-Output 'Temporary welcome policy removed'
           }

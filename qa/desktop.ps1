@@ -137,6 +137,9 @@ try {
     }
     $standalone = $env:PROFILE_CASE -eq 'default-existing'
     $phases = @('initial','reopen','already-open')
+    if ($env:PROFILE_CASE -eq 'suppress-welcome') {
+        $phases += @('restored','restored-reopen')
+    }
     if ($standalone) {
         $phases = @('already-open')
         foreach ($key in @($machine,$policy)) {
@@ -166,6 +169,25 @@ try {
                 (Get-ItemPropertyValue -Path $policy -Name UserDataDir) -ne $fresh) {
                 throw 'Missing original profile or redirection'
             }
+        }
+        if ($phase -like 'restored*') {
+            # Only undo the temporary setting created by this disposable job.
+            if ($background) { throw 'Full Edge shutdown unverified' }
+            $setting = 'HideFirstRunExperience'
+            if ($phase -eq 'restored') {
+                if ($env:PROFILE_CASE -ne 'suppress-welcome' -or
+                    (Get-ItemPropertyValue -Path $policy -Name $setting) -ne 1) {
+                    throw 'Unexpected welcome policy state'
+                }
+                Remove-ItemProperty -Path $policy -Name $setting
+            }
+            foreach ($scope in @($machine,$policy)) {
+                if ((Test-Path $scope) -and ((Get-Item $scope).GetValueNames() -contains $setting)) {
+                    throw 'Welcome policy still present'
+                }
+            }
+            if (Get-Process msedge -ErrorAction SilentlyContinue) { throw 'Edge restarted early' }
+            Write-Output 'Initialized profile with Edge fully closed and welcome policy absent'
         }
         if ($phase -eq 'already-open') {
             # Never reuse a dashboard tab. Start with a known offline document.
@@ -214,6 +236,10 @@ try {
             if ($visible) { Start-Sleep -Seconds 5 }
             Test-ReadingRequest automatic
             Show-EdgeWindows
+            if ($phase -like 'restored*' -and $visible -and
+                @(Show-EdgeWindows) -notcontains 'Edge window dashboard=True visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
+                throw 'Restored dashboard foreground unverified'
+            }
             if ($phase -eq 'already-open') {
                 $sameWindow = [bool](Get-BrowserWindows | Where-Object {
                     $_.MainWindowHandle -eq $existing -and $_.MainWindowTitle -like '*Sentinel AI * Security overview*'

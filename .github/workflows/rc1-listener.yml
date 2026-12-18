@@ -1,0 +1,66 @@
+name: RC1 demo listener
+on:
+  push:
+    branches: [main]
+    paths: ['qa/check-demo.ps1', '.github/workflows/rc1-listener.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50104904102
+          name: Sentinel-Preview-67dcaf958e7d818c09f962344ee9b136e4e2107f
+          path: ${{ runner.temp }}/candidate
+      - name: Check absent, unrelated, demo and stopped listeners
+        shell: pwsh
+        run: |
+          $setup = "$env:RUNNER_TEMP\candidate\SentinelAI-Preview.exe"
+          if ((Get-FileHash $setup).Hash -ne 'c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d') { throw 'Installer mismatch' }
+          $dir = "$env:LOCALAPPDATA\Programs\SentinelAI"
+          $data = "$env:LOCALAPPDATA\SentinelAI"
+          if ((Test-Path $dir) -or (Test-Path $data) -or (Get-Process SentinelAI -ErrorAction SilentlyContinue)) { throw 'Existing profile' }
+          if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Busy' }
+          function Confirm-Result([int]$code) {
+              $reply = & powershell.exe -NoProfile -NonInteractive -File qa/check-demo.ps1
+              $prefix = if ($code) { 'STOP.' } else { 'MATCH.' }
+              if ($LASTEXITCODE -ne $code -or "$reply" -notlike "$prefix*") { throw 'Unexpected result' }
+          }
+          Confirm-Result 1
+          $fixture = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,8765)
+          $fixture.Start()
+          try {
+              Confirm-Result 1
+              if ($fixture.Pending()) { throw 'Unexpected connection' }
+          } finally { $fixture.Stop() }
+          Write-Output 'Missing and unrelated listeners rejected'
+          $options = '/VERYSILENT /NORESTART'
+          if ((Start-Process $setup -ArgumentList $options -Wait -PassThru).ExitCode) { throw 'Setup failed' }
+          try {
+              $demo = Start-Process "$dir\SentinelAI.exe" -PassThru
+              try {
+                  foreach ($n in 1..30) {
+                      if (Get-NetTCPConnection -State Listen -LocalPort 8765 -OwningProcess $demo.Id -ErrorAction SilentlyContinue) { break }
+                      Start-Sleep -Milliseconds 500
+                  }
+                  Confirm-Result 0
+                  Write-Output 'Installed synthetic demo recognized'
+              } finally {
+                  if (!$demo.HasExited) { $demo.Kill(); $demo.WaitForExit() }
+              }
+              Confirm-Result 1
+              Write-Output 'Stopped demo rejected'
+          } finally {
+              if ((Start-Process "$dir\unins000.exe" -ArgumentList $options -Wait -PassThru).ExitCode) { throw 'Removal failed' }
+              if ((Test-Path $dir) -or (Test-Path $data)) { throw 'Unexpected residue' }
+          }

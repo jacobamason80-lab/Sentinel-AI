@@ -210,6 +210,22 @@ For a desktop without Python, download [the offline RC1 verification page](qa/rc
 
 [Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) while signed into GitHub. The artifact expires December 31, 2026 at 16:53 UTC. Check [run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
+#### Recheck copies without opening Edge
+
+On the preparation computer, review [verify-rc1.ps1](https://github.com/jacobamason80-lab/Sentinel-AI/blob/77a48b29d08a8f92b3e1671bc7365c891c052ce3/qa/verify-rc1.ps1) against the published hashes. Transfer a trusted copy of this script separately from the candidate. In the isolated Windows account, place the script and original archive renamed preview.zip in a new empty folder. From that folder in Windows PowerShell run
+
+```powershell
+powershell.exe -NoProfile -File .\verify-rc1.ps1 -Archive
+```
+
+Only after MATCH for preview.zip, extract to a new folder and put a trusted copy of the script beside SentinelAI-Preview.exe. From the extracted folder run
+
+```powershell
+powershell.exe -NoProfile -File .\verify-rc1.ps1
+```
+
+Require MATCH for SentinelAI-Preview.exe before installing. Stop on any error, policy restriction or missing confirmation. Do not bypass security controls. The check reads only the selected file beside the script and confirms identity only. It neither launches Edge nor signs the installer. Keep the fresh test account offline and follow the printed worksheet.
+
 ### Optional explanation recovery test
 
 The hosted Windows smoke test runs check_model_ui.py after the clean install. It starts the installed demo with --ollama and a temporary simulated model on loopback port 11434. The fixture checks the exact aggregate prompt, service failure, incomplete response, keyboard retry, literal text rendering and PDF availability. No model download or real event data is required. Use a disposable runner with ports 8765 and 11434 free. This fixture runs independently of real inference.
@@ -278,4 +294,4 @@ The test reads both files without launching the installer. It checks the local p
 
 ### Restart regression
 
-With the same Linux browser environment and the Python source dependencies above, leave port 8765 free and run `node qa/restart.cjs`. Set PYTHON to your virtual environment interpreter if needed. The test starts two successive synthetic servers and keeps one browser tab open. It checks keyboard controls, clearing of stale content, rejection of an expired report and a fresh PDF download. It stops only its own processes. It does not test Start menu behavior or audible speech.
+With the same Linux browser environment and the Python source dependencies above, leave port 8765 free and run `node qa/restart.cjs`. Set PYTHON to your virtual environment interpreter if needed. The test starts four successive synthetic servers and keeps one browser tab open. It checks keyboard controls, clearing of stale content, rejection of an expired report and a fresh PDF download. It also tests a restart while paused and automatic outage recovery over two real polling intervals. Allow several minutes. It stops only its own processes. It does not test Start menu behavior or audible speech.

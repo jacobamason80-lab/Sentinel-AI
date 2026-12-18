@@ -777,3 +777,20 @@ OPEN. The Windows launch failure remains unresolved. Next compare fresh and norm
 * PASS · [Linux Chrome](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50298309248) repeated the source restart, offline file checks, narrow layout and Letter and A4 print text tests at the same revision.
 
 OPEN. This measures automated browser input. It cannot confirm physical keyboard operation, audible NVDA feedback or automatic foreground launch. Next compare fresh and configured default browsers using the [worksheet](qa/rc1.html) on isolated interactive Windows without Python installed. No final sign-off.
+
+## 2026-12-18 UTC · Windows Server comparison and audio availability
+
+[Five hosted jobs](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50307711593) at [3b14c85](https://github.com/jacobamason80-lab/Sentinel-AI/commit/3b14c855b5cdb559f3bb7e5f8c73afa796cb0d40) used disposable sessions with Edge 159.0.4402.55, the same hash-verified [RC1 installer](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) and synthetic data. All five jobs failed. No application or installer changes.
+
+| Check | Server 2022 | Server 2025 |
+| --- | --- | --- |
+| Default shortcut, then shell retry | FAIL, hidden and disabled both times | FAIL, hidden and disabled both times |
+| Existing window | Offline page failed readiness before shortcut, launch untested | Offline page failed readiness before shortcut, launch untested |
+| Temporary welcome suppression | Initial, reopen and existing window passed Pause checks. FAIL after override removal and restart | Not run |
+| Audible NVDA playback | Untested, no wave output device reported | Untested, no wave output device reported |
+
+The comparison reproduces the failure across two server images with the same Edge version. It cannot establish the cause or predict client Windows behavior. The interactive process flag alone gives no evidence that speech was heard. No audio, captions or device names were collected for the capability check.
+
+Linux passed 125 tests with four Windows skips, simulated rendering and recovery checks and five synthetic SOL ticket saves. [Preview instructions](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d02ce143749e63f93cbd9ea103b945986ffd8293) now distinguish direct navigation from shortcut testing.
+
+OPEN. Next use a clean interactive Windows client with audio output, NVDA and no Python installation. Follow the [worksheet](qa/rc1.html) with fresh and normally configured sessions. Record foreground launch, physical keyboard use and heard speech separately. No sign-off.

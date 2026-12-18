@@ -733,3 +733,15 @@ This reproduces the visibility problem independently of the running application 
 * Fresh defaults — FAIL on retest. The dashboard stayed hidden. The separate offline document was also hidden before the shortcut could run.
 
 OPEN. Initialization under policy does not establish normal browser setup. Next verify launch with a user-configured browser after ordinary first-run choices, without changing browser preferences. Interactive Windows without Python or policy overrides, keyboard operation and audible NVDA feedback remain unverified. No sign-off.
+
+## 2026-12-18 UTC · Native Edge profile comparison
+
+[Desktop run 18](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50269177330) at [01e8505](https://github.com/jacobamason80-lab/Sentinel-AI/commit/01e8505bef2f0b7e7d12b5a7464b494f5cd67dd1) used the unchanged [run 33 installer](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) with verified archive and executable hashes. Three isolated hosted Windows Server 2022 sessions used the synthetic demo with Python excluded from the application PATH. Both native profiles had a Local State file before launch. That file alone cannot confirm completed browser setup.
+
+* Native profile without test policies, shortcut first — FAIL. The browser requested readings but the dashboard remained hidden and disabled after retry. Another Edge window held focus.
+* Native profile without test policies, offline page first — browser readiness FAILED before starting Sentinel. Existing-window shortcut UNTESTED in this case.
+* Redirected control — PASS with welcome suppressed for initial launch, reopen and an existing window including UI Automation Pause and restore. FAIL after full exit and removal of welcome suppression, including retry.
+
+Profile redirection is unnecessary to reproduce this issue. The cause remains unresolved. Linux regression checks passed 125 with four Windows-only skips. Nine simulated file selection checks passed using the original RC1 files.
+
+OPEN. Next compare fresh and normally configured Edge sessions using the [offline worksheet](qa/rc1.html) on an isolated interactive Windows desktop without Python. Verify visible launch, keyboard operation and audible NVDA feedback. No final sign-off.

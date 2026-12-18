@@ -1,6 +1,6 @@
 # Sentinel AI release checklist · 2026-12-17 UTC
 
-**OPEN · no release or final sign-off.** SOL prerequisite verified from private [final report](https://github.com/jacobamason80-lab/SOL-AI-Assistant/blob/cf252d1a9d787c549427f8d07cab142bda80f156/REVIEW.md) and matching [Windows run](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874).
+**OPEN · no release or final sign-off.** SOL v1.0 passed its full 60-minute review and received sign-off on 2026-12-13 at 05:26:13 UTC. The available Windows installer archive digest matched the signed report.
 
 ## Candidate evidence as of December 17
 
@@ -375,7 +375,7 @@ Review open. Verify default browser activation, visible shortcut failure prompt 
 
 [Windows run 16](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851) passed 127 tests at [52c1548](https://github.com/jacobamason80-lab/Sentinel-AI/commit/52c1548c0581314735de23068e1396da310f431c). Linux passed 123 with four Windows skips and five simulated DOM ticket cases. Local Chromium was unavailable.
 
-On hosted Windows Server 2022, the installed demo supplied a synthetic note with 11 failures and one lockout. Headless Chromium copied and pasted it into the [SOL v1.0 help desk](https://github.com/jacobamason80-lab/SOL-AI-Assistant/tree/025ce3c424c45043a6d05cfe1823475fce0ac07a) running from four hash-verified source files on loopback. After saving to disposable SQLite, reloading and reopening, the description matched exactly with Normal priority and Open status. This checks the browser workflow with synthetic data. SOL was launched from source, so simultaneous use of both installed products remains unverified.
+On hosted Windows Server 2022, the installed demo supplied a synthetic note with 11 failures and one lockout. Headless Chromium copied and pasted it into the SOL v1.0 help desk running from four hash-verified source files on loopback. After saving to disposable SQLite, reloading and reopening, the description matched exactly with Normal priority and Open status. This checks the browser workflow with synthetic data. SOL was launched from source, so simultaneous use of both installed products remains unverified.
 
 Packaged checks recorded 2026-12-17T03:49:06Z. Downloaded the [unsigned preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/49970218851/artifacts/17077623519) and verified the ZIP, revision, run ID, installer and performance reports with check_archive.py. Expires 2026-12-31T03:49:34Z.
 
@@ -543,7 +543,7 @@ Review open. Next verify the ticket handoff between installed products in an iso
 
 [Run 31](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092415674) timed out in a Node snapshot contract check before integration testing. Increased only the Node test subprocess limits from 10 to 30 seconds. Both contract tests passed locally. The local suite had 125 passes and four Windows skips before that adjustment.
 
-[Run 32](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092952865) at [d4dcd6f](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d4dcd6f5f472529bf51180073f56a9dee5a48c8f) passed 129 Windows tests. The disposable Server 2022 runner installed Sentinel and a rebuild of [SOL](https://github.com/jacobamason80-lab/SOL-AI-Assistant/commit/025ce3c424c45043a6d05cfe1823475fce0ac07a). The staged and installed SOL payloads matched the original release manifest (SHA-256 7ae6ac2ca6787946a0771f2e90f435c580798b68aa4d65de7c58e8ec66bae2ea). The installer wrapper was rebuilt. The original SOL installer was not run in this test.
+[Run 32](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50092952865) at [d4dcd6f](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d4dcd6f5f472529bf51180073f56a9dee5a48c8f) passed 129 Windows tests. The disposable Server 2022 runner installed Sentinel and a rebuild of SOL. The staged and installed SOL payloads matched the original release manifest (SHA-256 7ae6ac2ca6787946a0771f2e90f435c580798b68aa4d65de7c58e8ec66bae2ea). The installer wrapper was rebuilt. The original SOL installer was not run in this test.
 
 Headless Chromium copied the synthetic note into SOL running on its bundled interpreter with temporary storage. The exact description, Normal priority and Open status survived save, reload and reopen. SOL removal passed. No live event data was transferred. Fresh Edge and Chrome navigation, controlled NVDA synthesis, simulated model timeout with concurrent PDF, upgrade preservation and standard account checks passed.
 
@@ -684,3 +684,12 @@ OPEN. Investigate default browser startup and check both shortcut launches, keyb
 * Welcome suppressed — PASS. Initial launch and reopen both selected the dashboard and passed the visible Pause checkbox toggle and restore check. Both jobs reported cleanup of temporary policies.
 
 OPEN. Next compare browser navigation with dashboard requests using synthetic test data only. Interactive Windows launch and reopen without Python or policy overrides, keyboard input and audible NVDA checks remain outstanding. No final sign-off.
+
+## 2026-12-18 UTC · Shortcut request versus visible dashboard
+
+[Windows Server 2022 verification](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50226872406) at [c252caa](https://github.com/jacobamason80-lab/Sentinel-AI/commit/c252caaeeb137057bfbf52bcb4f5ff0458692783) used the hash-checked run 33 installer and isolated synthetic profiles. The test used Python outside the application PATH to inspect the isolated demo console. Linux regression results were 125 passed and four Windows-only skips.
+
+* Default welcome behavior — FAIL for visibility. Before any retry the app had already served a successful same-origin dashboard-style snapshot request. The separate PowerShell demo probe lacks the required browser fetch headers. The visible window and selected tab checks still failed. A second shell request did not establish visibility. The console marker persists, so its presence after retry cannot prove a second fetch. Reopen untested.
+* Welcome suppressed — PASS for launch and reopen. Both showed the dashboard, selected its tab, recorded the snapshot marker and passed Pause toggle and restore through UI Automation.
+
+The marker establishes request handling only. It cannot identify the requesting window or prove rendering. Next inspect all Edge top-level windows for a secondary dashboard or blocking dialog instead of relying on the process main handle alone. Verify launch and reopen on interactive Windows without Python or policy overrides, keyboard input and audible NVDA feedback. OPEN with no release sign-off.

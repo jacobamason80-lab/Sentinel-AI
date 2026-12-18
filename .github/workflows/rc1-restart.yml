@@ -41,7 +41,7 @@ jobs:
           }
           if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Port busy' }
           $node = (Get-Command node.exe).Source
-          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+          $env:Path = "$env:SystemRoot\System32"
           if (Get-Command python,py -ErrorAction SilentlyContinue) { throw 'Python on PATH' }
           $options = '/VERYSILENT /NORESTART'
           if ((Start-Process $setup -ArgumentList $options -Wait -PassThru).ExitCode) { throw 'Install failed' }

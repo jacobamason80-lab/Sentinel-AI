@@ -1,0 +1,57 @@
+name: RC1 installed keyboard recovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc1-restart.yml', 'qa/restart.cjs']
+permissions:
+  contents: read
+  actions: read
+concurrency: sentinel-rc1-restart
+jobs:
+  restart:
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50104904102
+          name: Sentinel-Preview-67dcaf958e7d818c09f962344ee9b136e4e2107f
+          path: ${{ runner.temp }}/candidate
+      - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+      - name: Install RC1, exercise synthetic demo in Edge and uninstall
+        shell: pwsh
+        run: |
+          $setup = "$env:RUNNER_TEMP\candidate\SentinelAI-Preview.exe"
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne 'c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d') {
+              throw 'Unexpected installer'
+          }
+          $dir = "$env:LOCALAPPDATA\Programs\SentinelAI"
+          $data = "$env:LOCALAPPDATA\SentinelAI"
+          if ((Test-Path $dir) -or (Test-Path $data) -or (Get-Process SentinelAI -ErrorAction SilentlyContinue)) {
+              throw 'Existing installation or data'
+          }
+          if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Port busy' }
+          $node = (Get-Command node.exe).Source
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+          if (Get-Command python,py -ErrorAction SilentlyContinue) { throw 'Python on PATH' }
+          $options = '/VERYSILENT /NORESTART'
+          if ((Start-Process $setup -ArgumentList $options -Wait -PassThru).ExitCode) { throw 'Install failed' }
+          try {
+              & $node qa/restart.cjs --installed
+              if ($LASTEXITCODE) { throw 'Installed restart check failed' }
+          } finally {
+              if ((Start-Process "$dir\unins000.exe" -ArgumentList $options -Wait -PassThru).ExitCode) {
+                  throw 'Uninstall failed'
+              }
+              if ((Test-Path $dir) -or (Test-Path $data)) { throw 'Unexpected residue' }
+              Write-Output 'Removal verified'
+          }

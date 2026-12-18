@@ -117,6 +117,14 @@ raise SystemExit(inspect(types.SimpleNamespace(pid=int(sys.argv[2])), inspect_on
         default { throw 'Demo console inspection failed' }
     }
 }
+function Test-UsableDashboard([string[]]$rows) {
+    return ($rows -contains 'Edge window dashboard=True visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False' -and
+            $rows -contains 'Edge window dashboardCount=1 visibleOwnedPopup=False')
+}
+# Regression: a selected tab can be disabled behind an owned dialog.
+$blocked = @('Edge window dashboard=True visible=True enabled=False minimized=False onScreen=True cloaked=False foreground=False owned=False',
+             'Edge window dashboardCount=1 visibleOwnedPopup=True')
+if (Test-UsableDashboard $blocked) { throw 'Disabled dashboard accepted' }
 function Wait-Dashboard {
     foreach ($i in 1..60) {
         Start-Sleep -Milliseconds 500
@@ -235,19 +243,15 @@ try {
             # Allow the accessibility tree to populate after a title first appears.
             if ($visible) { Start-Sleep -Seconds 5 }
             Test-ReadingRequest automatic
-            Show-EdgeWindows
-            if ($phase -like 'restored*' -and $visible -and
-                @(Show-EdgeWindows) -notcontains 'Edge window dashboard=True visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
-                throw 'Restored dashboard foreground unverified'
-            }
+            $rows = @(Show-EdgeWindows)
+            $rows | Write-Output
+            $visible = $visible -and (Test-UsableDashboard $rows)
+            Write-Output "Usable foreground dashboard: $visible"
             if ($phase -eq 'already-open') {
                 $sameWindow = [bool](Get-BrowserWindows | Where-Object {
                     $_.MainWindowHandle -eq $existing -and $_.MainWindowTitle -like '*Sentinel AI * Security overview*'
                 })
                 Write-Output "Existing Edge window reused: $sameWindow"
-                if (@(Show-EdgeWindows) -notcontains 'Edge window dashboard=True visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
-                    throw 'Dashboard not foreground after warm launch'
-                }
             }
             # Report only fixed categories, never browser titles, URLs or command lines.
             foreach ($window in Get-BrowserWindows) {
@@ -274,6 +278,7 @@ try {
             $flags | Write-Output
             $selected = $flags -contains 'Browser check selectedTab True'
             if ($visible -and $selected) {
+                if (!(Test-UsableDashboard @(Show-EdgeWindows))) { throw 'Dashboard lost foreground before Pause' }
                 # Query repeatedly in one accessibility client. Never send global keystrokes.
                 powershell.exe -NoProfile -NonInteractive -Command {
                     $ErrorActionPreference = 'Stop'
@@ -361,6 +366,7 @@ try {
                 Test-ReadingRequest before-retry
                 Start-Process 'http://127.0.0.1:8765/'
                 $retry = Wait-Dashboard
+                $retry = $retry -and (Test-UsableDashboard @(Show-EdgeWindows))
                 Write-Output "Second shell request visible: $retry"
                 Test-ReadingRequest after-retry
                 Show-EdgeWindows

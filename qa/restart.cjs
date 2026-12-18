@@ -116,8 +116,36 @@ async function exercise(browser) {
   assert.match(await page.locator("#status").innerText(), /Local service reconnected/);
   assert(await pause.isChecked());
   assert.notEqual(await pdf.getAttribute("href"), prior);
+  // A paused user can miss an entire outage and still have a report link.
+  const tabTo = async (target, key) => {
+    for (let n = 0; n < 12 && !(await focused(target)); n++) await page.keyboard.press(key);
+    assert(await focused(target));
+  };
+  const stale = await pdf.getAttribute("href");
+  let downloads = 0;
+  page.on("download", () => downloads++);
+  await tabTo(pdf, "Tab");
+  await stop();
+  await start();
+  assert(await focused(pdf));
+  const rejection = page.waitForResponse(response => response.url() === origin + stale);
+  await page.keyboard.press("Enter");
+  assert.equal((await rejection).status(), 409);
+  const feedback = page.locator("#exportStatus");
+  assert.equal(await feedback.getAttribute("role"), "status");
+  await page.getByText("Report unavailable. Refresh and try again.", {exact:true}).waitFor();
+  assert(await focused(pdf));
+  assert.equal(downloads, 0);
+  await tabTo(refresh, "Shift+Tab");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(old => document.querySelector("#pdf").getAttribute("href") !== old &&
+    document.querySelector("#refresh").ariaDisabled === "false", stale);
+  assert(await pause.isChecked());
+  assert.equal(await feedback.textContent(), "");
+  assert.match(await page.locator("#handoff").inputValue(), /^\[Synthetic demo\].*Failed sign-ins 11 .*Lockouts 1\./);
+  await tabTo(pdf, "Tab");
+  assert.equal(downloads, 0);
   const download = page.waitForEvent("download");
-  for (let n = 0; n < 12 && !(await focused(pdf)); n++) await page.keyboard.press("Tab");
   assert(await focused(pdf));
   await page.keyboard.press("Enter");
   const report = await download;
@@ -125,6 +153,8 @@ async function exercise(browser) {
   const bytes = require("node:fs").readFileSync(await report.path());
   assert.equal(bytes.subarray(0,5).toString(), "%PDF-");
   assert(bytes.toString("latin1").trimEnd().endsWith("%%EOF"));
+  assert.equal(downloads, 1);
+  assert.equal(await feedback.innerText(), "PDF prepared.");
   assert.deepEqual(unexpected, []);
   console.log("Demo restart, stale report rejection, keyboard recovery and new PDF passed");
 }

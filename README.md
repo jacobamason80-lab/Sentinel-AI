@@ -1,6 +1,8 @@
 # Sentinel AI · development preview
 
-A local dashboard for a single trusted Windows user. The default mode uses synthetic events and adapters. The unsigned 1.0.0-rc1 preview passed hosted Windows checks. Final QA remains open. See REVIEW.md for evidence and outstanding work.
+A local dashboard for a single trusted Windows user. The default mode uses synthetic events and adapters. The unsigned 1.0.0-rc1 installer is a test candidate. **Release review is open.** The Start menu shortcut can leave the dashboard hidden on hosted Windows. See the [release checklist](REVIEW.md) for current results.
+
+For a first test, use an isolated Windows desktop and the [RC1 verification instructions](#rc1-preview). Choose only **Synthetic demo**. If the dashboard does not appear, follow [the launch checks](#checking-the-installed-demo) before opening a local address.
 
 ## Run from source
 
@@ -200,6 +202,8 @@ The dashboard provides a polite screen-reader status region for changes to local
 
 Run `python check_suite.py` from the repository root on Windows with the test dependencies installed. The preview workflow stops before packaging if discovery is empty or a test skips, fails, errors or has an expected failure. Use `python -m unittest` for partial development checks on other platforms. A passing suite still requires installer and desktop review.
 
+<a id="rc1-preview"></a>
+
 ### Windows preview 1.0.0-rc1 · 2026-12-17 UTC
 
 For a desktop without Python, download [the offline RC1 verification page](qa/rc1.html) using Download raw file. Open the saved HTML locally in Edge or Chrome. Check the original ZIP before extraction and both files before installation. Verify and print both pages outside the test accounts so opening the guide cannot initialize the fresh Edge profile. This page is specific to run 33.
@@ -222,7 +226,9 @@ In forced-color mode, solid bars show failed sign-ins and horizontal lines show 
 
 ### Checking the installed demo
 
-On hosted Windows Server 2022, the Start menu shortcut opened a visible dashboard with a browser already running. With no browser window open, the dashboard requested readings but a visible window could not be confirmed. Direct navigation in fresh Edge and Chrome test profiles displayed the dashboard and supported keyboard pause.
+On hosted Windows Server 2022 the dashboard requested readings even when Edge kept the window hidden and disabled. The [controlled shortcut test](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50269177330) passed with the browser welcome screen temporarily suppressed. The failure returned when the test removed that override. Leave your browser policies unchanged.
+
+The [installed recovery test](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50298309125) opened the dashboard directly in an isolated Edge session. Automated keyboard input reached Refresh and Pause, recovered after a service interruption and downloaded a new PDF. This test bypasses the Start menu. Physical keyboard use and audible NVDA feedback still need interactive verification.
 
 If Edge opens a setup screen, finish or dismiss it according to your preferences. Leave an ordinary browser window open before starting the demo. On hosted Windows, repeating the automatic open request alone did not reliably bring the dashboard into view. Sentinel does not change browser policies or choose setup options for you.
 

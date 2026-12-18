@@ -848,3 +848,9 @@ PASS on [hosted Ubuntu with Chrome 158](https://github.com/jacobamason80-lab/Sen
 Run 33 archive and installer hashes matched. Chrome rejected altered copies and passed offline keyboard and 320 pixel checks. Synthetic source restart, focus recovery, stale report rejection and fresh PDF export passed. No package change or installer execution.
 
 OPEN. Next test the [worksheet](qa/rc1.html) on fresh and prepared Windows clients with physical keyboard input, visible shortcut launch and audible NVDA. No final sign-off.
+
+## 2026-12-18 UTC · Offline verifier consistency
+
+PASS on Linux with [check_pins.py](https://github.com/jacobamason80-lab/Sentinel-AI/commit/23da26e0cf9798858f0c2732f95d9076d7c1b8d9). Run `python qa/check_pins.py preview.zip DIGEST` with Python 3.11+ and the SHA-256 from [Actions artifact 17140172943](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943). Both the HTML worksheet and PowerShell checker matched the archive and installer. Four isolated edits to the expected hashes and one incorrect archive digest were rejected. This checks constants only. Neither the installer nor PowerShell ran locally.
+
+OPEN. Missing-executable repair was not tested. No workflow or package change. Next verify fresh and prepared Windows client launches, physical keyboard focus and audible NVDA using the [worksheet](qa/rc1.html). No final sign-off.

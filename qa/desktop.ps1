@@ -49,8 +49,52 @@ public static class DesktopCheck {
  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
  [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
+ private delegate bool Visit(IntPtr h, IntPtr data);
+ [DllImport("user32.dll")] private static extern bool EnumWindows(Visit visit, IntPtr data);
+ [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint id);
+ [DllImport("user32.dll")] private static extern bool IsWindowEnabled(IntPtr h);
+ [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr h, uint command);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+ private static extern int GetWindowText(IntPtr h, System.Text.StringBuilder text, int length);
+ [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr h, uint key, out int value, int size);
+
+ // Never emit captions, process IDs or handles. Include hidden dashboard windows.
+ public static string[] Inspect(uint[] edgeIds) {
+     var rows = new System.Collections.Generic.List<string>();
+     var dashboards = new System.Collections.Generic.HashSet<IntPtr>();
+     var owners = new System.Collections.Generic.List<IntPtr>();
+     if (!EnumWindows((h, unused) => {
+         uint id;
+         GetWindowThreadProcessId(h, out id);
+         if (Array.IndexOf(edgeIds, id) < 0) return true;
+         var title = new System.Text.StringBuilder(512);
+         GetWindowText(h, title, title.Capacity);
+         bool dashboard = title.ToString().Contains("Sentinel AI") && title.ToString().Contains("Security overview");
+         if (dashboard) dashboards.Add(h);
+         bool visible = IsWindowVisible(h);
+         if (!visible && !dashboard) return true;
+         int cloak;
+         string state = DwmGetWindowAttribute(h, 14, out cloak, 4) != 0 ? "unknown" : (cloak != 0).ToString();
+         IntPtr owner = GetWindow(h, 4);
+         if (visible && owner != IntPtr.Zero) owners.Add(owner);
+         rows.Add("Edge window dashboard=" + dashboard + " visible=" + visible +
+             " enabled=" + IsWindowEnabled(h) + " minimized=" + IsIconic(h) +
+             " onScreen=" + (MonitorFromWindow(h, 0) != IntPtr.Zero) +
+             " cloaked=" + state + " foreground=" + (GetForegroundWindow() == h) +
+             " owned=" + (owner != IntPtr.Zero));
+         return true;
+     }, IntPtr.Zero)) throw new InvalidOperationException("Window enumeration failed");
+     rows.Add("Edge window dashboardCount=" + dashboards.Count +
+         " visibleOwnedPopup=" + owners.Exists(owner => dashboards.Contains(owner)));
+     return rows.ToArray();
+ }
 }
 '@
+function Show-EdgeWindows {
+    [uint32[]]$ids = @(Get-Process msedge -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
+    [DesktopCheck]::Inspect($ids) | Write-Output
+}
 if (Get-BrowserWindows) { throw 'Expected closed browsers' }
 Write-Output 'No browser main window before shortcut'
 function Test-ReadingRequest($stage) {
@@ -125,6 +169,7 @@ try {
             # Allow the accessibility tree to populate after a title first appears.
             if ($visible) { Start-Sleep -Seconds 5 }
             Test-ReadingRequest automatic
+            Show-EdgeWindows
             # Report only fixed categories, never browser titles, URLs or command lines.
             foreach ($window in Get-BrowserWindows) {
                 $category = switch -Regex ($window.MainWindowTitle) {
@@ -239,6 +284,7 @@ try {
                 $retry = Wait-Dashboard
                 Write-Output "Second shell request visible: $retry"
                 Test-ReadingRequest after-retry
+                Show-EdgeWindows
                 if ($retry) {
                     Start-Sleep -Seconds 3
                     powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"

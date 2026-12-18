@@ -840,3 +840,11 @@ OPEN. This point-in-time ownership check cannot verify executable integrity, sho
 PASS in Node 24 with [regression checks](https://github.com/jacobamason80-lab/Sentinel-AI/commit/02ee42596a71882c6007a0931c8cc45fc67ca4be) and the original [run 33 archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943). The ZIP and extracted installer matched the recorded SHA-256 values. Neither was executed. A simulated page exit previously left the success message intact. The worksheet now clears selection and verdict on pagehide, discards pending results and allows rechecking. Existing selection cases passed too.
 
 OPEN. Print styles now omit transient results. Local Chromium was missing, so check print layout and real back/forward navigation outside the fresh profile. No package change. Interactive Windows shortcut launch, physical keyboard and audible NVDA remain open. No final sign-off.
+
+## 2026-12-18 UTC · Offline history and printed verification
+
+PASS on [hosted Ubuntu with Chrome 158](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50384586498) at [50d3fe4](https://github.com/jacobamason80-lab/Sentinel-AI/commit/50d3fe44e32c645b271c3e0bda640e7d37592e92). The [previous regression](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50374622272) incorrectly required a transient hash verdict on Letter paper. Letter and A4 now both pass two-page text checks with a recheck reminder and no success verdict. Two browser history returns showed Unchecked and accepted freshly selected files. Cache reuse was not measured.
+
+Run 33 archive and installer hashes matched. Chrome rejected altered copies and passed offline keyboard and 320 pixel checks. Synthetic source restart, focus recovery, stale report rejection and fresh PDF export passed. No package change or installer execution.
+
+OPEN. Next test the [worksheet](qa/rc1.html) on fresh and prepared Windows clients with physical keyboard input, visible shortcut launch and audible NVDA. No final sign-off.

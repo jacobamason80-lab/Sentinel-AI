@@ -810,3 +810,11 @@ PASS at [05fc6d6](https://github.com/jacobamason80-lab/Sentinel-AI/commit/05fc6d
 After a second service restart while paused, Enter on the old PDF link returned HTTP 409 with visible retry guidance, retained focus and no download. Keyboard refresh preserved pause, cleared the error and restored the synthetic SOL note counts. Retrying downloaded exactly one file with PDF header and end markers. This check does not assess PDF layout or audible speech.
 
 OPEN. No installer changes or release sign-off. Direct browser navigation leaves automatic foreground launch unresolved. Next verify the installed shortcut, physical keyboard and audible NVDA feedback on isolated Windows client desktops using the [comparison sheet](qa/rc1.html).
+
+## 2026-12-18 UTC · Automatic recovery with the report link focused
+
+PASS at [3cc295b](https://github.com/jacobamason80-lab/Sentinel-AI/commit/3cc295b3dd027ff11e5738222e00475f7d8363f0). [Hosted Windows Server 2022 with Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50341246519) installed the hash-checked run 33 RC1 from artifact 17140172943 and verified removal. [Linux Chrome](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50341246543) exercised source. Local Linux passed 125 tests with four Windows skips and simulated rendering checks.
+
+After resuming updates and tabbing to the PDF link, the test stopped the synthetic service. With the normal 60-second timer and no manual refresh, the dashboard cleared counts, ticket text and export feedback, removed the report URL and returned focus to Refresh. After restart, polling restored 11 synthetic failures, one lockout and a report link without moving focus or triggering another download.
+
+OPEN. Direct navigation and Playwright inputs cover in-page focus and visible status text only. Next verify automatic shortcut foreground launch, physical keyboard input and audible NVDA on isolated Windows client desktops using the [worksheet](qa/rc1.html). No binary change or final sign-off.

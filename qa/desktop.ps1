@@ -130,6 +130,45 @@ try {
             if ($LASTEXITCODE) { throw 'Browser check failed' }
             $flags | Write-Output
             $selected = $flags -contains 'Browser check selectedTab True'
+            if ($visible -and $selected) {
+                # Query repeatedly in one accessibility client. Never send global keystrokes.
+                powershell.exe -NoProfile -NonInteractive -Command {
+                    $ErrorActionPreference = 'Stop'
+                    Add-Type -AssemblyName UIAutomationClient
+                    Add-Type -AssemblyName UIAutomationTypes
+                    $match = [System.Windows.Automation.AndCondition]::new(
+                        [System.Windows.Automation.PropertyCondition]::new(
+                            [System.Windows.Automation.AutomationElement]::NameProperty, 'Pause automatic refresh'),
+                        [System.Windows.Automation.PropertyCondition]::new(
+                            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                            [System.Windows.Automation.ControlType]::CheckBox))
+                    foreach ($attempt in 1..15) {
+                        $edge = @(Get-Process msedge | Where-Object {
+                            $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Sentinel AI * Security overview*'
+                        })
+                        if ($edge.Count -ne 1) { throw 'Expected one dashboard' }
+                        $root = [System.Windows.Automation.AutomationElement]::FromHandle($edge[0].MainWindowHandle)
+                        $box = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $match)
+                        if ($box -and $box.Current.IsEnabled -and !$box.Current.IsOffscreen) { break }
+                        Start-Sleep -Milliseconds 500
+                    }
+                    if (!$box -or !$box.Current.IsEnabled -or $box.Current.IsOffscreen) {
+                        throw 'Pause unavailable after repeated checks'
+                    }
+                    $toggle = $box.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+                    if ($toggle.Current.ToggleState -ne 'Off') { throw 'Unexpected initial pause state' }
+                    foreach ($expected in @('On','Off')) {
+                        $toggle.Toggle()
+                        foreach ($poll in 1..20) {
+                            Start-Sleep -Milliseconds 100
+                            if ($toggle.Current.ToggleState.ToString() -eq $expected) { break }
+                        }
+                        if ($toggle.Current.ToggleState.ToString() -ne $expected) { throw 'Pause toggle failed' }
+                    }
+                    Write-Output "Pause visible and toggled twice on query $attempt"
+                }
+                if ($LASTEXITCODE) { throw 'Shortcut accessibility check failed' }
+            }
             if (!$visible) {
                 # Separate explicit retry only after verifying ownership and synthetic mode.
                 Start-Process 'http://127.0.0.1:8765/'

@@ -16,6 +16,31 @@ async function start() {
   server = spawn(command, installed ? [] : ["-B", "app.py"], {
     cwd: resolve(__dirname, ".."), stdio: ["ignore", "ignore", "pipe"]
   });
+  if (installed) {
+    // Frozen builds can omit Uvicorn's startup message. Verify ownership before HTTP.
+    const { execFile } = require("node:child_process");
+    const inspect = require("node:util").promisify(execFile);
+    const shell = resolve(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    assert(Number.isSafeInteger(server.pid));
+    server.stderr.resume();
+    await inspect(shell, ["-NoProfile", "-NonInteractive", "-Command", `
+      $ErrorActionPreference = 'Stop'
+      foreach ($attempt in 1..40) {
+        $listeners = @(Get-NetTCPConnection -State Listen -LocalPort 8765 -ErrorAction SilentlyContinue)
+        if ($listeners.Count) {
+          if ($listeners.Count -ne 1 -or $listeners[0].LocalAddress -ne '127.0.0.1' -or
+              $listeners[0].OwningProcess -ne ${server.pid}) { exit 2 }
+          $sample = Invoke-RestMethod 'http://127.0.0.1:8765/snapshot' -TimeoutSec 5
+          if (!$sample.demo -or $sample.ai -or $sample.failed -ne 11 -or $sample.locked -ne 1) { exit 3 }
+          exit 0
+        }
+        Start-Sleep -Milliseconds 250
+      }
+      exit 4
+    `], {timeout:35000}).catch(e => { throw Error("Installed listener check failed, code " + e.code); });
+    console.log("Verified child-owned synthetic listener");
+    return;
+  }
   await new Promise((ok, fail) => {
     const timer = setTimeout(() => fail(Error("Startup timeout")), 15000);
     let output = "";

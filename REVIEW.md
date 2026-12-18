@@ -693,3 +693,12 @@ OPEN. Next compare browser navigation with dashboard requests using synthetic te
 * Welcome suppressed — PASS for launch and reopen. Both showed the dashboard, selected its tab, recorded the snapshot marker and passed Pause toggle and restore through UI Automation.
 
 The marker establishes request handling only. It cannot identify the requesting window or prove rendering. Next inspect all Edge top-level windows for a secondary dashboard or blocking dialog instead of relying on the process main handle alone. Verify launch and reopen on interactive Windows without Python or policy overrides, keyboard input and audible NVDA feedback. OPEN with no release sign-off.
+
+## 2026-12-18 UTC · Hidden Edge dashboard confirmed
+
+[Windows Server 2022 desktop run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50234494609) at [5824f52](https://github.com/jacobamason80-lab/Sentinel-AI/commit/5824f52bf4cee5d279f6498de7bc4b644f060844) used the verified run 33 installer, synthetic data and isolated profiles. The new read-only check enumerated top-level Edge windows without logging titles or identifiers. Linux regression tests passed 125 with four platform skips.
+
+* Default welcome behavior — FAIL. After a successful snapshot request, Windows reported one dashboard window hidden and disabled, with a different Edge window visible in the foreground. The dashboard was neither minimized nor cloaked. No visible Edge popup directly owned by the dashboard was detected. The same state persisted after retry. Reopen untested. The foreground window's purpose remains unknown.
+* Welcome suppressed — PASS. On launch and reopen one enabled dashboard window was visible in the foreground. Both selected-tab checks and Pause toggle and restore checks passed. The temporary test policies were removed.
+
+OPEN. Next test the documented recovery with an already open, usable browser before starting the shortcut. Keep the default launch failure separate. Interactive Windows checks without Python or policy overrides, keyboard use and audible NVDA feedback remain outstanding. No release sign-off.

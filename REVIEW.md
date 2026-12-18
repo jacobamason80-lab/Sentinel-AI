@@ -702,3 +702,12 @@ The marker establishes request handling only. It cannot identify the requesting 
 * Welcome suppressed — PASS. On launch and reopen one enabled dashboard window was visible in the foreground. Both selected-tab checks and Pause toggle and restore checks passed. The temporary test policies were removed.
 
 OPEN. Next test the documented recovery with an already open, usable browser before starting the shortcut. Keep the default launch failure separate. Interactive Windows checks without Python or policy overrides, keyboard use and audible NVDA feedback remain outstanding. No release sign-off.
+
+## 2026-12-18 UTC · Existing browser window
+
+[Hosted Windows Server 2022 test](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50242402368) at [0278a77](https://github.com/jacobamason80-lab/Sentinel-AI/commit/0278a7749a6998decf72821baac7f4ca4c83bd3b) used the unchanged hash-verified run 33 installer with synthetic data and isolated Edge profiles. Local Linux tests passed 125 with four Windows-only skips.
+
+* Welcome suppressed — PASS on first launch, reopen and launch with an existing Edge window. The last case started from an enabled foreground window showing an offline test page, with no dashboard window detected. The installed shortcut reused that window. The dashboard was visible, enabled and selected in the foreground, requested readings and passed the UI Automation Pause toggle and restore check.
+* Default welcome behavior — FAIL on first launch and retry. The dashboard remained hidden and disabled after requesting readings. This stopped the default case before reopen or existing-window testing. The controlled pass does not establish recovery from this failure.
+
+OPEN. Next isolate the existing-window case from cold startup so it can run independently with default welcome behavior. Verify interactive launch and reopen without Python or browser policy overrides, keyboard use and audible NVDA feedback before sign-off.

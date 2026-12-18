@@ -745,3 +745,13 @@ OPEN. Initialization under policy does not establish normal browser setup. Next 
 Profile redirection is unnecessary to reproduce this issue. The cause remains unresolved. Linux regression checks passed 125 with four Windows-only skips. Nine simulated file selection checks passed using the original RC1 files.
 
 OPEN. Next compare fresh and normally configured Edge sessions using the [offline worksheet](qa/rc1.html) on an isolated interactive Windows desktop without Python. Verify visible launch, keyboard operation and audible NVDA feedback. No final sign-off.
+
+## 2026-12-18 UTC · Alternate browser after failed launch
+
+[Hosted Windows Server 2022](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50278809133) tested [8095c9e](https://github.com/jacobamason80-lab/Sentinel-AI/commit/8095c9e673df25496cc789b380500ea0b9502c3a) against the unchanged [run 33 RC1](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943). ZIP and installer hashes matched. Isolated synthetic demo, Python excluded from app PATH.
+
+* FAIL. Edge hid and disabled the dashboard on launch and retry. After verifying the same local listener, the test passed the dashboard address directly to Chrome without browser flags. Chrome had a foreground window but no matching dashboard title at the last sample. No stable foreground dashboard was verified in 30 seconds. Chrome Pause was untested. This does not establish what Chrome displayed or how a configured browser behaves.
+* Browser-first Edge readiness failed before shortcut invocation. With welcome suppression, UI Automation could toggle and restore Pause. After removing suppression and restarting Edge, visibility failed again.
+* Linux passed 125 tests with four Windows skips, nine simulated picker cases, simulated rendering and recovery checks, and five synthetic SOL notes. The local Chromium executable was missing. Offline browser worksheet and source restart retests could not launch.
+
+OPEN. Restore Chromium for Linux retests. Compare ordinary first-run and configured browsers on interactive Windows without Python using the [worksheet](qa/rc1.html). Verify keyboard control and audible NVDA separately. No final sign-off.

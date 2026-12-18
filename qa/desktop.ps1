@@ -30,7 +30,10 @@ Write-Output 'RC1 verified and installed with Python excluded from PATH'
 # Do not start Edge before the shortcut. Even a blank window can affect first run.
 $choice = 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice'
 if ((Get-ItemPropertyValue -Path $choice -Name ProgId) -notmatch '^MSEdge') { throw 'Expected Edge' }
-# Redirect only the disposable test account. Never move or delete profile data.
+# Use the disposable runner's native profile for both default cases.
+# Only the policy control gets a redirected profile. Never inspect profile contents.
+$redirect = $env:PROFILE_CASE -eq 'suppress-welcome'
+if ($env:PROFILE_CASE -notin @('default','default-existing','suppress-welcome')) { throw 'Unknown profile case' }
 $policy = 'HKCU:\SOFTWARE\Policies\Microsoft\Edge'
 $machine = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
 foreach ($key in @($machine,$policy)) {
@@ -39,9 +42,15 @@ foreach ($key in @($machine,$policy)) {
     }
 }
 if (Get-Process -Name msedge -ErrorAction SilentlyContinue) { throw 'Edge already running' }
-$fresh = Join-Path $env:RUNNER_TEMP ("rc1-edge-" + [guid]::NewGuid().ToString('N'))
-if (Test-Path $fresh) { throw 'Profile path occupied' }
-if (!(Test-Path $policy)) { New-Item -Path $policy -Force | Out-Null }
+if ($redirect) {
+    $profileDir = Join-Path $env:RUNNER_TEMP ("rc1-edge-" + [guid]::NewGuid().ToString('N'))
+    if (Test-Path $profileDir) { throw 'Profile path occupied' }
+    if (!(Test-Path $policy)) { New-Item -Path $policy -Force | Out-Null }
+} else {
+    $profileDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'
+    $hadState = Test-Path (Join-Path $profileDir 'Local State') -PathType Leaf
+    Write-Output "Native Edge profile, state present before test: $hadState"
+}
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -138,9 +147,9 @@ function Wait-Dashboard {
     return $false
 }
 $fixture = $null
-New-ItemProperty -Path $policy -Name UserDataDir -PropertyType String -Value $fresh | Out-Null
+if ($redirect) { New-ItemProperty -Path $policy -Name UserDataDir -PropertyType String -Value $profileDir | Out-Null }
 try {
-    if ((Test-Path $fresh) -or (Get-Process -Name msedge -ErrorAction SilentlyContinue)) {
+    if (($redirect -and (Test-Path $profileDir)) -or (Get-Process -Name msedge -ErrorAction SilentlyContinue)) {
         throw 'Unexpected browser initialization'
     }
     $standalone = $env:PROFILE_CASE -eq 'default-existing'
@@ -150,6 +159,8 @@ try {
     }
     if ($standalone) {
         $phases = @('already-open')
+    }
+    if (!$redirect) {
         foreach ($key in @($machine,$policy)) {
             if ((Test-Path $key) -and ((Get-Item $key).GetValueNames() -contains 'HideFirstRunExperience')) {
                 throw 'Unexpected first-run policy'
@@ -173,8 +184,8 @@ try {
             if (Get-BrowserWindows) { throw 'Browser remained visible' }
             $background = [bool](Get-Process -Name msedge -ErrorAction SilentlyContinue)
             Write-Output "Background Edge before ${phase}: $background"
-            if (!(Test-Path (Join-Path $fresh 'Local State') -PathType Leaf) -or
-                (Get-ItemPropertyValue -Path $policy -Name UserDataDir) -ne $fresh) {
+            if (!(Test-Path (Join-Path $profileDir 'Local State') -PathType Leaf) -or
+                ($redirect -and (Get-ItemPropertyValue -Path $policy -Name UserDataDir) -ne $profileDir)) {
                 throw 'Missing original profile or redirection'
             }
         }
@@ -229,9 +240,9 @@ try {
         }
         Start-Process $shortcut
         $visible = Wait-Dashboard
-        $initialized = Test-Path (Join-Path $fresh 'Local State') -PathType Leaf
+        $initialized = Test-Path (Join-Path $profileDir 'Local State') -PathType Leaf
         Write-Output "Edge state present after shortcut launch: $initialized"
-        if (!$initialized) { throw 'Cannot verify fresh profile use' }
+        if (!$initialized) { throw 'Edge state missing' }
         $listener = @(Get-NetTCPConnection -LocalPort 8765 -State Listen)
         if ($listener.Count -ne 1 -or $listener[0].LocalAddress -ne '127.0.0.1') { throw 'Wrong listener' }
         $app = Get-Process -Id $listener[0].OwningProcess
@@ -389,7 +400,7 @@ try {
     if ($fixture -and (Test-Path -LiteralPath $fixture)) {
         Remove-Item -LiteralPath $fixture -ErrorAction SilentlyContinue
     }
-    if ((Get-ItemPropertyValue -Path $policy -Name UserDataDir) -eq $fresh) {
+    if ($redirect -and (Get-ItemPropertyValue -Path $policy -Name UserDataDir) -eq $profileDir) {
         Remove-ItemProperty -Path $policy -Name UserDataDir
         Write-Output 'Temporary profile policy removed'
     }

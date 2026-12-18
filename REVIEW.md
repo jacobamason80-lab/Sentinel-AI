@@ -721,3 +721,15 @@ OPEN. Next isolate the existing-window case from cold startup so it can run inde
 * Welcome suppressed — PASS. Initial launch, reopen and existing-window launch showed an enabled foreground dashboard with selected tab, snapshot request and successful Pause toggle and restore. The existing-window case reused the offline page window.
 
 This reproduces the visibility problem independently of the running application on hosted Windows. It does not identify the foreground window or establish recovery. OPEN. Next test with a previously initialized browser after removing the temporary welcome override, checking for a full process restart. Interactive Windows verification without Python or policy overrides, keyboard input and audible NVDA feedback remain required. No final sign-off.
+
+## 2026-12-18 UTC · Full Edge restart and foreground checks
+
+[First run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50259455560) at [3f2c1f4](https://github.com/jacobamason80-lab/Sentinel-AI/commit/3f2c1f45a3cac50626f9d531ef59830b37cd71d2) showed a selected but disabled dashboard behind an owned popup. UI Automation could toggle Pause even though the window refused to close. This exposed a false positive in the launch check. The revised check requires a single enabled, visible foreground dashboard with no visible owned popup and rejects a synthetic disabled-window regression case.
+
+[Retest](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50259843787) at [923b5b2](https://github.com/jacobamason80-lab/Sentinel-AI/commit/923b5b27d3ef6c690366b0d3a3613926036794c0) used the unchanged hash-verified run 33 installer, synthetic data and disposable Windows Server 2022 profiles. Local Linux suite passed 125 with four Windows-only skips.
+
+* Temporary welcome suppression — PASS for first launch, reopen and existing window including Pause toggle and restore.
+* After full Edge exit and verified removal of the welcome override — FAIL in both runs. The same initialized profile hid and disabled the dashboard even after retry. Subsequent reopen untested. Profile directory redirection remained active.
+* Fresh defaults — FAIL on retest. The dashboard stayed hidden. The separate offline document was also hidden before the shortcut could run.
+
+OPEN. Initialization under policy does not establish normal browser setup. Next verify launch with a user-configured browser after ordinary first-run choices, without changing browser preferences. Interactive Windows without Python or policy overrides, keyboard operation and audible NVDA feedback remain unverified. No sign-off.

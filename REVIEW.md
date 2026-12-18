@@ -711,3 +711,13 @@ OPEN. Next test the documented recovery with an already open, usable browser bef
 * Default welcome behavior — FAIL on first launch and retry. The dashboard remained hidden and disabled after requesting readings. This stopped the default case before reopen or existing-window testing. The controlled pass does not establish recovery from this failure.
 
 OPEN. Next isolate the existing-window case from cold startup so it can run independently with default welcome behavior. Verify interactive launch and reopen without Python or browser policy overrides, keyboard use and audible NVDA feedback before sign-off.
+
+## 2026-12-18 UTC · Independent Edge readiness check
+
+[Windows Server 2022 run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50250577029) at [aead030](https://github.com/jacobamason80-lab/Sentinel-AI/commit/aead030d1804aac1bf9ac2e515540394cf0c4cc3) used three disposable machines, isolated Edge profiles and the hash-verified run 33 installer. Linux regression tests passed 125 with four Windows-only skips.
+
+* Default welcome, browser first — readiness FAILED. Edge hid and disabled a standalone offline HTML page before the Sentinel shortcut ran. Another Edge window had focus. The existing-window shortcut case therefore remains UNTESTED with default welcome settings.
+* Default welcome, shortcut first — FAIL. The hidden, disabled dashboard requested synthetic readings. A second shell request did not restore visibility.
+* Welcome suppressed — PASS. Initial launch, reopen and existing-window launch showed an enabled foreground dashboard with selected tab, snapshot request and successful Pause toggle and restore. The existing-window case reused the offline page window.
+
+This reproduces the visibility problem independently of the running application on hosted Windows. It does not identify the foreground window or establish recovery. OPEN. Next test with a previously initialized browser after removing the temporary welcome override, checking for a full process restart. Interactive Windows verification without Python or policy overrides, keyboard input and audible NVDA feedback remain required. No final sign-off.

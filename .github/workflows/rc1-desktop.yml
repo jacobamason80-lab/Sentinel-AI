@@ -11,11 +11,15 @@ concurrency: sentinel-rc1-desktop
 jobs:
   desktop:
     if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
-    runs-on: windows-2022
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        profile: [default, default-existing, suppress-welcome]
+        os: [windows-2022, windows-2025]
+        profile: [default, default-existing]
+        include:
+          - os: windows-2022
+            profile: suppress-welcome
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +31,20 @@ jobs:
           run-id: 50104904102
           name: Sentinel-Preview-67dcaf958e7d818c09f962344ee9b136e4e2107f
           path: ${{ runner.temp }}/candidate
+      - name: Record browser version and desktop capabilities
+        shell: pwsh
+        run: |
+          $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+          if (Test-Path -LiteralPath $edge) {
+              Write-Output "Edge version $((Get-Item -LiteralPath $edge).VersionInfo.FileVersion)"
+          }
+          Write-Output "Interactive process $([Environment]::UserInteractive)"
+          try {
+              Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class OutputCheck { [DllImport("winmm.dll")] public static extern uint waveOutGetNumDevs(); }'
+              Write-Output "Wave output available $([OutputCheck]::waveOutGetNumDevs() -gt 0)"
+          } catch {
+              Write-Output 'Wave output availability unknown'
+          }
       - name: Test shortcut on disposable desktop
         env:
           PROFILE_CASE: ${{ matrix.profile }}

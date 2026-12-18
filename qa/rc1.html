@@ -8,7 +8,7 @@
 body{font:1.05rem/1.55 system-ui;margin:auto;padding:1rem;max-width:44rem;color:#182d3e;background:white}
 h1,h2{line-height:1.2}li{margin-bottom:.65rem}input{max-width:100%}
 section{border:2px solid;padding:1rem}output{display:block;font-weight:bold;margin-top:.6rem}
-@media print{body{font-size:10pt}input{display:none}article{break-before:page;line-height:1.35}}
+@media print{body{font-size:10pt}input,output{display:none}section::after{content:"Verify the actual files again after copying. A printout cannot verify them.";font-weight:bold}article{break-before:page;line-height:1.35}}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
 td,th{border:1px solid;padding:.3rem;text-align:left;overflow-wrap:anywhere}
 th:first-child{width:48%}
@@ -71,6 +71,12 @@ const expected = {
 const picker = document.getElementById("files");
 const statusBox = document.getElementById("result");
 let selection = 0;
+// Invalidate even an in-flight digest before the page can enter the back/forward cache.
+globalThis.onpagehide = () => {
+  ++selection;
+  picker.value = "";
+  statusBox.textContent = "Unchecked. Do not install yet.";
+};
 picker.onchange = async () => {
   const id = ++selection;
   const files = Array.from(picker.files);

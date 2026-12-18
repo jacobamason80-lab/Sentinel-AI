@@ -818,3 +818,11 @@ PASS at [3cc295b](https://github.com/jacobamason80-lab/Sentinel-AI/commit/3cc295
 After resuming updates and tabbing to the PDF link, the test stopped the synthetic service. With the normal 60-second timer and no manual refresh, the dashboard cleared counts, ticket text and export feedback, removed the report URL and returned focus to Refresh. After restart, polling restored 11 synthetic failures, one lockout and a report link without moving focus or triggering another download.
 
 OPEN. Direct navigation and Playwright inputs cover in-page focus and visible status text only. Next verify automatic shortcut foreground launch, physical keyboard input and audible NVDA on isolated Windows client desktops using the [worksheet](qa/rc1.html). No binary change or final sign-off.
+
+## 2026-12-18 UTC · Browser-free RC1 copy verification
+
+PASS. [Windows Server 2022 run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50352669653) at [5b2e18d](https://github.com/jacobamason80-lab/Sentinel-AI/commit/5b2e18d7b2b694eb6aa0b449165f6a9db6a93646) used the original run 33 archive (artifact 17140172943). For both ZIP and installer, Windows PowerShell rejected a missing file, accepted the original, rejected a one-bit change and accepted restored bytes. Eight verdicts passed. Local Linux verified both hashes and passed 125 tests with four Windows skips.
+
+The [offline check](qa/verify-rc1.ps1) supports rechecking files in a fresh account without opening Edge. Only retrieval required GitHub access. This test read the installer as data. It does not establish publisher identity or desktop readiness. No application or package changes.
+
+OPEN. Verify the shortcut on fresh and configured Windows clients, physical keyboard focus and audible NVDA using the [worksheet](qa/rc1.html). No final sign-off.

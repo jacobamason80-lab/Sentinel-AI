@@ -640,3 +640,16 @@ OPEN for RC1. Run both desktop cases on isolated Windows without Python and veri
 * Linux regression suite passed 125 tests and skipped four Windows PowerShell tests. Original ZIP and executable SHA-256 values matched. Application and installer unchanged.
 
 OPEN. Compare genuinely fresh and normally configured Edge profiles on interactive Windows without Python using the printed guide. Check keyboard operation and audible NVDA output. No release approval.
+
+## 2026-12-18 UTC · New Edge data directories
+
+[Windows Server 2022 run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50195049136) at [524b8ee](https://github.com/jacobamason80-lab/Sentinel-AI/commit/524b8ee7c483c4817199b13475cbc8009bb5120f) tested the original run 33 installer. Both disposable accounts temporarily redirected Edge UserDataDir to a previously absent directory, checked for no running Edge before launch and verified creation of Local State after invoking the installed Synthetic demo shortcut. Both removed the temporary profile policy. Only the comparison account suppressed the welcome experience and removed that setting afterward.
+
+| Welcome setting | New profile launch | Accessibility observation |
+| --- | --- | --- |
+| Unchanged | PASS, visible dashboard and selected tab, correct synthetic listener | Pause control unconfirmed |
+| Suppressed | PASS, visible dashboard and selected tab, correct synthetic listener | Pause control unconfirmed |
+
+Both uninstall checks passed. The local ZIP and installer hashes matched run 33. Linux regression tests passed 125 with four Windows-only skips. No application or installer changes.
+
+OPEN. The earlier default-path failure persists in the record. The new data directory and profile policy changed together, so the cause remains uncertain. Do not change user browser policies as a workaround. Next compare normal fresh and configured accounts on interactive Windows without Python and verify keyboard operation and audible NVDA announcements. Hosted machines excluded Python from PATH only. No final sign-off.

@@ -834,3 +834,9 @@ PASS on [Windows Server 2022](https://github.com/jacobamason80-lab/Sentinel-AI/a
 The [first job](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50363746715) inherited the expected negative test exit code. The corrected job returns success only after assertions and removal checks. No package changes.
 
 OPEN. This point-in-time ownership check cannot verify executable integrity, shortcut visibility, physical keyboard interaction or heard speech. Next use the [worksheet](qa/rc1.html) with fresh and prepared Windows client sessions and audible NVDA. No final sign-off.
+
+## 2026-12-18 UTC · Offline worksheet verification lifetime
+
+PASS in Node 24 with [regression checks](https://github.com/jacobamason80-lab/Sentinel-AI/commit/02ee42596a71882c6007a0931c8cc45fc67ca4be) and the original [run 33 archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943). The ZIP and extracted installer matched the recorded SHA-256 values. Neither was executed. A simulated page exit previously left the success message intact. The worksheet now clears selection and verdict on pagehide, discards pending results and allows rechecking. Existing selection cases passed too.
+
+OPEN. Print styles now omit transient results. Local Chromium was missing, so check print layout and real back/forward navigation outside the fresh profile. No package change. Interactive Windows shortcut launch, physical keyboard and audible NVDA remain open. No final sign-off.

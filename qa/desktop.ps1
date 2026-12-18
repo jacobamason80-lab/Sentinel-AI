@@ -18,6 +18,7 @@ function Get-BrowserWindows {
 }
 if ((Get-BrowserWindows) -or (Get-Process SentinelAI -ErrorAction SilentlyContinue)) { throw 'Session busy' }
 if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Port busy' }
+$observer = (Get-Command python.exe -CommandType Application | Select-Object -First 1).Source
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
 if (Get-Command python,py -ErrorAction SilentlyContinue) { throw 'Python on path' }
 $install = Start-Process $setup -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
@@ -52,6 +53,23 @@ public static class DesktopCheck {
 '@
 if (Get-BrowserWindows) { throw 'Expected closed browsers' }
 Write-Output 'No browser main window before shortcut'
+function Test-ReadingRequest($stage) {
+    # Observe only the verified demo process in its own console. No simulated input.
+    if ($app.HasExited) { throw 'Demo exited before inspection' }
+    $inspect = @'
+import runpy, sys, types
+inspect = runpy.run_path(sys.argv[1])['exercise']
+raise SystemExit(inspect(types.SimpleNamespace(pid=int(sys.argv[2])), inspect_only=True))
+'@
+    $PSNativeCommandUseErrorActionPreference = $false
+    & $observer -I -S -c $inspect "$PSScriptRoot\..\check_console.py" $app.Id
+    switch ($LASTEXITCODE) {
+        0  { Write-Output "Reading evidence $stage snapshot" }
+        10 { Write-Output "Reading evidence $stage shell-only" }
+        11 { Write-Output "Reading evidence $stage neither" }
+        default { throw 'Demo console inspection failed' }
+    }
+}
 function Wait-Dashboard {
     foreach ($i in 1..60) {
         Start-Sleep -Milliseconds 500
@@ -106,6 +124,7 @@ try {
             Write-Output "Synthetic listener verified. Dashboard on monitor: $visible"
             # Allow the accessibility tree to populate after a title first appears.
             if ($visible) { Start-Sleep -Seconds 5 }
+            Test-ReadingRequest automatic
             # Report only fixed categories, never browser titles, URLs or command lines.
             foreach ($window in Get-BrowserWindows) {
                 $category = switch -Regex ($window.MainWindowTitle) {
@@ -215,9 +234,11 @@ try {
                 }
                 if ($LASTEXITCODE) { throw 'Edge diagnostic failed' }
                 # Separate explicit retry only after verifying ownership and synthetic mode.
+                Test-ReadingRequest before-retry
                 Start-Process 'http://127.0.0.1:8765/'
                 $retry = Wait-Dashboard
                 Write-Output "Second shell request visible: $retry"
+                Test-ReadingRequest after-retry
                 if ($retry) {
                     Start-Sleep -Seconds 3
                     powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"

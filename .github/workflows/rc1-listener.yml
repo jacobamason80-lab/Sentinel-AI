@@ -64,3 +64,7 @@ jobs:
               if ((Start-Process "$dir\unins000.exe" -ArgumentList $options -Wait -PassThru).ExitCode) { throw 'Removal failed' }
               if ((Test-Path $dir) -or (Test-Path $data)) { throw 'Unexpected residue' }
           }
+          # The stopped-demo negative test intentionally leaves LASTEXITCODE at 1.
+          # Reach success only after all assertions and removal checks return.
+          Write-Output 'Removal verified'
+          exit 0

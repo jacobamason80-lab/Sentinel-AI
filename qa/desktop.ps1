@@ -71,6 +71,9 @@ public static class DesktopCheck {
          var title = new System.Text.StringBuilder(512);
          GetWindowText(h, title, title.Capacity);
          bool dashboard = title.ToString().Contains("Sentinel AI") && title.ToString().Contains("Security overview");
+         if (title.ToString().StartsWith("Browser readiness fixture"))
+             rows.Add("Offline fixture visible=" + IsWindowVisible(h) + " enabled=" + IsWindowEnabled(h) +
+                 " foreground=" + (GetForegroundWindow() == h));
          if (dashboard) dashboards.Add(h);
          bool visible = IsWindowVisible(h);
          if (!visible && !dashboard) return true;
@@ -126,14 +129,25 @@ function Wait-Dashboard {
     }
     return $false
 }
+$fixture = $null
 New-ItemProperty -Path $policy -Name UserDataDir -PropertyType String -Value $fresh | Out-Null
 try {
     if ((Test-Path $fresh) -or (Get-Process -Name msedge -ErrorAction SilentlyContinue)) {
         throw 'Unexpected browser initialization'
     }
-    foreach ($phase in @('initial','reopen','already-open')) {
+    $standalone = $env:PROFILE_CASE -eq 'default-existing'
+    $phases = @('initial','reopen','already-open')
+    if ($standalone) {
+        $phases = @('already-open')
+        foreach ($key in @($machine,$policy)) {
+            if ((Test-Path $key) -and ((Get-Item $key).GetValueNames() -contains 'HideFirstRunExperience')) {
+                throw 'Unexpected first-run policy'
+            }
+        }
+    }
+    foreach ($phase in $phases) {
         Write-Output "Shortcut phase $phase"
-        if ($phase -ne 'initial') {
+        if (!$standalone -and $phase -ne 'initial') {
             if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Listener remained' }
             $windows = @(Get-BrowserWindows)
             if ($windows.Count -ne 1 -or $windows[0].ProcessName -ne 'msedge' -or
@@ -156,7 +170,7 @@ try {
         if ($phase -eq 'already-open') {
             # Never reuse a dashboard tab. Start with a known offline document.
             $edgeExe = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
-            $fixture = Join-Path $fresh 'ready.html'
+            $fixture = Join-Path $env:RUNNER_TEMP ("ready-" + [guid]::NewGuid().ToString('N') + ".html")
             Set-Content -LiteralPath $fixture -NoNewline -Encoding ascii -Value '<!doctype html><title>Browser readiness fixture</title><p>Ready</p>'
             Start-Process -FilePath $edgeExe -ArgumentList ('"' + $fixture + '"')
             $ready = $false
@@ -167,13 +181,20 @@ try {
                     $windows[0].MainWindowTitle -notlike 'Browser readiness fixture*') { continue }
                 $existing = $windows[0].MainWindowHandle
                 $states = @(Show-EdgeWindows)
-                if ($states -contains 'Edge window dashboardCount=0 visibleOwnedPopup=False' -and
+                if ($states -contains 'Offline fixture visible=True enabled=True foreground=True' -and
+                    $states -contains 'Edge window dashboardCount=0 visibleOwnedPopup=False' -and
                     $states -contains 'Edge window dashboard=False visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
                     $ready = $true
                     break
                 }
             }
-            if (!$ready) { throw 'Usable pre-existing Edge window unverified' }
+            Show-EdgeWindows
+            if (!$ready) {
+                Write-Output 'Browser readiness failed before shortcut. Sentinel launch untested in this phase.'
+                $visible = $false
+                $selected = $false
+                break
+            }
             Write-Output 'Existing Edge fixture visible before shortcut with no dashboard'
         }
         Start-Process $shortcut
@@ -330,8 +351,12 @@ try {
     }
     $remove = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
     if ($remove.ExitCode -or (Test-Path $dir) -or (Test-Path $data) -or (Test-Path $menu)) { throw 'Removal incomplete' }
+    if ($phase -eq 'already-open' -and !$ready) { throw 'Usable pre-existing Edge window unverified' }
     if (!$visible -or !$selected) { throw 'Automatic visibility or tab selection unverified' }
 } finally {
+    if ($fixture -and (Test-Path -LiteralPath $fixture)) {
+        Remove-Item -LiteralPath $fixture -ErrorAction SilentlyContinue
+    }
     if ((Get-ItemPropertyValue -Path $policy -Name UserDataDir) -eq $fresh) {
         Remove-ItemProperty -Path $policy -Name UserDataDir
         Write-Output 'Temporary profile policy removed'

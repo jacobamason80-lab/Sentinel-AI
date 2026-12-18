@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [default, suppress-welcome]
+        profile: [default, default-existing, suppress-welcome]
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +31,7 @@ jobs:
         env:
           PROFILE_CASE: ${{ matrix.profile }}
         run: |
-          if ($env:PROFILE_CASE -eq 'default') {
+          if ($env:PROFILE_CASE -in @('default','default-existing')) {
               ./qa/desktop.ps1
               return
           }

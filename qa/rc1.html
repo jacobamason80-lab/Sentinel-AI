@@ -8,7 +8,7 @@
 body{font:1.05rem/1.55 system-ui;margin:auto;padding:1rem;max-width:44rem;color:#182d3e;background:white}
 h1,h2{line-height:1.2}li{margin-bottom:.65rem}input{max-width:100%}
 section{border:2px solid;padding:1rem}output{display:block;font-weight:bold;margin-top:.6rem}
-@media print{body{font-size:10pt}input{display:none}article{break-before:page}}
+@media print{body{font-size:10pt}input{display:none}article{break-before:page;line-height:1.35}}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
 td,th{border:1px solid;padding:.3rem;text-align:left;overflow-wrap:anywhere}
 th:first-child{width:48%}
@@ -16,7 +16,7 @@ th:first-child{width:48%}
 <main>
 <h1>Sentinel AI · Windows RC1</h1>
 <p>Run 33 · 1.0.0-rc1 · unsigned · synthetic demo only. Use a disposable Windows desktop with no Python or previous Sentinel installation. Prepare NVDA with working speech. Keep local monitoring off.</p>
-<p>Verify and print outside the test accounts. Opening this page in a fresh Edge profile can change its first launch. See the comparison sheet before installing.</p>
+<p>Verify and print outside the test accounts. Opening this page in a fresh Edge profile can change its first launch. Disable print headers and footers to omit local paths. Read page two before installing.</p>
 <section>
 <label for="files">Select the original Actions ZIP first. After it matches, extract SentinelAI-Preview.exe into the same folder and select both files together.</label>
 <p>Use only the verified repository copy of this page. SHA-256 is checked locally. Neither file is run or uploaded. A match confirms file identity only.</p>
@@ -40,6 +40,7 @@ th:first-child{width:48%}
 <li><strong>Prepared</strong> — Complete normal browser setup before the test and close all windows. Repeat the same installation and shortcut steps on page one.</li>
 </ol>
 <p>Record each result as pass, fail or untested. Allow 30 seconds for automatic launch. Record any manual recovery separately. If the console stops or reports a port conflict, stop testing that session. Never enter an address after a failed startup.</p>
+<p>Before clicking or switching windows, check whether the demo is in front with no blocking dialog. Press Tab on the physical keyboard and look for focus inside the dashboard. If setup blocks input, mark keyboard checks untested until recovery. Record any recovery separately.</p>
 <table>
 <caption>Windows, Edge and NVDA versions __________________</caption>
 <thead><tr><th scope="col">Observation</th><th scope="col">Fresh</th><th scope="col">Prepared</th></tr></thead>
@@ -47,6 +48,8 @@ th:first-child{width:48%}
 <tr><th scope="row">UTC date and time</th><td></td><td></td></tr>
 <tr><th scope="row">Installed RC1</th><td></td><td></td></tr>
 <tr><th scope="row">Automatic visible demo</th><td></td><td></td></tr>
+<tr><th scope="row">In front without a dialog</th><td></td><td></td></tr>
+<tr><th scope="row">Tab focus before recovery</th><td></td><td></td></tr>
 <tr><th scope="row">Manual recovery if needed</th><td></td><td></td></tr>
 <tr><th scope="row">Keyboard pause</th><td></td><td></td></tr>
 <tr><th scope="row">Spoken stale warning</th><td></td><td></td></tr>

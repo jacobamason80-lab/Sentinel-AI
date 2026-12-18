@@ -666,3 +666,12 @@ OPEN. The earlier default-path failure persists in the record. The new data dire
 The unchanged welcome case passed in run 50195049136 and failed here. A new directory alone does not reliably resolve the hosted launch problem. Both jobs removed temporary profile redirection. The comparison job removed its welcome policy. UI Automation did not confirm a visible pause control. Linux regression suite passed 125 with four Windows-only skips.
 
 OPEN. Verify both launches on interactive Windows without Python or policy overrides, with keyboard and audible NVDA checks. No final sign-off.
+
+## 2026-12-18 UTC · Pause on automatic shortcut launch
+
+[Hosted Windows Server 2022 run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50211744943) at [f7f1160](https://github.com/jacobamason80-lab/Sentinel-AI/commit/f7f11605ebb8cbea75baec2ae97a6ee75ac16132) used the matching run 33 installer, synthetic demo and temporary Edge directories. No product change. Linux regression suite passed 125 with four Windows-only skips.
+
+* Welcome suppressed — PASS on first launch and reopen. Both selected dashboard tabs passed the visible window check. The initial desktop scan missed Pause both times. A subsequent query scoped to the Edge window found the visible, enabled checkbox on its first attempt both times. Windows UI Automation switched it from off to on and back to off and read each state. This checks accessibility API behavior only. It does not establish the reason for the earlier missed detection, keyboard input, polling behavior or audible feedback.
+* Welcome unchanged — FAIL on initial automatic visibility and explicit retry despite a correct synthetic listener. No selected dashboard tab. Pause and reopen were untested in this case.
+
+OPEN. Investigate default browser startup and check both shortcut launches, keyboard controls and audible NVDA feedback on interactive Windows without Python or browser policy changes. No release sign-off.

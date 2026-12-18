@@ -767,3 +767,13 @@ OPEN. Restore Chromium for Linux retests. Compare ordinary first-run and configu
 To repeat while the original archive is available, run RC1 Linux browser regression on main. A replacement candidate requires updated artifact references and verified hashes. No application or installer changes.
 
 OPEN. The Windows launch failure remains unresolved. Next compare fresh and normally configured browser sessions on isolated interactive Windows without Python using the [desktop worksheet](qa/rc1.html). Verify visible launch, keyboard use and audible NVDA feedback. No release sign-off.
+
+## 2026-12-18 UTC · Installed keyboard recovery
+
+[Windows Server 2022](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50298309125) passed at [16cd94e](https://github.com/jacobamason80-lab/Sentinel-AI/commit/16cd94e1cec831b77e5cc8e74ae1e4aba9fa32ae) using the hash-verified [run 33 installer](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943). No candidate changes. The [first attempt](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50297913669) found Python tooling on PATH. The [second](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50298081760) timed out waiting for console text. The final check excluded Python from PATH and verified the executable owned the loopback listener and served synthetic readings on both starts.
+
+* PASS · Playwright drove headed Edge by direct navigation. Tab, Space and Shift+Tab reached Refresh and Pause. After abrupt process termination, Enter cleared stale readings and disabled report access. On restart the previous PDF URL returned 409. Refresh retained focus, Pause stayed checked and keyboard navigation downloaded a replacement PDF with valid header and end marker. Uninstall and directory cleanup passed.
+* PASS · Local Linux suite passed 125 with four Windows skips. Five simulated ticket notes persisted in isolated SOL storage.
+* PASS · [Linux Chrome](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50298309248) repeated the source restart, offline file checks, narrow layout and Letter and A4 print text tests at the same revision.
+
+OPEN. This measures automated browser input. It cannot confirm physical keyboard operation, audible NVDA feedback or automatic foreground launch. Next compare fresh and configured default browsers using the [worksheet](qa/rc1.html) on isolated interactive Windows without Python installed. No final sign-off.

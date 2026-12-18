@@ -170,6 +170,50 @@ try {
                 if ($LASTEXITCODE) { throw 'Shortcut accessibility check failed' }
             }
             if (!$visible) {
+                # Sample visible Edge controls after UIA activation. Never interact with onboarding.
+                powershell.exe -NoProfile -NonInteractive -Command {
+                    $ErrorActionPreference = 'Stop'
+                    Add-Type -AssemblyName UIAutomationClient
+                    Add-Type -AssemblyName UIAutomationTypes
+                    foreach ($pass in 1..3) {
+                        $seen = [ordered]@{ edge = $false; controls = $false; setup = $false
+                            accountChoice = $false; importData = $false; errorPage = $false
+                            dashboard = $false; loopbackAddress = $false; incomplete = $false }
+                        foreach ($edge in Get-Process msedge -ErrorAction SilentlyContinue) {
+                            if (!$edge.MainWindowHandle.ToInt64()) { continue }
+                            $seen.edge = $true
+                            try {
+                                $root = [System.Windows.Automation.AutomationElement]::FromHandle($edge.MainWindowHandle)
+                                $items = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                                    [System.Windows.Automation.Condition]::TrueCondition)
+                                foreach ($item in $items) {
+                                    $info = $item.Current
+                                    if ($info.IsOffscreen) { continue }
+                                    $seen.controls = $true
+                                    switch -Regex ($info.Name) {
+                                        'welcome to microsoft edge|set up microsoft edge|confirm and continue|first run' { $seen.setup = $true }
+                                        'without (your data|an account)|choose (a profile|an account)|sign in to sync|sign in to get started' { $seen.accountChoice = $true }
+                                        'import.*(browser|browsing|data)|bring your data' { $seen.importData = $true }
+                                        'ERR_CONNECTION|refused to connect|reach this page|site can.t be reached' { $seen.errorPage = $true }
+                                    }
+                                    if ($info.ControlType -eq [System.Windows.Automation.ControlType]::Document -and
+                                        $info.Name -like '*Sentinel AI * Security overview*') { $seen.dashboard = $true }
+                                    if ($info.ControlType -eq [System.Windows.Automation.ControlType]::Edit -and
+                                        $info.Name -like 'Address and search bar*') {
+                                        $pattern = $null
+                                        if ($item.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$pattern) -and
+                                            $pattern.Current.Value -match '^(https?://)?(127[.]0[.]0[.]1|localhost)([:/]|$)') {
+                                            $seen.loopbackAddress = $true
+                                        }
+                                    }
+                                }
+                            } catch { $seen.incomplete = $true }
+                        }
+                        foreach ($key in $seen.Keys) { Write-Output "Edge diagnostic $pass $key $($seen[$key])" }
+                        if ($pass -lt 3) { Start-Sleep -Seconds 1 }
+                    }
+                }
+                if ($LASTEXITCODE) { throw 'Edge diagnostic failed' }
                 # Separate explicit retry only after verifying ownership and synthetic mode.
                 Start-Process 'http://127.0.0.1:8765/'
                 $retry = Wait-Dashboard

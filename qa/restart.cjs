@@ -155,6 +155,37 @@ async function exercise(browser) {
   assert(bytes.toString("latin1").trimEnd().endsWith("%%EOF"));
   assert.equal(downloads, 1);
   assert.equal(await feedback.innerText(), "PDF prepared.");
+
+  // Use the real polling interval, with no synthetic visibility events or clock changes.
+  await tabTo(pause, "Shift+Tab");
+  const resumed = page.waitForResponse(r => r.url() === origin + "/snapshot");
+  await page.keyboard.press("Space");
+  assert.equal((await resumed).status(), 200);
+  await page.waitForFunction(() => document.querySelector("#refresh").ariaDisabled === "false");
+  assert.equal(await pause.isChecked(), false);
+  await tabTo(pdf, "Tab");
+  assert.equal(await page.evaluate(() => document.visibilityState), "visible");
+  const status = page.locator("#status");
+  assert.equal(await status.getAttribute("role"), "status");
+  await stop();
+  await panel.waitFor({state:"hidden", timeout:90000});
+  assert(await focused(refresh));
+  assert.match(await status.innerText(), /Local service unavailable/);
+  assert.equal(await pdf.getAttribute("href"), null);
+  assert.equal(await page.locator("#handoff").inputValue(), "");
+  assert.equal(await feedback.textContent(), "");
+  assert.equal(await page.locator("#failed").textContent(), "");
+  assert.equal(await page.locator("#locked").textContent(), "");
+  await start();
+  await panel.waitFor({state:"visible", timeout:90000});
+  assert(await focused(refresh));
+  assert.match(await status.innerText(), /Local service reconnected/);
+  assert.equal(await page.locator("#source").innerText(), "Synthetic demo");
+  assert.equal(await page.locator("#failed").innerText(), "11");
+  assert.equal(await page.locator("#locked").innerText(), "1");
+  assert.match(await pdf.getAttribute("href"), /^\/report\.pdf\?revision=/);
+  assert.equal(downloads, 1);
+  console.log("Automatic outage clearing, focus return and reconnection passed");
   assert.deepEqual(unexpected, []);
   console.log("Demo restart, stale report rejection, keyboard recovery and new PDF passed");
 }

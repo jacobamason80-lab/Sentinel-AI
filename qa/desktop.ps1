@@ -69,60 +69,86 @@ try {
     if ((Test-Path $fresh) -or (Get-Process -Name msedge -ErrorAction SilentlyContinue)) {
         throw 'Unexpected browser initialization'
     }
-    Start-Process $shortcut
-    $visible = Wait-Dashboard
-    $initialized = Test-Path (Join-Path $fresh 'Local State') -PathType Leaf
-    Write-Output "New Edge state created by shortcut launch: $initialized"
-    if (!$initialized) { throw 'Cannot verify fresh profile use' }
-    $listener = @(Get-NetTCPConnection -LocalPort 8765 -State Listen)
-    if ($listener.Count -ne 1 -or $listener[0].LocalAddress -ne '127.0.0.1') { throw 'Wrong listener' }
-    $app = Get-Process -Id $listener[0].OwningProcess
-    if ($app.Path -ne "$dir\SentinelAI.exe") { throw 'Wrong owner' }
-    try {
-        $sample = Invoke-RestMethod 'http://127.0.0.1:8765/snapshot' -TimeoutSec 5
-        if (!$sample.demo -or $sample.ai -or $sample.failed -ne 11 -or $sample.locked -ne 1) { throw 'Incorrect demo' }
-        Write-Output "Synthetic listener verified. Dashboard on monitor: $visible"
-        # Allow the accessibility tree to populate after a title first appears.
-        if ($visible) { Start-Sleep -Seconds 5 }
-        # Report only fixed categories, never browser titles, URLs or command lines.
-        foreach ($window in Get-BrowserWindows) {
-            $category = switch -Regex ($window.MainWindowTitle) {
-                'Sentinel AI' { 'dashboard'; break }
-                'Welcome|First Run|Get started|Set up|Sign in|Profile|Who.s using|Choose an account' { 'setup'; break }
-                'New Tab|about:blank' { 'blank'; break }
-                'localhost|127[.]0[.]0[.]1' { 'loopback'; break }
-                '^(Microsoft Edge|Google Chrome|Mozilla Firefox)$' { 'generic'; break }
-                default { 'other' }
+    foreach ($phase in @('initial','reopen')) {
+        Write-Output "Shortcut phase $phase"
+        if ($phase -eq 'reopen') {
+            if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Listener remained' }
+            $windows = @(Get-BrowserWindows)
+            if ($windows.Count -ne 1 -or $windows[0].ProcessName -ne 'msedge' -or
+                $windows[0].MainWindowTitle -notlike '*Sentinel AI * Security overview*') {
+                throw 'Expected one demo window'
             }
-            Write-Output "Browser type $($window.ProcessName) category $category"
-        }
-        $association = Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice' -Name ProgId -ErrorAction SilentlyContinue
-        $handler = switch -Regex ("$association") {
-            '^MSEdge' { 'Edge'; break }
-            '^Chrome' { 'Chrome'; break }
-            '^Firefox' { 'Firefox'; break }
-            default { 'unspecified' }
-        }
-        Write-Output "HTTP preference $handler"
-        powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"
-        if ($LASTEXITCODE) { throw 'Browser check failed' }
-        if (!$visible) {
-            # Separate explicit retry only after verifying ownership and synthetic mode.
-            Start-Process 'http://127.0.0.1:8765/'
-            $retry = Wait-Dashboard
-            Write-Output "Second shell request visible: $retry"
-            if ($retry) {
-                Start-Sleep -Seconds 3
-                powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"
-                if ($LASTEXITCODE) { throw 'Retry browser check failed' }
+            if (!$windows[0].CloseMainWindow()) { throw 'Window close refused' }
+            foreach ($attempt in 1..40) {
+                Start-Sleep -Milliseconds 500
+                if (!(Get-Process -Name msedge -ErrorAction SilentlyContinue)) { break }
+            }
+            if (Get-BrowserWindows) { throw 'Browser remained visible' }
+            $background = [bool](Get-Process -Name msedge -ErrorAction SilentlyContinue)
+            Write-Output "Background Edge before reopen: $background"
+            if (!(Test-Path (Join-Path $fresh 'Local State') -PathType Leaf) -or
+                (Get-ItemPropertyValue -Path $policy -Name UserDataDir) -ne $fresh) {
+                throw 'Missing original profile or redirection'
             }
         }
-    } finally {
-        if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
+        Start-Process $shortcut
+        $visible = Wait-Dashboard
+        $initialized = Test-Path (Join-Path $fresh 'Local State') -PathType Leaf
+        Write-Output "Edge state present after shortcut launch: $initialized"
+        if (!$initialized) { throw 'Cannot verify fresh profile use' }
+        $listener = @(Get-NetTCPConnection -LocalPort 8765 -State Listen)
+        if ($listener.Count -ne 1 -or $listener[0].LocalAddress -ne '127.0.0.1') { throw 'Wrong listener' }
+        $app = Get-Process -Id $listener[0].OwningProcess
+        if ($app.Path -ne "$dir\SentinelAI.exe") { throw 'Wrong owner' }
+        try {
+            $sample = Invoke-RestMethod 'http://127.0.0.1:8765/snapshot' -TimeoutSec 5
+            if (!$sample.demo -or $sample.ai -or $sample.failed -ne 11 -or $sample.locked -ne 1) { throw 'Incorrect demo' }
+            Write-Output "Synthetic listener verified. Dashboard on monitor: $visible"
+            # Allow the accessibility tree to populate after a title first appears.
+            if ($visible) { Start-Sleep -Seconds 5 }
+            # Report only fixed categories, never browser titles, URLs or command lines.
+            foreach ($window in Get-BrowserWindows) {
+                $category = switch -Regex ($window.MainWindowTitle) {
+                    'Sentinel AI' { 'dashboard'; break }
+                    'Welcome|First Run|Get started|Set up|Sign in|Profile|Who.s using|Choose an account' { 'setup'; break }
+                    'New Tab|about:blank' { 'blank'; break }
+                    'localhost|127[.]0[.]0[.]1' { 'loopback'; break }
+                    '^(Microsoft Edge|Google Chrome|Mozilla Firefox)$' { 'generic'; break }
+                    default { 'other' }
+                }
+                Write-Output "Browser type $($window.ProcessName) category $category"
+            }
+            $association = Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice' -Name ProgId -ErrorAction SilentlyContinue
+            $handler = switch -Regex ("$association") {
+                '^MSEdge' { 'Edge'; break }
+                '^Chrome' { 'Chrome'; break }
+                '^Firefox' { 'Firefox'; break }
+                default { 'unspecified' }
+            }
+            Write-Output "HTTP preference $handler"
+            $flags = powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"
+            if ($LASTEXITCODE) { throw 'Browser check failed' }
+            $flags | Write-Output
+            $selected = $flags -contains 'Browser check selectedTab True'
+            if (!$visible) {
+                # Separate explicit retry only after verifying ownership and synthetic mode.
+                Start-Process 'http://127.0.0.1:8765/'
+                $retry = Wait-Dashboard
+                Write-Output "Second shell request visible: $retry"
+                if ($retry) {
+                    Start-Sleep -Seconds 3
+                    powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"
+                    if ($LASTEXITCODE) { throw 'Retry browser check failed' }
+                }
+            }
+        } finally {
+            if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
+        }
+        if (!$visible -or !$selected) { break }
     }
     $remove = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
     if ($remove.ExitCode -or (Test-Path $dir) -or (Test-Path $data) -or (Test-Path $menu)) { throw 'Removal incomplete' }
-    if (!$visible) { throw 'Automatic visibility unverified' }
+    if (!$visible -or !$selected) { throw 'Automatic visibility or tab selection unverified' }
 } finally {
     if ((Get-ItemPropertyValue -Path $policy -Name UserDataDir) -eq $fresh) {
         Remove-ItemProperty -Path $policy -Name UserDataDir

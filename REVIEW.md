@@ -755,3 +755,15 @@ OPEN. Next compare fresh and normally configured Edge sessions using the [offlin
 * Linux passed 125 tests with four Windows skips, nine simulated picker cases, simulated rendering and recovery checks, and five synthetic SOL notes. The local Chromium executable was missing. Offline browser worksheet and source restart retests could not launch.
 
 OPEN. Restore Chromium for Linux retests. Compare ordinary first-run and configured browsers on interactive Windows without Python using the [worksheet](qa/rc1.html). Verify keyboard control and audible NVDA separately. No final sign-off.
+
+## 2026-12-18 UTC · Linux browser retests recovered
+
+[Hosted browser run](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50288298969) passed at [d7f409d](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d7f409dbddb5c61119e41acb336d46094f90a70f) on Ubuntu 24.04 with Chrome 158.0.8127.88. This resolves the missing browser test coverage. The original local Chromium launcher remains unavailable.
+
+* PASS · Synthetic source dashboard. In one browser tab, the test paused updates, stopped the service, confirmed stale readings cleared, restarted the service, rejected the old report and downloaded a fresh PDF using keyboard controls.
+* PASS · Offline worksheet. The workflow verified the original [run 33 archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) and installer hashes before testing. Nine simulated selections passed. Chrome accepted the matching files, rejected altered copies and passed keyboard focus, 320 pixel layout and Letter and A4 print text checks. The installer was read as data only.
+* Linux unit suite passed 125 with four Windows skips. Simulated dashboard recovery checks and five isolated SOL ticket saves passed.
+
+To repeat while the original archive is available, run RC1 Linux browser regression on main. A replacement candidate requires updated artifact references and verified hashes. No application or installer changes.
+
+OPEN. The Windows launch failure remains unresolved. Next compare fresh and normally configured browser sessions on isolated interactive Windows without Python using the [desktop worksheet](qa/rc1.html). Verify visible launch, keyboard use and audible NVDA feedback. No release sign-off.

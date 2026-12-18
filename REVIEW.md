@@ -794,3 +794,11 @@ The comparison reproduces the failure across two server images with the same Edg
 Linux passed 125 tests with four Windows skips, simulated rendering and recovery checks and five synthetic SOL ticket saves. [Preview instructions](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d02ce143749e63f93cbd9ea103b945986ffd8293) now distinguish direct navigation from shortcut testing.
 
 OPEN. Next use a clean interactive Windows client with audio output, NVDA and no Python installation. Follow the [worksheet](qa/rc1.html) with fresh and normally configured sessions. Record foreground launch, physical keyboard use and heard speech separately. No sign-off.
+
+## 2026-12-18 UTC · Foreground and keyboard evidence
+
+The [comparison sheet](https://github.com/jacobamason80-lab/Sentinel-AI/commit/5bc076272edc823efeebe7959e2c1d6a5fdb48c5) now separates a visible page, unobstructed foreground launch and Tab focus before manual recovery. Disable print headers and footers to keep local paths off paper.
+
+[Hosted Linux Chrome run 5](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50318602803) passed at [357751d](https://github.com/jacobamason80-lab/Sentinel-AI/commit/357751d576855f4dc58e00681ac1c400d3ff06e6). Verified run 33 artifact 17140172943 and installer hashes as data, offline selection and narrow layout, Letter and A4 text and pagination, and synthetic outage and PDF recovery. Local Linux passed 125 tests with four Windows skips, simulated rendering and nine file selection cases. Hosted Chrome supplied browser coverage because local Chromium was missing.
+
+OPEN. No binary changes or sign-off. Next test the installed shortcut in isolated fresh and prepared Windows client sessions with physical keyboard input and audible NVDA. Neither automatic foreground launch nor spoken feedback has been verified there.

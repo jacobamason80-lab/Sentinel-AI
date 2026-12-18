@@ -1,4 +1,7 @@
-// Isolated Linux source test. No live collection, browser profiles or network fixtures.
+// Synthetic source or installed RC1. Only the disposable Windows job runs the executable.
+const installed = process.argv[2] === "--installed";
+if (installed && (process.platform !== "win32" || process.env.RUNNER_ENVIRONMENT !== "github-hosted"))
+  throw Error("Installed test requires isolated hosted Windows");
 const { chromium } = require("playwright-core");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
@@ -8,7 +11,9 @@ const origin = "http://127.0.0.1:8765";
 let server;
 
 async function start() {
-  server = spawn(process.env.PYTHON || "python", ["-B", "app.py"], {
+  const command = installed ? resolve(process.env.LOCALAPPDATA, "Programs", "SentinelAI", "SentinelAI.exe")
+                            : process.env.PYTHON || "python";
+  server = spawn(command, installed ? [] : ["-B", "app.py"], {
     cwd: resolve(__dirname, ".."), stdio: ["ignore", "ignore", "pipe"]
   });
   await new Promise((ok, fail) => {
@@ -32,11 +37,13 @@ async function start() {
 async function stop() {
   if (!server?.pid || server.exitCode !== null || server.signalCode !== null) return;
   const done = once(server, "exit");
-  server.kill("SIGINT");
+  // Windows terminates the child abruptly. This tests outage recovery only.
+  assert(server.kill(installed ? "SIGKILL" : "SIGINT"));
   const timer = setTimeout(() => server.kill("SIGKILL"), 5000);
   try {
     const [code, signal] = await done;
-    assert(code === 0 || signal === "SIGINT");
+    if (installed) assert(signal === "SIGKILL" || code === 1);
+    else assert(code === 0 || signal === "SIGINT");
   } finally { clearTimeout(timer); }
 }
 
@@ -59,11 +66,18 @@ async function exercise(browser) {
   const prior = await pdf.getAttribute("href");
   assert.match(prior, /^\/report\.pdf\?revision=/);
   const pause = page.getByRole("checkbox", {name:"Pause automatic refresh"});
-  await pause.press("Space");
+  const focused = locator => locator.evaluate(el => el === document.activeElement);
+  await page.keyboard.press("Tab");
+  assert(await focused(page.locator("#refresh")));
+  await page.keyboard.press("Tab");
+  assert(await focused(pause));
+  await page.keyboard.press("Space");
   assert.match(await page.locator("#paused").innerText(), /Readings may be stale/);
   await stop();
   const refresh = page.getByRole("button", {name:"Refresh", exact:true});
-  await refresh.press("Enter");
+  await page.keyboard.press("Shift+Tab");
+  assert(await focused(refresh));
+  await page.keyboard.press("Enter");
   await panel.waitFor({state:"hidden"});
   assert.match(await page.locator("#status").innerText(), /Local service unavailable/);
   assert.equal(await pdf.getAttribute("href"), null);
@@ -71,13 +85,16 @@ async function exercise(browser) {
     assert.equal(await page.locator("#" + id).textContent(), "");
   await start();
   assert.equal((await page.request.get(origin + prior, {maxRedirects:0})).status(), 409);
-  await refresh.press("Enter");
+  assert(await focused(refresh));
+  await page.keyboard.press("Enter");
   await panel.waitFor({state:"visible"});
   assert.match(await page.locator("#status").innerText(), /Local service reconnected/);
   assert(await pause.isChecked());
   assert.notEqual(await pdf.getAttribute("href"), prior);
   const download = page.waitForEvent("download");
-  await pdf.press("Enter");
+  for (let n = 0; n < 12 && !(await focused(pdf)); n++) await page.keyboard.press("Tab");
+  assert(await focused(pdf));
+  await page.keyboard.press("Enter");
   const report = await download;
   assert.equal(await report.failure(), null);
   const bytes = require("node:fs").readFileSync(await report.path());
@@ -88,7 +105,7 @@ async function exercise(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const browser = await chromium.launch(installed ? {channel:"msedge", headless:false} : {executablePath:process.env.CHROMIUM_PATH});
   try { await exercise(browser); }
   finally { try { await stop(); } finally { await browser.close(); } }
 })().catch(error => { console.error(error.message); process.exitCode = 1; });

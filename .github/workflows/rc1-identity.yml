@@ -1,0 +1,55 @@
+name: Offline RC1 identity
+on:
+  push:
+    branches: [main]
+    paths: ['qa/verify-rc1.ps1', '.github/workflows/rc1-identity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Obtain original ZIP as data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/jacobamason80-lab/Sentinel-AI/actions/artifacts/17140172943/zip > "$env:RUNNER_TEMP/preview.zip"
+      - name: Verify original, missing and altered files without running the installer
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'RC1 check'
+          New-Item -ItemType Directory -Path $folder | Out-Null
+          Copy-Item qa/verify-rc1.ps1 $folder
+          $scriptPath = Join-Path $folder 'verify-rc1.ps1'
+          function Test-Identity([int]$expected, [string]$kind) {
+              $options = @()
+              if ($kind -eq 'zip') { $options += '-Archive' }
+              $result = & powershell.exe -NoProfile -NonInteractive -File $scriptPath @options
+              $prefix = if ($expected) { 'STOP.' } else { 'MATCH.' }
+              if ($LASTEXITCODE -ne $expected -or "$result" -notlike "$prefix*") { throw "Unexpected $kind verdict" }
+          }
+          foreach ($kind in 'zip','exe') {
+              Test-Identity 1 $kind
+              if ($kind -eq 'zip') {
+                  $file = Join-Path $folder 'preview.zip'
+                  Copy-Item "$env:RUNNER_TEMP/preview.zip" $file
+              } else {
+                  $file = Join-Path $folder 'SentinelAI-Preview.exe'
+                  Expand-Archive -LiteralPath "$folder/preview.zip" -DestinationPath $folder
+              }
+              Test-Identity 0 $kind
+              $bytes = [IO.File]::ReadAllBytes($file)
+              $bytes[0] = $bytes[0] -bxor 1
+              [IO.File]::WriteAllBytes($file, $bytes)
+              Test-Identity 1 $kind
+              $bytes[0] = $bytes[0] -bxor 1
+              [IO.File]::WriteAllBytes($file, $bytes)
+              Test-Identity 0 $kind
+              Write-Output "$kind missing, original, changed and restored passed"
+          }

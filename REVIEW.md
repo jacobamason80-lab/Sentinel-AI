@@ -826,3 +826,11 @@ PASS. [Windows Server 2022 run](https://github.com/jacobamason80-lab/Sentinel-AI
 The [offline check](qa/verify-rc1.ps1) supports rechecking files in a fresh account without opening Edge. Only retrieval required GitHub access. This test read the installer as data. It does not establish publisher identity or desktop readiness. No application or package changes.
 
 OPEN. Verify the shortcut on fresh and configured Windows clients, physical keyboard focus and audible NVDA using the [worksheet](qa/rc1.html). No final sign-off.
+
+## 2026-12-18 UTC · Listener check for manual recovery
+
+PASS on [Windows Server 2022](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50363905288) at [58f42a2](https://github.com/jacobamason80-lab/Sentinel-AI/commit/58f42a25c8d3e6a8a28534241342d08cb6c50be3). The [PowerShell check](qa/check-demo.ps1) rejected an empty port, an unrelated synthetic loopback listener and the stopped demo. It recognized the directly launched demo from the hash-checked run 33 installer, artifact 17140172943. The fixture saw no pending connection. Uninstall and directory cleanup passed.
+
+The [first job](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50363746715) inherited the expected negative test exit code. The corrected job returns success only after assertions and removal checks. No package changes.
+
+OPEN. This point-in-time ownership check cannot verify executable integrity, shortcut visibility, physical keyboard interaction or heard speech. Next use the [worksheet](qa/rc1.html) with fresh and prepared Windows client sessions and audible NVDA. No final sign-off.

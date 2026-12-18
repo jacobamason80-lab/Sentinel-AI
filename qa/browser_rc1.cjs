@@ -57,11 +57,23 @@ async function exercise(browser) {
       "physical keyboard", "In front without a dialog", "Tab focus before recovery",
       "Manual recovery", "Spoken stale warning", "Spoken outage", "Spoken recovery", "Uninstall",
       "Record speech only when heard"]) assert(pages[1].includes(label), format + " missing " + label);
-    for (const phrase of ["Both hashes match", "Installed apps", "Synthetic demo", "Readings may be stale",
+    assert(!pages.join(" ").includes("Both hashes match"), "Printed a transient verdict");
+    for (const phrase of ["Verify the actual files again after copying", "Installed apps", "Synthetic demo", "Readings may be stale",
       "Local service unavailable", "Local service reconnected", "cannot authorize release"]) {
       assert(pages[0].includes(phrase), format + " missing " + phrase);
     }
     console.log(format, "print text passed");
+  }
+  // Navigate away and back twice, allowing either reload or cache restoration.
+  const worksheet = page.url();
+  const other = pathToFileURL(resolve(__dirname, "..", "README.md")).href;
+  for (const round of [1, 2]) {
+    await page.goto(other);
+    await page.goBack();
+    assert.equal(page.url(), worksheet);
+    assert.match(await result.innerText(), /^Unchecked/);
+    await pick([zip, exe], "Both hashes match");
+    console.log("History return and recheck passed", round);
   }
   assert.deepEqual(errors, []);
   console.log(browser.version(), "offline file input, keyboard and narrow layout passed");

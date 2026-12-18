@@ -131,9 +131,9 @@ try {
     if ((Test-Path $fresh) -or (Get-Process -Name msedge -ErrorAction SilentlyContinue)) {
         throw 'Unexpected browser initialization'
     }
-    foreach ($phase in @('initial','reopen')) {
+    foreach ($phase in @('initial','reopen','already-open')) {
         Write-Output "Shortcut phase $phase"
-        if ($phase -eq 'reopen') {
+        if ($phase -ne 'initial') {
             if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) { throw 'Listener remained' }
             $windows = @(Get-BrowserWindows)
             if ($windows.Count -ne 1 -or $windows[0].ProcessName -ne 'msedge' -or
@@ -147,11 +147,34 @@ try {
             }
             if (Get-BrowserWindows) { throw 'Browser remained visible' }
             $background = [bool](Get-Process -Name msedge -ErrorAction SilentlyContinue)
-            Write-Output "Background Edge before reopen: $background"
+            Write-Output "Background Edge before ${phase}: $background"
             if (!(Test-Path (Join-Path $fresh 'Local State') -PathType Leaf) -or
                 (Get-ItemPropertyValue -Path $policy -Name UserDataDir) -ne $fresh) {
                 throw 'Missing original profile or redirection'
             }
+        }
+        if ($phase -eq 'already-open') {
+            # Never reuse a dashboard tab. Start with a known offline document.
+            $edgeExe = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+            $fixture = Join-Path $fresh 'ready.html'
+            Set-Content -LiteralPath $fixture -NoNewline -Encoding ascii -Value '<!doctype html><title>Browser readiness fixture</title><p>Ready</p>'
+            Start-Process -FilePath $edgeExe -ArgumentList ('"' + $fixture + '"')
+            $ready = $false
+            foreach ($attempt in 1..60) {
+                Start-Sleep -Milliseconds 500
+                $windows = @(Get-BrowserWindows)
+                if ($windows.Count -ne 1 -or $windows[0].ProcessName -ne 'msedge' -or
+                    $windows[0].MainWindowTitle -notlike 'Browser readiness fixture*') { continue }
+                $existing = $windows[0].MainWindowHandle
+                $states = @(Show-EdgeWindows)
+                if ($states -contains 'Edge window dashboardCount=0 visibleOwnedPopup=False' -and
+                    $states -contains 'Edge window dashboard=False visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
+                    $ready = $true
+                    break
+                }
+            }
+            if (!$ready) { throw 'Usable pre-existing Edge window unverified' }
+            Write-Output 'Existing Edge fixture visible before shortcut with no dashboard'
         }
         Start-Process $shortcut
         $visible = Wait-Dashboard
@@ -170,6 +193,15 @@ try {
             if ($visible) { Start-Sleep -Seconds 5 }
             Test-ReadingRequest automatic
             Show-EdgeWindows
+            if ($phase -eq 'already-open') {
+                $sameWindow = [bool](Get-BrowserWindows | Where-Object {
+                    $_.MainWindowHandle -eq $existing -and $_.MainWindowTitle -like '*Sentinel AI * Security overview*'
+                })
+                Write-Output "Existing Edge window reused: $sameWindow"
+                if (@(Show-EdgeWindows) -notcontains 'Edge window dashboard=True visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
+                    throw 'Dashboard not foreground after warm launch'
+                }
+            }
             # Report only fixed categories, never browser titles, URLs or command lines.
             foreach ($window in Get-BrowserWindows) {
                 $category = switch -Regex ($window.MainWindowTitle) {

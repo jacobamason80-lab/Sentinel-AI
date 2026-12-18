@@ -1,0 +1,50 @@
+name: RC1 Linux browser regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc1-browser.yml', 'qa/rc1.html', 'qa/*rc1.cjs', 'qa/restart.cjs']
+permissions:
+  contents: read
+  actions: read
+concurrency: sentinel-rc1-linux
+jobs:
+  browser:
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare temporary browser environment
+        run: |
+          python -m pip install -q -r requirements.txt
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y poppler-utils
+          fi
+          google-chrome --version
+          echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Test synthetic service outage, keyboard recovery and PDF replacement
+        run: node qa/restart.cjs
+      - name: Fetch original archive with read-only artifact access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/jacobamason80-lab/Sentinel-AI/actions/artifacts/17140172943/zip > "$RUNNER_TEMP/rc1.zip"
+      - name: Verify pinned files as data and test offline worksheet
+        run: |
+          archive="$RUNNER_TEMP/rc1.zip"
+          setup="$RUNNER_TEMP/SentinelAI-Preview.exe"
+          echo "0ab8983ac8be7bf93cb607ff1099c009c66fda9a10fcde3182e7f924e102267c  $archive" | sha256sum --check --status
+          unzip -p "$archive" SentinelAI-Preview.exe > "$setup"
+          echo "c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d  $setup" | sha256sum --check --status
+          node qa/check_rc1.cjs "$archive" "$setup"
+          node qa/browser_rc1.cjs "$archive" "$setup"

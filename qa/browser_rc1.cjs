@@ -51,8 +51,10 @@ async function exercise(browser) {
     const pages = execFileSync("pdftotext", ["-", "-"], {input:pdf})
       .toString().trim().split("\f").map(p => p.replace(/\s+/g," "));
     assert.equal(pages.length, 2, format + " expected two sheets");
+    assert(pages[0].includes("Disable print headers and footers"));
     assert(pages[0].includes("Verify and print outside the test accounts"));
     for (const label of ["RC1 launch comparison", "Fresh", "Prepared", "Automatic visible demo",
+      "physical keyboard", "In front without a dialog", "Tab focus before recovery",
       "Manual recovery", "Spoken stale warning", "Spoken outage", "Spoken recovery", "Uninstall",
       "Record speech only when heard"]) assert(pages[1].includes(label), format + " missing " + label);
     for (const phrase of ["Both hashes match", "Installed apps", "Synthetic demo", "Readings may be stale",

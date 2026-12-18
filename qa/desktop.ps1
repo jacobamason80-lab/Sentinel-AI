@@ -90,21 +90,21 @@ public static class DesktopCheck {
          string state = DwmGetWindowAttribute(h, 14, out cloak, 4) != 0 ? "unknown" : (cloak != 0).ToString();
          IntPtr owner = GetWindow(h, 4);
          if (visible && owner != IntPtr.Zero) owners.Add(owner);
-         rows.Add("Edge window dashboard=" + dashboard + " visible=" + visible +
+         rows.Add("Browser window dashboard=" + dashboard + " visible=" + visible +
              " enabled=" + IsWindowEnabled(h) + " minimized=" + IsIconic(h) +
              " onScreen=" + (MonitorFromWindow(h, 0) != IntPtr.Zero) +
              " cloaked=" + state + " foreground=" + (GetForegroundWindow() == h) +
              " owned=" + (owner != IntPtr.Zero));
          return true;
      }, IntPtr.Zero)) throw new InvalidOperationException("Window enumeration failed");
-     rows.Add("Edge window dashboardCount=" + dashboards.Count +
+     rows.Add("Browser window dashboardCount=" + dashboards.Count +
          " visibleOwnedPopup=" + owners.Exists(owner => dashboards.Contains(owner)));
      return rows.ToArray();
  }
 }
 '@
-function Show-EdgeWindows {
-    [uint32[]]$ids = @(Get-Process msedge -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
+function Show-BrowserWindows([string]$processName = "msedge") {
+    [uint32[]]$ids = @(Get-Process -Name $processName -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
     [DesktopCheck]::Inspect($ids) | Write-Output
 }
 if (Get-BrowserWindows) { throw 'Expected closed browsers' }
@@ -127,13 +127,77 @@ raise SystemExit(inspect(types.SimpleNamespace(pid=int(sys.argv[2])), inspect_on
     }
 }
 function Test-UsableDashboard([string[]]$rows) {
-    return ($rows -contains 'Edge window dashboard=True visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False' -and
-            $rows -contains 'Edge window dashboardCount=1 visibleOwnedPopup=False')
+    return ($rows -contains 'Browser window dashboard=True visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False' -and
+            $rows -contains 'Browser window dashboardCount=1 visibleOwnedPopup=False')
 }
 # Regression: a selected tab can be disabled behind an owned dialog.
-$blocked = @('Edge window dashboard=True visible=True enabled=False minimized=False onScreen=True cloaked=False foreground=False owned=False',
-             'Edge window dashboardCount=1 visibleOwnedPopup=True')
+$blocked = @('Browser window dashboard=True visible=True enabled=False minimized=False onScreen=True cloaked=False foreground=False owned=False',
+             'Browser window dashboardCount=1 visibleOwnedPopup=True')
 if (Test-UsableDashboard $blocked) { throw 'Disabled dashboard accepted' }
+function Test-Pause([ValidateSet('chrome','msedge')][string]$processName) {
+    # Query repeatedly in one accessibility client. Never send global keystrokes.
+    powershell.exe -NoProfile -NonInteractive -Command {
+        param($browser)
+        $ErrorActionPreference = 'Stop'
+        Add-Type -AssemblyName UIAutomationClient
+        Add-Type -AssemblyName UIAutomationTypes
+        $match = [System.Windows.Automation.AndCondition]::new(
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty, 'Pause automatic refresh'),
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                [System.Windows.Automation.ControlType]::CheckBox))
+        foreach ($attempt in 1..15) {
+            $target = @(Get-Process -Name $browser | Where-Object {
+                $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Sentinel AI * Security overview*'
+            })
+            if ($target.Count -ne 1) { throw 'Expected one dashboard' }
+            $root = [System.Windows.Automation.AutomationElement]::FromHandle($target[0].MainWindowHandle)
+            $box = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $match)
+            if ($box -and $box.Current.IsEnabled -and !$box.Current.IsOffscreen) { break }
+            Start-Sleep -Milliseconds 500
+        }
+        if (!$box -or !$box.Current.IsEnabled -or $box.Current.IsOffscreen) {
+            throw 'Pause unavailable after repeated checks'
+        }
+        $toggle = $box.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+        if ($toggle.Current.ToggleState -ne 'Off') { throw 'Unexpected initial pause state' }
+        foreach ($expected in @('On','Off')) {
+            $toggle.Toggle()
+            foreach ($poll in 1..20) {
+                Start-Sleep -Milliseconds 100
+                if ($toggle.Current.ToggleState.ToString() -eq $expected) { break }
+            }
+            if ($toggle.Current.ToggleState.ToString() -ne $expected) { throw 'Pause toggle failed' }
+        }
+        Write-Output "Pause visible and toggled twice on query $attempt"
+    } -Args $processName
+    if ($LASTEXITCODE) { throw 'Shortcut accessibility check failed' }
+}
+function Test-ChromeRecovery {
+    # Same verified synthetic instance. No browser switches or association changes.
+    $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+    if (!(Test-Path -LiteralPath $chrome -PathType Leaf) -or
+        (Get-Process chrome -ErrorAction SilentlyContinue)) { throw 'Need idle hosted Chrome' }
+    $owner = @(Get-NetTCPConnection -LocalPort 8765 -State Listen)
+    if ($app.HasExited -or $owner.Count -ne 1 -or $owner[0].OwningProcess -ne $app.Id -or
+        $owner[0].LocalAddress -ne '127.0.0.1') { throw 'Synthetic listener changed' }
+    Start-Process -FilePath $chrome -ArgumentList 'http://127.0.0.1:8765/'
+    $stable = 0
+    foreach ($poll in 1..60) {
+        Start-Sleep -Milliseconds 500
+        $rows = @(Show-BrowserWindows chrome)
+        if (Test-UsableDashboard $rows) { $stable++ } else { $stable = 0 }
+        if ($stable -ge 6) { break }
+    }
+    $rows | Write-Output
+    if ($stable -lt 6) { throw 'Chrome recovery visibility unverified' }
+    Test-Pause chrome
+    if ($app.HasExited -or !(Test-UsableDashboard @(Show-BrowserWindows chrome))) {
+        throw 'Chrome lost foreground or service'
+    }
+    Write-Output 'Chrome explicit recovery passed. Automatic launch remains failed.'
+}
 function Wait-Dashboard {
     foreach ($i in 1..60) {
         Start-Sleep -Milliseconds 500
@@ -221,15 +285,15 @@ try {
                 if ($windows.Count -ne 1 -or $windows[0].ProcessName -ne 'msedge' -or
                     $windows[0].MainWindowTitle -notlike 'Browser readiness fixture*') { continue }
                 $existing = $windows[0].MainWindowHandle
-                $states = @(Show-EdgeWindows)
+                $states = @(Show-BrowserWindows)
                 if ($states -contains 'Offline fixture visible=True enabled=True foreground=True' -and
-                    $states -contains 'Edge window dashboardCount=0 visibleOwnedPopup=False' -and
-                    $states -contains 'Edge window dashboard=False visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
+                    $states -contains 'Browser window dashboardCount=0 visibleOwnedPopup=False' -and
+                    $states -contains 'Browser window dashboard=False visible=True enabled=True minimized=False onScreen=True cloaked=False foreground=True owned=False') {
                     $ready = $true
                     break
                 }
             }
-            Show-EdgeWindows
+            Show-BrowserWindows
             if (!$ready) {
                 Write-Output 'Browser readiness failed before shortcut. Sentinel launch untested in this phase.'
                 $visible = $false
@@ -254,7 +318,7 @@ try {
             # Allow the accessibility tree to populate after a title first appears.
             if ($visible) { Start-Sleep -Seconds 5 }
             Test-ReadingRequest automatic
-            $rows = @(Show-EdgeWindows)
+            $rows = @(Show-BrowserWindows)
             $rows | Write-Output
             $visible = $visible -and (Test-UsableDashboard $rows)
             Write-Output "Usable foreground dashboard: $visible"
@@ -289,44 +353,8 @@ try {
             $flags | Write-Output
             $selected = $flags -contains 'Browser check selectedTab True'
             if ($visible -and $selected) {
-                if (!(Test-UsableDashboard @(Show-EdgeWindows))) { throw 'Dashboard lost foreground before Pause' }
-                # Query repeatedly in one accessibility client. Never send global keystrokes.
-                powershell.exe -NoProfile -NonInteractive -Command {
-                    $ErrorActionPreference = 'Stop'
-                    Add-Type -AssemblyName UIAutomationClient
-                    Add-Type -AssemblyName UIAutomationTypes
-                    $match = [System.Windows.Automation.AndCondition]::new(
-                        [System.Windows.Automation.PropertyCondition]::new(
-                            [System.Windows.Automation.AutomationElement]::NameProperty, 'Pause automatic refresh'),
-                        [System.Windows.Automation.PropertyCondition]::new(
-                            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-                            [System.Windows.Automation.ControlType]::CheckBox))
-                    foreach ($attempt in 1..15) {
-                        $edge = @(Get-Process msedge | Where-Object {
-                            $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Sentinel AI * Security overview*'
-                        })
-                        if ($edge.Count -ne 1) { throw 'Expected one dashboard' }
-                        $root = [System.Windows.Automation.AutomationElement]::FromHandle($edge[0].MainWindowHandle)
-                        $box = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $match)
-                        if ($box -and $box.Current.IsEnabled -and !$box.Current.IsOffscreen) { break }
-                        Start-Sleep -Milliseconds 500
-                    }
-                    if (!$box -or !$box.Current.IsEnabled -or $box.Current.IsOffscreen) {
-                        throw 'Pause unavailable after repeated checks'
-                    }
-                    $toggle = $box.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
-                    if ($toggle.Current.ToggleState -ne 'Off') { throw 'Unexpected initial pause state' }
-                    foreach ($expected in @('On','Off')) {
-                        $toggle.Toggle()
-                        foreach ($poll in 1..20) {
-                            Start-Sleep -Milliseconds 100
-                            if ($toggle.Current.ToggleState.ToString() -eq $expected) { break }
-                        }
-                        if ($toggle.Current.ToggleState.ToString() -ne $expected) { throw 'Pause toggle failed' }
-                    }
-                    Write-Output "Pause visible and toggled twice on query $attempt"
-                }
-                if ($LASTEXITCODE) { throw 'Shortcut accessibility check failed' }
+                if (!(Test-UsableDashboard @(Show-BrowserWindows))) { throw 'Dashboard lost foreground before Pause' }
+                Test-Pause msedge
             }
             if (!$visible) {
                 # Sample visible Edge controls after UIA activation. Never interact with onboarding.
@@ -377,10 +405,13 @@ try {
                 Test-ReadingRequest before-retry
                 Start-Process 'http://127.0.0.1:8765/'
                 $retry = Wait-Dashboard
-                $retry = $retry -and (Test-UsableDashboard @(Show-EdgeWindows))
+                $retry = $retry -and (Test-UsableDashboard @(Show-BrowserWindows))
                 Write-Output "Second shell request visible: $retry"
                 Test-ReadingRequest after-retry
-                Show-EdgeWindows
+                Show-BrowserWindows
+                if (!$retry -and $env:PROFILE_CASE -eq 'default' -and $phase -eq 'initial') {
+                    Test-ChromeRecovery
+                }
                 if ($retry) {
                     Start-Sleep -Seconds 3
                     powershell.exe -NoProfile -NonInteractive -File "$PSScriptRoot\..\windows\browser-state.ps1"

@@ -802,3 +802,11 @@ The [comparison sheet](https://github.com/jacobamason80-lab/Sentinel-AI/commit/5
 [Hosted Linux Chrome run 5](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50318602803) passed at [357751d](https://github.com/jacobamason80-lab/Sentinel-AI/commit/357751d576855f4dc58e00681ac1c400d3ff06e6). Verified run 33 artifact 17140172943 and installer hashes as data, offline selection and narrow layout, Letter and A4 text and pagination, and synthetic outage and PDF recovery. Local Linux passed 125 tests with four Windows skips, simulated rendering and nine file selection cases. Hosted Chrome supplied browser coverage because local Chromium was missing.
 
 OPEN. No binary changes or sign-off. Next test the installed shortcut in isolated fresh and prepared Windows client sessions with physical keyboard input and audible NVDA. Neither automatic foreground launch nor spoken feedback has been verified there.
+
+## 2026-12-18 UTC · Paused report after an unseen restart
+
+PASS at [05fc6d6](https://github.com/jacobamason80-lab/Sentinel-AI/commit/05fc6d6223da149facb14e896df988977675a22b) with synthetic data and Playwright keyboard input. [Windows Server 2022 and Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50329859066) installed the hash-checked run 33 RC1 from artifact 17140172943, exercised the demo and verified removal. [Linux Chrome](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50329859174) passed against source. Local Linux passed 125 unit tests with four Windows skips and simulated render checks.
+
+After a second service restart while paused, Enter on the old PDF link returned HTTP 409 with visible retry guidance, retained focus and no download. Keyboard refresh preserved pause, cleared the error and restored the synthetic SOL note counts. Retrying downloaded exactly one file with PDF header and end markers. This check does not assess PDF layout or audible speech.
+
+OPEN. No installer changes or release sign-off. Direct browser navigation leaves automatic foreground launch unresolved. Next verify the installed shortcut, physical keyboard and audible NVDA feedback on isolated Windows client desktops using the [comparison sheet](qa/rc1.html).

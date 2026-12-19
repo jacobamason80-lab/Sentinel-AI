@@ -10,6 +10,21 @@ from verify_preview import digest, upgrade_evidence
 
 
 class ArchiveChecks(unittest.TestCase):
+    def test_offline_import(self):
+        import subprocess
+        import sys
+
+        # Use an isolated interpreter without site packages or the app tree.
+        with TemporaryDirectory() as tmp:
+            for name in ("check_archive.py", "verify_preview.py"):
+                (Path(tmp) / name).write_bytes(Path(__file__).with_name(name).read_bytes())
+            result = subprocess.run(
+                [sys.executable, "-E", "-S", "check_archive.py", "--help"],
+                cwd=tmp, capture_output=True, timeout=15,
+            )
+            self.assertEqual(result.returncode, 0)
+            self.assertIn(b"--digest", result.stdout)
+
     def setUp(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         self.path = root / "fixture.zip"

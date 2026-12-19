@@ -10,8 +10,11 @@ import sqlite3
 import time
 from tempfile import TemporaryDirectory
 
-from app import history
-from monitor import sample
+
+def sample(*args, **kwargs):
+    # Keep archive-only verification independent of the dashboard and psutil.
+    from monitor import sample as collect
+    return collect(*args, **kwargs)
 
 
 def digest(path):
@@ -21,6 +24,8 @@ def digest(path):
 
 
 def seed(path):
+    from app import history
+
     # Exclusive creation leaves every pre-existing file untouched.
     path.parent.mkdir(parents=True, exist_ok=True)
     path.touch(exist_ok=False)
@@ -31,6 +36,8 @@ def seed(path):
 
 
 def verify_history(path, expected):
+    from app import history
+
     if digest(path) != expected:
         raise ValueError("Synthetic database changed")
     query = "SELECT minute, failed, locked FROM totals ORDER BY minute"

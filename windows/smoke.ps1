@@ -148,6 +148,26 @@ Install-Preview $candidate "1.0.0-rc1"
 Test-PreservedHistory
 Test-InstalledPreview
 Test-PreservedHistory
+
+# Only the disposable runner's newly installed test copy. Keep the original
+# outside the installation and artifact folders until the runner is discarded.
+$installedExe = Join-Path $dir "SentinelAI.exe"
+$heldExe = Join-Path $env:RUNNER_TEMP "SentinelAI-repair-original.bin"
+if (Test-Path -LiteralPath $heldExe) { throw "Repair fixture already exists" }
+$expectedExe = (Get-FileHash -LiteralPath "dist\SentinelAI\SentinelAI.exe").Hash
+if ((Get-FileHash -LiteralPath $installedExe).Hash -ne $expectedExe) { throw "Unexpected repair baseline" }
+if ((Get-FileHash -LiteralPath $candidate).Hash -ne $installerHash) { throw "Installer changed before repair" }
+Move-Item -LiteralPath $installedExe -Destination $heldExe
+if (Test-Path -LiteralPath $installedExe) { throw "Missing executable condition not established" }
+if ((Get-FileHash -LiteralPath $heldExe).Hash -ne $expectedExe) { throw "Repair fixture mismatch" }
+Test-PreservedHistory
+Install-Preview $candidate "1.0.0-rc1"
+if ((Get-FileHash -LiteralPath $installedExe).Hash -ne $expectedExe) { throw "Executable repair failed" }
+Test-PreservedHistory
+Test-InstalledPreview
+Test-PreservedHistory
+Write-Output "Missing executable restored, installed demo and synthetic history checks passed"
+
 $result = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT /NORESTART" -PassThru -Wait
 if ($result.ExitCode -or (Test-Path $menu) -or (Test-Path $versionKey) -or (Test-Path $dir) -or (Get-FileHash "$data\history.sqlite").Hash -ne $before) { throw "Uninstall check failed" }
 

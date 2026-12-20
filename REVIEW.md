@@ -950,3 +950,12 @@ OPEN · Use the [desktop procedure](README.md#rc1-preview) for interactive Windo
 [Regression tests](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d070f9839bbdf90dab8b4ea2e69bf4221a12d81c) · All four methods passed on Linux with synthetic SQLite data and simulated prompts. Removing one history comparison at a time in temporary copies exposed three gaps in the previous tests. A later comparison could mask the missed checkpoint. The revised suite detected all four omissions individually, covering initial copy, missing executable, repair and removal. It also rejects advancing to uninstall with a database sidecar present.
 
 The application and run 39 installer are unchanged. Interactive Windows client installation, repair, removal, foreground launch with both Edge profiles, physical keyboard and audible NVDA remain open. No final sign-off.
+
+## 2026-12-20 UTC · Windows verification of history checkpoints
+
+Both hosted Windows jobs passed at [d070f98](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d070f9839bbdf90dab8b4ea2e69bf4221a12d81c).
+
+* [Repair job](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50639178161/job/156255243545) passed four simulated checkpoint tests. The separate installation test used the [original run 39 installer archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094). Repair restored the payload and synthetic history survived repair and removal.
+* [Preview 46](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50639178124/job/156255243062) passed 130 tests, accessibility and rendering checks, packaging, lifecycle and standard account checks. The [rebuilt archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50639178124/artifacts/17371109914) is separate from the desktop candidate.
+
+OPEN · Follow the [run 39 desktop procedure](README.md#rc1-preview) for interactive Windows client installation, repair, removal, foreground launch in both Edge profiles, physical keyboard focus and audible NVDA. No final sign-off.

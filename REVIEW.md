@@ -912,3 +912,11 @@ OPEN · The local Chromium executable remains unavailable. No new browser or Win
 PASS for simulation only. [Repair checker and tests](https://github.com/jacobamason80-lab/Sentinel-AI/commit/863ea7adbcc1516e5ed1636490efa8438843e6fc) add an optional byte comparison through repair and uninstall. Linux Python 3.12 passed an intact sequence, seven damaged or incomplete sequences and refusal of an existing profile in normal and optimized modes. The application schema validator from 2fef95c accepted all 15 synthetic rows in memory. Eleven prior payload cases passed. The original run 39 archive and installer matched the verification tools. Application and installer unchanged.
 
 OPEN. Run the [separate Windows client repair and preservation procedure](README.md#rc1-preview) on run 39. Foreground launch, physical keyboard and audible NVDA checks still require interactive Windows sessions. No final sign-off.
+
+## 2026-12-20 UTC · Installed run 39 history preservation
+
+RETEST PASS on [Windows Server 2022](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50587502806/job/156093923835). The [first attempt](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50587439405) stopped before repair because the runner temporary folder was on a different drive. The [corrected workflow](https://github.com/jacobamason80-lab/Sentinel-AI/commit/6cae8943e8e3dffd2cc7eb25ac6c3a6dba6195c4) keeps the moved executable on the installation volume and checks its digest.
+
+The hosted job passed the simulated checkpoint tests, then installed the unchanged [run 39 package](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094) after checking the installer hash. The installed payload matched its baseline after repair. All 15 synthetic SQLite rows were preserved byte for byte through executable removal, reinstall and uninstall. The installation directory was gone after removal.
+
+OPEN. Silent installation on a hosted server leaves the [Windows client procedure](README.md#rc1-preview) outstanding. Test standard-user repair and removal, automatic foreground launch with both Edge profiles, physical keyboard focus and audible NVDA on isolated desktops. No final sign-off.

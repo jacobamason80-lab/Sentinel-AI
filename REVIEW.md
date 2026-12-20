@@ -900,3 +900,9 @@ Use [run 39](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566
 * PASS · [Installed Windows Edge recovery](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50572077048) verified automated keyboard navigation, focus return, outage clearing, reconnection, stale report rejection and a fresh PDF using synthetic data. The [separate preview rebuild](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50572002021) passed 130 tests. Its binary is excluded from run 39 acceptance.
 
 OPEN. Use the [updated worksheet](qa/rc1.html) on isolated Windows client desktops with fresh and prepared browser profiles. Check automatic visible foreground launch, physical keyboard focus, audible NVDA and client repair with the same installer. Keep Python-based repair checks separate from clean launch sessions. No final sign-off.
+
+## 2026-12-20 UTC · Repair installer identity regression
+
+PASS · [Verification changes](https://github.com/jacobamason80-lab/Sentinel-AI/commit/9ead95cf0d37335609bd085908e25e54d8b6c197) for the run 39 artifact and source above. The previous cross-check passed even when a temporary copy of the repair checker pointed to a different installer. The new check reads the literal without executing the repair script. Linux Python 3.12 verified the downloaded ZIP against the independent Actions digest and matched all three tools to the package. One valid declaration and six invalid cases passed in both normal and optimized Python. The separate 11 repair simulations and Node worksheet selection test passed. No installer or application changes.
+
+OPEN · The local Chromium executable remains unavailable. No new browser or Windows result is claimed. Follow the [run 39 client instructions](README.md#rc1-preview) for separate repair and clean desktop sessions. Automatic foreground launch, physical keyboard focus, audible NVDA and client repair remain unverified. No final sign-off.

@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import os
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -112,7 +114,55 @@ def simulate():
     print("Simulation only. One valid and ten invalid cases passed.")
 
 
-def observe(installer):
+def fixture_bytes():
+    # Only the generated in-memory database is ever opened by SQLite.
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE totals (minute INTEGER PRIMARY KEY, failed INTEGER, locked INTEGER)")
+        rows = [(1704067200 + 60 * i, i, i % 2) for i in range(15)]
+        db.executemany("INSERT INTO totals VALUES (?, ?, ?)", rows)
+        db.commit()
+        require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)])
+        require(db.execute("SELECT * FROM totals ORDER BY minute").fetchall() == rows)
+        return db.serialize()
+
+
+def check_history(folder, expected):
+    regular(folder)
+    require(folder.is_dir())
+    path = folder / "history.sqlite"
+    # Reject sidecars and unexpected files before reading any bytes.
+    require(list(folder.iterdir()) == [path])
+    regular(path)
+    require(path.is_file() and path.stat().st_size == len(expected))
+    with path.open("rb") as stream:
+        require(stream.read(len(expected) + 1) == expected)
+
+
+def require_absent(path):
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return
+    raise ValueError("Path already exists")
+
+
+def stage_history(folder, staging):
+    # The tester copies the fixture manually. Never write into an app profile.
+    require_absent(folder)
+    expected = fixture_bytes()
+    sample = staging / "SentinelAI"
+    sample.mkdir()
+    with (sample / "history.sqlite").open("xb") as stream:
+        stream.write(expected)
+    print("Copy only the SentinelAI folder from this temporary location into "
+          "%LOCALAPPDATA%. Stop if the destination exists. Keep this path private.")
+    print(staging)
+    input("Press Enter after copying. ")
+    check_history(folder, expected)
+    return expected
+
+
+def observe(installer, with_history=False):
     require(os.name == "nt")
     local = Path(os.environ["LOCALAPPDATA"])
     require(local.is_absolute())
@@ -122,14 +172,31 @@ def observe(installer):
     require(digest(installer) == PIN)
     before = payload(root)
     check_baseline(before)
+    checkpoints(installer, root, before, local / "SentinelAI", with_history)
+
+
+def checkpoints(installer, root, before, folder, with_history):
+    if with_history:
+        with TemporaryDirectory() as tmp:
+            expected = stage_history(folder, Path(tmp))
     input("Baseline captured. Press Enter only at the missing-file checkpoint. ")
     missing = payload(root)
     require(EXE not in missing)
     check_missing(before, missing)
+    if with_history:
+        check_history(folder, expected)
     require(digest(installer) == PIN)
     input("Only the executable is missing. Press Enter after reinstall finishes. ")
     require(digest(installer) == PIN)
     compare(before, missing, payload(root))
+    if with_history:
+        check_history(folder, expected)
+        print("Payload restored and synthetic history unchanged at repair checkpoints.")
+        input("Keep Sentinel closed and uninstall. Press Enter after uninstall finishes. ")
+        require_absent(root / EXE)
+        check_history(folder, expected)
+        print("Executable absent and synthetic history unchanged. Verify removal separately.")
+        return
     print("Payload restored. Launch, data preservation and release approval remain separate.")
 
 
@@ -138,11 +205,14 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--simulate", action="store_true")
     mode.add_argument("--installer", type=Path)
+    parser.add_argument("--with-history", action="store_true")
     args = parser.parse_args()
+    if args.with_history and not args.installer:
+        parser.error("--with-history requires --installer")
     try:
         if args.simulate:
             simulate()
         else:
-            observe(args.installer)
-    except (EOFError, OSError, ValueError, KeyError):
+            observe(args.installer, args.with_history)
+    except (EOFError, OSError, ValueError, KeyError, sqlite3.Error, AttributeError):
         raise SystemExit("STOP. Incomplete or mismatched evidence. No repair verdict.") from None

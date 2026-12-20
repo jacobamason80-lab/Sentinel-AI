@@ -1,0 +1,40 @@
+name: RC1 standard account repair
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc1-standard.yml', 'windows/standard.ps1', 'windows/standard-check.ps1']
+permissions:
+  contents: read
+  actions: read
+concurrency: sentinel-rc1-standard
+jobs:
+  standard:
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50566469479
+          name: Sentinel-Preview-e3fde10ea2472a8f692790c1ac1e7cd37fd4408a
+          path: ${{ runner.temp }}/candidate
+      - name: Check pinned installer and run disposable standard account test
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: psutil==7.2.2
+          if ($LASTEXITCODE) { throw 'Dependency setup failed' }
+          $setup = "$env:RUNNER_TEMP\candidate\SentinelAI-Preview.exe"
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne 'fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8') {
+              throw 'Unexpected installer'
+          }
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item -LiteralPath $setup -Destination dist
+          ./windows/standard.ps1

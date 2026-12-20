@@ -28,10 +28,35 @@ try {
     $shellLocal = [Environment]::GetFolderPath('LocalApplicationData', 'DoNotVerify')
     if ($shellLocal -ne $local) { exit 14 }
     $dir = Join-Path $local "Programs\SentinelAI"
-    if (Test-Path $dir) { exit 12 }
+    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Sentinel AI'
+    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelAI.LocalDashboard_is1'
+    if ((Test-Path $dir) -or (Test-Path $menu) -or (Test-Path $key) -or
+        (Test-Path "$local\SentinelAI")) { exit 12 }
     $stage = 20
     $setup = Start-Process "$PSScriptRoot\setup.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -PassThru -Wait
     if ($setup.ExitCode -ne 0 -or !(Test-Path "$dir\SentinelAI.exe")) { exit 21 }
+    $stage = 22
+    $exe = Join-Path $dir 'SentinelAI.exe'
+    $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+    $shortcut = Join-Path $menu 'Synthetic demo.lnk'
+    $other = Join-Path $menu 'Local monitoring.lnk'
+    if (!(Test-Path $shortcut) -or !(Test-Path $other)) { exit 23 }
+    # Only move files from this fresh installation in the disposable profile.
+    $holding = New-Item -ItemType Directory -Path (Join-Path $local 'RepairFixture')
+    Move-Item -LiteralPath $exe -Destination $holding.FullName
+    Move-Item -LiteralPath $shortcut -Destination $holding.FullName
+    if ((Test-Path $exe) -or (Test-Path $shortcut)) { exit 24 }
+    $stage = 25
+    $repair = Start-Process "$PSScriptRoot\setup.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -PassThru -Wait
+    if ($repair.ExitCode -or (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $hash) { exit 26 }
+    $shell = New-Object -ComObject WScript.Shell
+    foreach ($file in @($shortcut, $other)) {
+        if (!(Test-Path -LiteralPath $file -PathType Leaf)) { exit 27 }
+        $link = $shell.CreateShortcut($file)
+        $argsExpected = if ($file -eq $shortcut) { '--open-browser' } else { '--live --open-browser' }
+        if ($link.TargetPath -ne $exe -or $link.Arguments -cne $argsExpected) { exit 28 }
+    }
+    if ((Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion) -ne '1.0.0-rc1') { exit 29 }
     $stage = 30
     $demo = Start-Process "$dir\SentinelAI.exe" -WorkingDirectory $dir -PassThru
     try {
@@ -55,6 +80,7 @@ try {
     $stage = 40
     $remove = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT /NORESTART" -PassThru -Wait
     if ($remove.ExitCode -or (Test-Path $dir)) { exit 41 }
+    if ((Test-Path $key) -or (Test-Path $menu)) { exit 42 }
     $stage = 50
     & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -File "$PSScriptRoot\query.ps1" *> $null
     if ($LASTEXITCODE -eq 0) { exit 52 }

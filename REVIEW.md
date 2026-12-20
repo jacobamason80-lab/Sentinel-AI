@@ -929,3 +929,9 @@ RETEST PASS on hosted Windows Server 2022. The [original package test](https://g
 * [Separate preview rebuild](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50592842386/job/156111363977) passed the 130-test suite, browser checks, packaging, lifecycle and standard account test. Keep the [original run 39 installer](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094) for desktop acceptance.
 
 OPEN. Silent server tests do not verify interactive Windows client installation, repair and removal, foreground shortcut launch with fresh and prepared Edge profiles, physical keyboard focus or audible NVDA. Follow the [desktop procedure](README.md#rc1-preview). No final sign-off.
+
+## 2026-12-20 UTC · Installer changes during simulated repair
+
+PASS · Linux simulation only. The run 39 repair checker now has regression tests for a one-bit change in an equal-length synthetic installer before and after simulated reinstall. Each case required rejection before the next prompt. All four history test methods passed in normal and optimized Python. Removing either digest check in separate temporary copies made its corresponding test fail. The 11 payload simulations also passed.
+
+The application and run 39 installer are unchanged. Interactive Windows installation, repair, removal, foreground launch, physical keyboard and audible NVDA checks remain open. No final sign-off.

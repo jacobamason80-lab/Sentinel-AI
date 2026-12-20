@@ -31,6 +31,13 @@ class HistoryTests(unittest.TestCase):
 
             def respond(prompt):
                 step = next(steps)
+                if damage == "swap-move" and step == "restore":
+                    self.fail("Reinstall requested after installer changed")
+                if damage == "swap-restore" and step == "remove":
+                    self.fail("Uninstall requested after installer changed")
+                if damage == "swap-" + step:
+                    # Same size, one changed bit in the synthetic installer.
+                    installer.write_bytes(b"dummx")
                 if step == "copy":
                     staging = Path(output.getvalue().splitlines()[-1])
                     shutil.copytree(staging / "SentinelAI", folder)
@@ -62,6 +69,11 @@ class HistoryTests(unittest.TestCase):
         for case in ["copy", "move", "restore", "remove", "lost", "sidecar", "still installed"]:
             with self.subTest(case=case), self.assertRaises(ValueError):
                 self.run_sequence(case)
+
+    def test_installer_substitution(self):
+        for stage in ("move", "restore"):
+            with self.subTest(stage=stage), self.assertRaises(ValueError):
+                self.run_sequence("swap-" + stage)
 
     def test_existing_profile(self):
         with TemporaryDirectory() as tmp:

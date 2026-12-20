@@ -944,3 +944,9 @@ The application and run 39 installer are unchanged. Interactive Windows installa
 * [Windows preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50614960914/job/156179554732) passed 130 tests, accessibility and rendering checks, packaging, lifecycle and standard account checks. This separate rebuild does not replace run 39 for desktop testing.
 
 OPEN · Use the [desktop procedure](README.md#rc1-preview) for interactive Windows client install, repair and removal, foreground launch with both Edge profiles, physical keyboard focus and audible NVDA. No final sign-off.
+
+## 2026-12-20 UTC · Immediate detection of history changes
+
+[Regression tests](https://github.com/jacobamason80-lab/Sentinel-AI/commit/d070f9839bbdf90dab8b4ea2e69bf4221a12d81c) · All four methods passed on Linux with synthetic SQLite data and simulated prompts. Removing one history comparison at a time in temporary copies exposed three gaps in the previous tests. A later comparison could mask the missed checkpoint. The revised suite detected all four omissions individually, covering initial copy, missing executable, repair and removal. It also rejects advancing to uninstall with a database sidecar present.
+
+The application and run 39 installer are unchanged. Interactive Windows client installation, repair, removal, foreground launch with both Edge profiles, physical keyboard and audible NVDA remain open. No final sign-off.

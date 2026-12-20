@@ -1,4 +1,4 @@
-// Run with trusted run 33 inputs. The installer is read as data only.
+// Run with trusted run 39 inputs. The installer is read as data only.
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");

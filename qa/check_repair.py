@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 
 EXE = "SentinelAI.exe"
 GENERATED = {"unins000.dat", "unins000.exe"}
-# Installer from Actions run 33, artifact 17140172943.
-PIN = "c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d"
+# Installer from Actions run 39, artifact 17341752094.
+PIN = "fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8"
 
 
 def require(condition):

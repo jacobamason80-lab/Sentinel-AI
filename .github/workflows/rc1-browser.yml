@@ -38,13 +38,13 @@ jobs:
       - name: Fetch original archive with read-only artifact access
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api repos/jacobamason80-lab/Sentinel-AI/actions/artifacts/17140172943/zip > "$RUNNER_TEMP/rc1.zip"
+        run: gh api repos/jacobamason80-lab/Sentinel-AI/actions/artifacts/17341752094/zip > "$RUNNER_TEMP/rc1.zip"
       - name: Verify pinned files as data and test offline worksheet
         run: |
           archive="$RUNNER_TEMP/rc1.zip"
           setup="$RUNNER_TEMP/SentinelAI-Preview.exe"
-          echo "0ab8983ac8be7bf93cb607ff1099c009c66fda9a10fcde3182e7f924e102267c  $archive" | sha256sum --check --status
+          echo "ff95307783d34e165db0751c978e64a4c0222b4e3b69f988476c92eab6b58635  $archive" | sha256sum --check --status
           unzip -p "$archive" SentinelAI-Preview.exe > "$setup"
-          echo "c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d  $setup" | sha256sum --check --status
+          echo "fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8  $setup" | sha256sum --check --status
           node qa/check_rc1.cjs "$archive" "$setup"
           node qa/browser_rc1.cjs "$archive" "$setup"

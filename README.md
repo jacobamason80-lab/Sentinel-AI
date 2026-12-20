@@ -47,7 +47,7 @@ For an optional simulated rendering check, run `node check_render.cjs` with Node
 
 The Windows job compares every installed application file with its frozen build, requires both nonempty Inno uninstall files, checks that the launched process owns the dashboard port and exercises the demo in Chromium. It first tests a clean 1.0.0-rc1 install and removal. It then installs a rebuilt 0.1.0 preview, seeds synthetic data using that revision, upgrades to 1.0.0-rc1, reinstalls, tests repair and uninstalls. For repair the disposable runner moves the installed test executable outside the installation, verifies it is missing and runs the same installer again. The restored executable must match the frozen build. The job rechecks the full payload, shortcuts, synthetic demo and preserved history before removal. Checks cover registered versions, startup, database checksum and SQLite integrity. Only the candidate installer and evidence are uploaded. The baseline is rebuilt with the same dependencies and is not a historical signed binary. The smoke script refuses to run on an existing Sentinel profile or outside the hosted test environment.
 
-Before extracting the preview, use Python 3.12 on a separate verification machine. Keep the clean Windows test desktop free of Python. For run 33, the current checker needs only check_archive.py and verify_preview.py together from the same trusted revision of this repository. The original run 33 checkout still requires requirements.txt. Use the candidate's source revision for the --revision argument even when using the updated checker. Obtain the complete commit SHA, numeric run ID and artifact ZIP SHA-256 independently from the successful GitHub Actions run. Use the original ZIP, since repacking changes its digest. Replace each placeholder below.
+Before extracting the preview, use Python 3.12 on a separate verification machine. Keep the clean Windows test desktop free of Python. For run 39, the current checker needs only check_archive.py and verify_preview.py together from the same trusted revision of this repository. Use the candidate's source revision for the --revision argument even when using the updated checker. Obtain the complete commit SHA, numeric run ID and artifact ZIP SHA-256 independently from the successful GitHub Actions run. Use the original ZIP, since repacking changes its digest. Replace each placeholder below.
 
 ```powershell
 python check_archive.py preview.zip --revision FULL_COMMIT_SHA --run-id RUN_ID --digest sha256:ARTIFACT_DIGEST
@@ -204,15 +204,21 @@ Run `python check_suite.py` from the repository root on Windows with the test de
 
 <a id="rc1-preview"></a>
 
-### Windows preview 1.0.0-rc1 · 2026-12-17 UTC
+### Windows preview 1.0.0-rc1 · 2026-12-20 UTC
 
-For a desktop without Python, download [the offline RC1 verification page](qa/rc1.html) using Download raw file. Open the saved HTML locally in Edge or Chrome. Check the original ZIP before extraction and both files before installation. Verify and print both pages outside the test accounts so opening the guide cannot initialize the fresh Edge profile. This page is specific to run 33.
+Use run 39 for all new desktop checks. It passed hosted repair testing. Earlier worksheets and downloads refer to different binaries. Download the updated verification tools separately and record the run number on both printed pages.
 
-[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102/artifacts/17140172943) while signed into GitHub. The artifact expires December 31, 2026 at 16:53 UTC. Check [run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
+- Source `e3fde10ea2472a8f692790c1ac1e7cd37fd4408a`
+- ZIP SHA-256 `ff95307783d34e165db0751c978e64a4c0222b4e3b69f988476c92eab6b58635`
+- Installer SHA-256 `fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8`
+
+For a desktop without Python, download [the offline RC1 verification page](qa/rc1.html) using Download raw file. Open the saved HTML locally in Edge or Chrome. Check the original ZIP before extraction and both files before installation. Verify and print both pages outside the test accounts so opening the guide cannot initialize the fresh Edge profile. This page is specific to run 39.
+
+[Download the preview ZIP](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094) while signed into GitHub. The artifact expires January 3, 2027 at 01:50 UTC. Check [run 39](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479) and REVIEW.md for verification details. Extract the verified ZIP, run SentinelAI-Preview.exe in an isolated Windows environment, then choose Sentinel AI → Synthetic demo from Start. The installer is unsigned. Keep Local monitoring off during demo testing. Final v1.0 review remains open.
 
 #### Recheck copies without opening Edge
 
-On the preparation computer, review [verify-rc1.ps1](https://github.com/jacobamason80-lab/Sentinel-AI/blob/77a48b29d08a8f92b3e1671bc7365c891c052ce3/qa/verify-rc1.ps1) against the published hashes. Transfer a trusted copy of this script separately from the candidate. In the isolated Windows account, place the script and original archive renamed preview.zip in a new empty folder. From that folder in Windows PowerShell run
+On the preparation computer, review [verify-rc1.ps1](qa/verify-rc1.ps1) against the published hashes. Transfer a trusted copy of this script separately from the candidate. In the isolated Windows account, place the script and original archive renamed preview.zip in a new empty folder. From that folder in Windows PowerShell run
 
 ```powershell
 powershell.exe -NoProfile -File .\verify-rc1.ps1 -Archive
@@ -286,7 +292,7 @@ If a refresh fails while you are using a control inside the readings panel, focu
 
 ### RC1 offline browser regression
 
-For maintainers on Linux, use Node 24 with playwright-core 1.62.1 available to Node, a trusted Chromium executable and Poppler pdftotext on PATH. Set CHROMIUM_PATH to the executable. In a disposable environment, after verifying the run 33 archive with check_archive.py and extracting the installer, run
+For maintainers on Linux, use Node 24 with playwright-core 1.62.1 available to Node, a trusted Chromium executable and Poppler pdftotext on PATH. Set CHROMIUM_PATH to the executable. In a disposable environment, after verifying the run 39 archive with check_archive.py and extracting the installer, run
 
 ```sh
 node qa/browser_rc1.cjs preview.zip SentinelAI-Preview.exe

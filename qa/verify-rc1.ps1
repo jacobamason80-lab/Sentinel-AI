@@ -3,10 +3,10 @@ param([switch]$Archive)
 $ErrorActionPreference = 'Stop'
 if ($Archive) {
     $name = 'preview.zip'
-    $expected = '0ab8983ac8be7bf93cb607ff1099c009c66fda9a10fcde3182e7f924e102267c'
+    $expected = 'ff95307783d34e165db0751c978e64a4c0222b4e3b69f988476c92eab6b58635'
 } else {
     $name = 'SentinelAI-Preview.exe'
-    $expected = 'c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d'
+    $expected = 'fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8'
 }
 try {
     $path = Join-Path $PSScriptRoot $name
@@ -17,8 +17,8 @@ try {
         throw 'Mismatch'
     }
 } catch {
-    Write-Output "STOP. Cannot verify $name against run 33. Do not extract or install."
+    Write-Output "STOP. Cannot verify $name against run 39. Do not extract or install."
     exit 1
 }
-Write-Output "MATCH. $name matches run 33. File identity only."
+Write-Output "MATCH. $name matches run 39. File identity only."
 exit 0

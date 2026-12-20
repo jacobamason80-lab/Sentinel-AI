@@ -15,7 +15,7 @@ th:first-child{width:48%}
 </style>
 <main>
 <h1>Sentinel AI · Windows RC1</h1>
-<p>Run 33 · 1.0.0-rc1 · unsigned · synthetic demo only. Use a disposable Windows desktop with no Python or previous Sentinel installation. Prepare NVDA with working speech. Keep local monitoring off.</p>
+<p>Run 39 · 1.0.0-rc1 · unsigned · synthetic demo only. Use a disposable Windows desktop with no Python or previous Sentinel installation. Prepare NVDA with working speech. Keep local monitoring off.</p>
 <p>Verify and print outside the test accounts. Opening this page in a fresh Edge profile can change its first launch. Disable print headers and footers to omit local paths. Read page two before installing.</p>
 <section>
 <label for="files">Select the original Actions ZIP first. After it matches, extract SentinelAI-Preview.exe into the same folder and select both files together.</label>
@@ -33,7 +33,7 @@ th:first-child{width:48%}
 </ol>
 <p>Record the UTC time, build, Windows and browser versions, NVDA version, and pass, fail or untested for each step. Separate visible changes from audible speech. Omit identifying information, screenshots, recordings and logs. These checks alone cannot authorize release.</p>
 <article>
-<h2>RC1 launch comparison</h2>
+<h2>RC1 launch comparison · Run 39</h2>
 <p>Use two disposable Windows sessions from the same clean snapshot with Edge as default. Keep the verified files unchanged. Check the installer hash again after copying. Use the same versions and standard permissions in both sessions. Do not sign in to Edge or change policies.</p>
 <ol>
 <li><strong>Fresh</strong> — Leave Edge unopened until the demo shortcut starts it. If setup appears, record the result before interacting.</li>
@@ -65,8 +65,8 @@ th:first-child{width:48%}
 </main>
 <script>
 const expected = {
-  zip: "0ab8983ac8be7bf93cb607ff1099c009c66fda9a10fcde3182e7f924e102267c",
-  exe: "c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d"
+  zip: "ff95307783d34e165db0751c978e64a4c0222b4e3b69f988476c92eab6b58635",
+  exe: "fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8"
 };
 const picker = document.getElementById("files");
 const statusBox = document.getElementById("result");
@@ -92,7 +92,7 @@ picker.onchange = async () => {
       const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
       if (hash !== expected[kind]) throw Error();
     }
-    if (id === selection) statusBox.textContent = !exe ? "ZIP matches. Extract and select both files before installing." : "Both hashes match run 33. Desktop testing is still required.";
+    if (id === selection) statusBox.textContent = !exe ? "ZIP matches. Extract and select both files before installing." : "Both hashes match run 39. Desktop testing is still required.";
   } catch {
     if (id === selection) statusBox.textContent = "Verification failed. Do not install. Check both files and use a current browser with Web Crypto.";
   }

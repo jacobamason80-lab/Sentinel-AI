@@ -976,3 +976,12 @@ Both hosted Windows jobs passed at [d070f98](https://github.com/jacobamason80-la
 * [Preview 46](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50639178124/job/156255243062) passed 130 tests, accessibility and rendering checks, packaging, lifecycle and standard account checks. The [rebuilt archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50639178124/artifacts/17371109914) is separate from the desktop candidate.
 
 OPEN · Follow the [run 39 desktop procedure](README.md#rc1-preview) for interactive Windows client installation, repair, removal, foreground launch in both Edge profiles, physical keyboard focus and audible NVDA. No final sign-off.
+
+## 2026-12-20 UTC · Security event window boundaries
+
+PASS in an isolated Linux simulation. The tested [monitor.py](https://github.com/jacobamason80-lab/Sentinel-AI/blob/bcee8ea445112036c5390e45e89ebe42d5cef9b4/monitor.py) matched the run 39 source byte for byte. The run 39 archive SHA-256 matched GitHub artifact 17341752094.
+
+* For each of 4625 and 4740, simulated one record at every integer offset from −901 through 0 seconds relative to the end of the window. All 1,804 cases passed. The reader rejected both outside endpoints for each ID. Every accepted record landed in the expected minute with the correct count and alert state.
+* Tested 0, 1, 4, 5, 1,999, 2,000, 2,001 and 2,002 failed logins. Verified the five-failure threshold, limited result at 2,001 and rejection at 2,002. All 52 incomplete count footers returned an unavailable state without partial rows.
+
+These checks substituted process output. They did not execute PowerShell or read a Windows log. Interactive Windows client checks above remain open. No final sign-off.

@@ -882,3 +882,11 @@ PASS for simulation. The prior checker accepted an empty directory named Sentine
 PASS for [hosted Windows build](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50560908729) including suite, accessibility, rendering, smoke and standard account steps. [Separate preview archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50560908729/artifacts/17338864356) metadata reports `sha256:49653742a0d38a29f25465301a11965a515c7c4a8b2fdbda7138a722f776344b`. The hosted build did not run the interactive checker. Run 33 remains the pinned desktop candidate.
 
 OPEN. Next run the corrected checker during actual repair on an isolated Windows client and complete the fresh and prepared shortcut, physical keyboard and audible NVDA checks. No final sign-off.
+
+## 2026-12-20 UTC · Installed executable repair on hosted Windows
+
+PASS for the [tested revision](https://github.com/jacobamason80-lab/Sentinel-AI/commit/e3fde10ea2472a8f692790c1ac1e7cd37fd4408a) on [hosted Windows](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/job/156028421434). All 130 tests passed. After upgrade and intact reinstall, the smoke test moved only the installed test executable to runner temporary storage and confirmed its absence. The same installer restored the executable with the frozen build hash. Installed payload, Start menu targets, synthetic demo relaunch, synthetic SQLite checksum and integrity checks passed. Verified the repair success message and subsequent uninstall checks.
+
+Downloaded the [tested archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094) and verified its structure, run, commit, installer and performance records with the isolated offline checker. ZIP `sha256:ff95307783d34e165db0751c978e64a4c0222b4e3b69f988476c92eab6b58635`. Installer SHA-256 `fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8`.
+
+OPEN. This was an actual hosted installer test with synthetic data. Run 33 remains a different desktop candidate and its offline checker still matches that original archive. Do not combine acceptance results across binaries. Next verify repair and interactive launch on the same chosen Windows client package, including foreground visibility with fresh and prepared browser profiles, physical keyboard focus and audible NVDA. No final sign-off.

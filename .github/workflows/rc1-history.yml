@@ -1,0 +1,93 @@
+name: RC1 repair and history preservation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rc1-history.yml', 'qa/check_repair.py', 'qa/test_repair_history.py']
+permissions:
+  contents: read
+  actions: read
+concurrency: sentinel-rc1-history
+jobs:
+  preservation:
+    if: github.repository == 'jacobamason80-lab/Sentinel-AI' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50566469479
+          name: Sentinel-Preview-e3fde10ea2472a8f692790c1ac1e7cd37fd4408a
+          path: ${{ runner.temp }}/candidate
+      - name: Run synthetic checkpoint tests on Windows
+        run: python -I -S qa/test_repair_history.py
+      - name: Verify repair and removal against the original run 39 installer
+        shell: python -I -S {0}
+        run: |
+          import os
+          from pathlib import Path
+          import runpy
+          import subprocess
+
+          qa = runpy.run_path("qa/check_repair.py")
+          require = qa["require"]
+          absent = qa["require_absent"]
+          require(os.name == "nt" and "${{ runner.environment }}" == "github-hosted")
+          temp = Path(os.environ["RUNNER_TEMP"])
+          local = Path(os.environ["LOCALAPPDATA"])
+          require(temp.is_absolute() and local.is_absolute())
+          installer = temp / "candidate" / "SentinelAI-Preview.exe"
+          root = local / "Programs" / "SentinelAI"
+          profile = local / "SentinelAI"
+          held = temp / "held-rc1.bin"
+          for folder in (local, root.parent, temp):
+              qa["regular"](folder)
+          for path in (root, profile, held):
+              absent(path)
+
+          def run(binary):
+              if binary == installer:
+                  require(qa["digest"](binary) == qa["PIN"])
+              else:
+                  require(binary == root / "unins000.exe")
+                  qa["digest"](binary)
+              result = subprocess.run([binary, "/VERYSILENT", "/NORESTART",
+                                       "/SUPPRESSMSGBOXES"], timeout=90,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              require(result.returncode == 0)
+
+          run(installer)
+          before = qa["payload"](root)
+          qa["check_baseline"](before)
+          expected = qa["fixture_bytes"]()
+          profile.mkdir()
+          with (profile / "history.sqlite").open("xb") as stream:
+              stream.write(expected)
+          check = qa["check_history"]
+          check(profile, expected)
+          print("Installed and seeded synthetic history")
+          (root / qa["EXE"]).rename(held)
+          missing = qa["payload"](root)
+          qa["check_missing"](before, missing)
+          check(profile, expected)
+          run(installer)
+          qa["compare"](before, missing, qa["payload"](root))
+          check(profile, expected)
+          print("Payload restored and history unchanged")
+          run(root / "unins000.exe")
+          # Inno Setup can remove its final files in a child process.
+          import time
+          for attempt in range(60):
+              if not root.exists():
+                  break
+              time.sleep(0.5)
+          absent(root)
+          check(profile, expected)
+          print("Install folder removed and history unchanged")

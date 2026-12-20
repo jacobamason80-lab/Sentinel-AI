@@ -31,6 +31,12 @@ class HistoryTests(unittest.TestCase):
 
             def respond(prompt):
                 step = next(steps)
+                # Persistent damage could otherwise be caught one prompt too late.
+                previous = {"move": "copy", "restore": "move", "remove": "restore"}
+                if step in previous and damage == previous[step]:
+                    self.fail("Advanced after history changed at " + damage)
+                if damage == "sidecar" and step == "remove":
+                    self.fail("Uninstall requested with a history sidecar present")
                 if damage == "swap-move" and step == "restore":
                     self.fail("Reinstall requested after installer changed")
                 if damage == "swap-restore" and step == "remove":

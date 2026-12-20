@@ -1,8 +1,25 @@
-# Sentinel AI release checklist · 2026-12-17 UTC
+# Sentinel AI release checklist · 2026-12-20 UTC
 
-**OPEN · no release or final sign-off.** SOL v1.0 passed its full 60-minute review and received sign-off on 2026-12-13 at 05:26:13 UTC. The available Windows installer archive digest matched the signed report.
+**OPEN · no release or final sign-off.** SOL v1.0 passed its full 60-minute review and received sign-off on 2026-12-13 at 05:26:13 UTC. The available Windows installer archive digest matched the review record.
 
-## Candidate evidence as of December 17
+## Desktop candidate · December 20 UTC
+
+Use the [run 39 installer archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094) from [e3fde10](https://github.com/jacobamason80-lab/Sentinel-AI/commit/e3fde10ea2472a8f692790c1ac1e7cd37fd4408a) for the [desktop procedure](README.md#rc1-preview). Run 33 is historical. Preview 46 is a separate rebuild.
+
+**OPEN** · Interactive Windows client installation, repair and removal, foreground launch with fresh and prepared Edge profiles, physical keyboard focus and audible NVDA still need verification. The candidate is unsigned. A durable release and final UTC sign-off remain pending.
+
+### Run 39 performance evidence
+
+PASS for archive integrity. Rechecked the ZIP and installer hashes, both performance file hashes, and the matching source, run, installer and phase fields. These measurements come from the hosted Windows synthetic checks recorded at 2026-12-20 01:49:57 UTC.
+
+| Setup | Snapshot p95 (100 requests) | Report maximum (5 requests) | Highest sampled server RSS |
+| --- | ---: | ---: | ---: |
+| Clean | 1.580 ms | 6.367 ms | 60.21 MiB |
+| Upgrade from rebuilt 0.1.0 | 1.606 ms | 6.300 ms | 60.13 MiB |
+
+These short samples cannot establish long-term memory use or predict desktop performance.
+
+## Historical candidate evidence as of December 17
 
 [Windows run 33](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50104904102) tested [67dcaf9](https://github.com/jacobamason80-lab/Sentinel-AI/commit/67dcaf958e7d818c09f962344ee9b136e4e2107f). The RC1 entry below records artifact hashes. Repeat affected checks after any build change.
 

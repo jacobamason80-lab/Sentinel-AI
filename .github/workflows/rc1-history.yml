@@ -46,7 +46,7 @@ jobs:
           installer = temp / "candidate" / "SentinelAI-Preview.exe"
           root = local / "Programs" / "SentinelAI"
           profile = local / "SentinelAI"
-          held = temp / "held-rc1.bin"
+          held = root.parent / "held-rc1.bin"
           for folder in (local, root.parent, temp):
               qa["regular"](folder)
           for path in (root, profile, held):
@@ -74,6 +74,7 @@ jobs:
           check(profile, expected)
           print("Installed and seeded synthetic history")
           (root / qa["EXE"]).rename(held)
+          require(qa["digest"](held) == before[qa["EXE"]])
           missing = qa["payload"](root)
           qa["check_missing"](before, missing)
           check(profile, expected)
@@ -90,4 +91,5 @@ jobs:
               time.sleep(0.5)
           absent(root)
           check(profile, expected)
+          held.unlink()
           print("Install folder removed and history unchanged")

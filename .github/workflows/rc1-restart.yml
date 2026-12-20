@@ -23,15 +23,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 50104904102
-          name: Sentinel-Preview-67dcaf958e7d818c09f962344ee9b136e4e2107f
+          run-id: 50566469479
+          name: Sentinel-Preview-e3fde10ea2472a8f692790c1ac1e7cd37fd4408a
           path: ${{ runner.temp }}/candidate
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
       - name: Install RC1, exercise synthetic demo in Edge and uninstall
         shell: pwsh
         run: |
           $setup = "$env:RUNNER_TEMP\candidate\SentinelAI-Preview.exe"
-          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne 'c90672693fb93af09168a5ed949d02f26061cb7fad1fadfa8622962b681b248d') {
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne 'fc4d4d088a9c36521a4744151bcfcf5c95b9d3d9b3a76b32dafcd2c5686f76b8') {
               throw 'Unexpected installer'
           }
           $dir = "$env:LOCALAPPDATA\Programs\SentinelAI"

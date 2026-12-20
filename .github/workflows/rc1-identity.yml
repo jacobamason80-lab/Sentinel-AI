@@ -19,7 +19,7 @@ jobs:
       - name: Obtain original ZIP as data
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api repos/jacobamason80-lab/Sentinel-AI/actions/artifacts/17140172943/zip > "$env:RUNNER_TEMP/preview.zip"
+        run: gh api repos/jacobamason80-lab/Sentinel-AI/actions/artifacts/17341752094/zip > "$env:RUNNER_TEMP/preview.zip"
       - name: Verify original, missing and altered files without running the installer
         shell: pwsh
         run: |

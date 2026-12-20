@@ -35,20 +35,34 @@ try {
     $stage = 20
     $setup = Start-Process "$PSScriptRoot\setup.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -PassThru -Wait
     if ($setup.ExitCode -ne 0 -or !(Test-Path "$dir\SentinelAI.exe")) { exit 21 }
+    function Read-Digest([string]$filePath) {
+        $algorithm = [Security.Cryptography.SHA256]::Create()
+        try {
+            $stream = [IO.File]::OpenRead($filePath)
+            try { return [BitConverter]::ToString($algorithm.ComputeHash($stream)) }
+            finally { $stream.Dispose() }
+        } finally { $algorithm.Dispose() }
+    }
     $stage = 22
     $exe = Join-Path $dir 'SentinelAI.exe'
-    $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+    $hash = Read-Digest $exe
     $shortcut = Join-Path $menu 'Synthetic demo.lnk'
     $other = Join-Path $menu 'Local monitoring.lnk'
     if (!(Test-Path $shortcut) -or !(Test-Path $other)) { exit 23 }
     # Only move files from this fresh installation in the disposable profile.
-    $holding = New-Item -ItemType Directory -Path (Join-Path $local 'RepairFixture')
-    Move-Item -LiteralPath $exe -Destination $holding.FullName
-    Move-Item -LiteralPath $shortcut -Destination $holding.FullName
+    $stage = 61
+    $holding = Join-Path $local 'RepairFixture'
+    if (Test-Path $holding) { exit 61 }
+    [IO.Directory]::CreateDirectory($holding) | Out-Null
+    $stage = 62
+    [IO.File]::Move($exe, (Join-Path $holding 'held.bin'))
+    $stage = 63
+    [IO.File]::Move($shortcut, (Join-Path $holding 'held.lnk'))
     if ((Test-Path $exe) -or (Test-Path $shortcut)) { exit 24 }
     $stage = 25
     $repair = Start-Process "$PSScriptRoot\setup.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -PassThru -Wait
-    if ($repair.ExitCode -or (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $hash) { exit 26 }
+    if ($repair.ExitCode -or (Read-Digest $exe) -ne $hash) { exit 26 }
+    $stage = 64
     $shell = New-Object -ComObject WScript.Shell
     foreach ($file in @($shortcut, $other)) {
         if (!(Test-Path -LiteralPath $file -PathType Leaf)) { exit 27 }
@@ -56,6 +70,7 @@ try {
         $argsExpected = if ($file -eq $shortcut) { '--open-browser' } else { '--live --open-browser' }
         if ($link.TargetPath -ne $exe -or $link.Arguments -cne $argsExpected) { exit 28 }
     }
+    $stage = 65
     if ((Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion) -ne '1.0.0-rc1') { exit 29 }
     $stage = 30
     $demo = Start-Process "$dir\SentinelAI.exe" -WorkingDirectory $dir -PassThru

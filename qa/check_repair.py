@@ -39,6 +39,8 @@ def payload(root):
             regular(item)
             name = item.relative_to(root).as_posix()
             if item.is_dir():
+                require(name.casefold() != EXE.casefold())
+                files[name + "/"] = None
                 visit(item)
             elif name not in GENERATED:
                 require(item.is_file())
@@ -46,12 +48,17 @@ def payload(root):
                     files[name] = hashlib.file_digest(stream, "sha256").hexdigest()
 
     visit(root)
-    require(any(name.startswith("_internal/") for name in files))
+    require(any(name.startswith("_internal/") and value is not None
+                for name, value in files.items()))
     return files
 
 
-def check_missing(before, missing):
+def check_baseline(before):
     require(EXE in before and before[EXE] != hashlib.sha256(b"").hexdigest())
+
+
+def check_missing(before, missing):
+    check_baseline(before)
     require(missing == {k: v for k, v in before.items() if k != EXE})
 
 
@@ -78,6 +85,8 @@ def simulate():
         last = fixture("after", True)
         compare(first, absent, last)
         for middle, final in [(first, last), ({}, last), (absent, absent),
+                              ({**absent, "extra/": None}, last),
+                              (absent, {**last, "extra/": None}),
                               (absent, {**last, EXE: "changed"}),
                               (absent, {**last, "_internal/sample": "changed"}),
                               (absent, {**last, "extra": "unexpected"})]:
@@ -86,7 +95,21 @@ def simulate():
             except ValueError:
                 continue
             raise AssertionError("Accepted an invalid sequence")
-    print("Simulation only. One valid and six invalid sequences passed.")
+        root = Path(tmp) / "missing"
+        (root / EXE).mkdir()
+        try:
+            payload(root)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Directory mistaken for missing executable")
+        try:
+            check_baseline({**first, EXE: hashlib.sha256(b"").hexdigest()})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Empty baseline accepted")
+    print("Simulation only. One valid and ten invalid cases passed.")
 
 
 def observe(installer):
@@ -98,7 +121,7 @@ def observe(installer):
     regular(root.parent)
     require(digest(installer) == PIN)
     before = payload(root)
-    require(EXE in before)
+    check_baseline(before)
     input("Baseline captured. Press Enter only at the missing-file checkpoint. ")
     missing = payload(root)
     require(EXE not in missing)

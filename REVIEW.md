@@ -935,3 +935,12 @@ OPEN. Silent server tests do not verify interactive Windows client installation,
 PASS · Linux simulation only. The run 39 repair checker now has regression tests for a one-bit change in an equal-length synthetic installer before and after simulated reinstall. Each case required rejection before the next prompt. All four history test methods passed in normal and optimized Python. Removing either digest check in separate temporary copies made its corresponding test fail. The 11 payload simulations also passed.
 
 The application and run 39 installer are unchanged. Interactive Windows installation, repair, removal, foreground launch, physical keyboard and audible NVDA checks remain open. No final sign-off.
+
+## 2026-12-20 UTC · Windows retest of installer substitution checks
+
+[Revision b043d25](https://github.com/jacobamason80-lab/Sentinel-AI/commit/b043d255f685502fe2d06963a40dc09633ec0c47) passed both hosted Windows jobs.
+
+* [Repair and history](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50614960966/job/156179554607) passed all four test methods with simulated prompts, including both substitution cases. The separate installed test used the [original run 39 package](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094). Repair restored the payload. Uninstall removed the installation folder. Synthetic SQLite history remained unchanged after both operations.
+* [Windows preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50614960914/job/156179554732) passed 130 tests, accessibility and rendering checks, packaging, lifecycle and standard account checks. This separate rebuild does not replace run 39 for desktop testing.
+
+OPEN · Use the [desktop procedure](README.md#rc1-preview) for interactive Windows client install, repair and removal, foreground launch with both Edge profiles, physical keyboard focus and audible NVDA. No final sign-off.

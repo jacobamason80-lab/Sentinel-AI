@@ -1,5 +1,6 @@
 """Cross-check offline RC1 guides against an independently verified Actions ZIP."""
 import argparse
+import ast
 import hashlib
 from pathlib import Path
 import re
@@ -17,6 +18,16 @@ def check(archive, digest, folder):
                 binary = hashlib.file_digest(installer, "sha256").hexdigest()
     html = (folder / "rc1.html").read_text(encoding="utf-8")
     shell = (folder / "verify-rc1.ps1").read_text(encoding="utf-8")
+    # Read the repair checker's literal without running its code.
+    tree = ast.parse((folder / "check_repair.py").read_text(encoding="utf-8"))
+    assignments = [node for node in tree.body if isinstance(node, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == "PIN" for t in node.targets)]
+    writes = [n for n in ast.walk(tree) if isinstance(n, ast.Name)
+              and n.id == "PIN" and isinstance(n.ctx, (ast.Store, ast.Del))]
+    if (len(writes) != 1 or len(assignments) != 1
+            or not isinstance(assignments[0].value, ast.Constant)
+            or assignments[0].value.value != binary):
+        raise ValueError("Repair checker pin differs from run 39")
     expected = [actual, binary]
     if re.findall(r"(?m)^\s*(zip|exe): \"([a-f0-9]{64})\"", html) != [("zip", actual), ("exe", binary)]:
         raise ValueError("Worksheet pins differ from run 39")
@@ -30,4 +41,4 @@ if __name__ == "__main__":
     parser.add_argument("digest", help="Independent SHA-256 from Actions artifact 17341752094")
     args = parser.parse_args()
     check(args.archive, args.digest, Path(__file__).resolve().parent)
-    print("Both offline guides match the supplied archive and installer hashes.")
+    print("Both offline guides and the repair checker match the supplied archive and installer hashes.")

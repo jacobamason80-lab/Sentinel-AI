@@ -51,6 +51,8 @@ class HistoryTests(unittest.TestCase):
                     exe.unlink()
                 elif step == "restore":
                     exe.write_bytes(b"app")
+                elif damage == "partial removal":
+                    exe.unlink()
                 elif damage != "still installed":
                     shutil.rmtree(root)
                 if damage == step:
@@ -62,7 +64,7 @@ class HistoryTests(unittest.TestCase):
                     history.unlink()
 
             run = qa["checkpoints"]
-            with patch.dict(run.__globals__, PIN=hashlib.sha256(b"dummy").hexdigest()), \
+            with patch("time.sleep"), patch.dict(run.__globals__, PIN=hashlib.sha256(b"dummy").hexdigest()), \
                     patch("builtins.input", side_effect=respond):
                 run(installer, root, qa["payload"](root), folder, True)
             self.assertIsNone(next(steps, None))
@@ -72,7 +74,7 @@ class HistoryTests(unittest.TestCase):
         self.run_sequence()
 
     def test_rejections(self):
-        for case in ["copy", "move", "restore", "remove", "lost", "sidecar", "still installed"]:
+        for case in ["copy", "move", "restore", "remove", "lost", "sidecar", "still installed", "partial removal"]:
             with self.subTest(case=case), self.assertRaises(ValueError):
                 self.run_sequence(case)
 

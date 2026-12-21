@@ -1068,3 +1068,12 @@ No executable was launched in this check. Continue interactive Windows testing w
 **48 synthetic layouts passed** on Linux using the report function at 1e45c0a (app.py blob a3c92e3). The matrix combined full and limited coverage, zero or eight UTC day rows, three interface states and four sign-in/lockout count pairs (2000/0, 0/2000, 1000/1000, 0/0). Fixtures deliberately combined independent display extremes, including up to four alerts. They do not model consistent event histories.
 
 PyMuPDF found one page per case with the demo label. Extracted words stayed within the page margins and no pair overlapped by one square point or more. All sixteen large daily counts appeared in populated cases. Limited coverage displayed unknown totals for absent event types. This checks PDF geometry and selected text only. Browser reflow was not retested because the local Chromium executable was unavailable. Interactive Windows review remains open.
+
+### Keyboard and text spacing · December 21, 2026 UTC
+
+[Regression test 4014fda](https://github.com/jacobamason80-lab/Sentinel-AI/commit/4014fda12ed87bdbf1aa55e2e426383c5b0c000e) used synthetic data in both jobs.
+
+* [Hosted Linux Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50825477198/job/156858804767) passed at 14:48:41 UTC with forced colors on and off. At 320 CSS pixels with increased letter, word, line and paragraph spacing, simulated Tab and Space reached seven controls with computed focus outlines, paused refresh and opened three disclosures. The tables contained 15 minute rows and 24 hourly rows without page-level horizontal scrolling. This does not establish that every cell is legible.
+* [Hosted Windows Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50825477216/job/156858803697) passed the installed run 39 restart checks at 14:47:31 UTC, including focus recovery, stale PDF rejection and replacement download. The spacing test ran only on Linux.
+
+Desktop acceptance remains open. Next verify interactive installation, repair, removal, Edge foreground launch with both profiles, physical keyboard focus and audible NVDA on a Windows client.

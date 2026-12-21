@@ -1130,4 +1130,8 @@ The offline guide and repair hashes matched the GitHub artifact and extracted in
 
 **PASS** · Test revision `4a7ab12a9458470612b5fabf426db5c6d799fbb6` passed in [source Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50917433074/job/157177341330) and [installed Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50917432921/job/157177341181). Browser interception simulated broken JSON, a negative failure count, a partial-response header and a wrong media type. Each cleared the displayed failure count, minute and hour rows, SOL note and PDF link. Keyboard refresh restored a synthetic note and a PDF link matching the recovered revision. No application or installer changes.
 
+### 2026-12-21 23:44 UTC · PDF transfer failures
+
+**PASS** · Test revision `817bbd9837bcbf6b96d47eecc90cf8b39cdcf47b` passed in [source Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50927989524/job/157212870928) and [installed Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50927989422/job/157212869436). Browser interception simulated a missing PDF signature, missing end marker, wrong media type, HTTP 206 and a Content-Range header on HTTP 200 using copies of a synthetic report. Each produced error feedback with focus retained and zero downloads. Enter then downloaded one unmodified report successfully. These checks cover transfer handling only. The application and installer are unchanged.
+
 **OPEN** · [Windows client checks](qa/rc1.html) still need interactive setup, foreground launch, physical keyboard, audible NVDA, repair and removal evidence. Final sign-off pending.

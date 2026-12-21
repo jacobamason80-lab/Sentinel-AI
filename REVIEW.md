@@ -985,3 +985,9 @@ PASS in an isolated Linux simulation. The tested [monitor.py](https://github.com
 * Tested 0, 1, 4, 5, 1,999, 2,000, 2,001 and 2,002 failed logins. Verified the five-failure threshold, limited result at 2,001 and rejection at 2,002. All 52 incomplete count footers returned an unavailable state without partial rows.
 
 These checks substituted process output. They did not execute PowerShell or read a Windows log. Interactive Windows client checks above remain open. No final sign-off.
+
+## 2026-12-21 UTC · Concurrent explanation requests
+
+PASS on Linux with Python 3.12 using an in-process FastAPI client and synthetic data. The [regression test](https://github.com/jacobamason80-lab/Sentinel-AI/blob/cba256d55a4b16f438292810e7d98db2c95db66c/test_explanation_recovery.py) substituted the model call. Eight overlapping requests returned HTTP 429 while one explanation was pending. PDF export remained available. A simulated read timeout returned the generic HTTP 503 message and a retry succeeded. Demo history stayed off disk.
+
+Run `python -m unittest -v test_explanation_recovery` from the source root. No live model or Windows desktop was used. The tested app.py matched run 39. Hosted Windows confirmation of this new test and interactive client QA remain open.

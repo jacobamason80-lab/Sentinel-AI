@@ -208,8 +208,12 @@ async function reflow(browser, forcedColors) {
         if (item.matches("p")) item.style.marginBottom = "2em";
       }
     });
-    for (const target of ["#refresh","#pause","#timeline summary","#panel article:has(#handoff) summary",
-                          "#handoff","#trend summary","#pdf"]) {
+    assert.equal(await page.evaluate(() => innerWidth), 320);
+    assert.equal(await page.evaluate(() => matchMedia("(forced-colors: active)").matches),
+      forcedColors === "active");
+    const order = ["#refresh","#pause","#timeline summary","#panel article:has(#handoff) summary",
+                          "#handoff","#trend summary","#pdf"];
+    for (const target of order) {
       await page.keyboard.press("Tab");
       const control = page.locator(target);
       assert(await control.evaluate(el => el === document.activeElement &&
@@ -222,6 +226,17 @@ async function reflow(browser, forcedColors) {
     assert.equal(await page.locator("#hours tr").count(), 24);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       "Horizontal overflow with increased text spacing");
+    for (const name of ["Minute totals in UTC", "Hourly totals and coverage"]) {
+      const table = page.getByRole("table", {name, exact:true});
+      assert(await table.isVisible());
+      assert.equal(await table.getByRole("columnheader").count(), name.startsWith("Minute") ? 3 : 4);
+    }
+    for (const target of order.slice(0,-1).reverse()) {
+      await page.keyboard.press("Shift+Tab");
+      assert(await page.locator(target).evaluate(el => el === document.activeElement),
+        "Backward navigation failed on " + target);
+    }
+    console.log("Named tables, column headers and reverse keyboard navigation passed");
     console.log("320px expanded tables, keyboard and spacing passed, forced colors " + forcedColors);
   } finally { await page.close(); }
 }
@@ -230,9 +245,7 @@ async function reflow(browser, forcedColors) {
   const browser = await chromium.launch(installed ? {channel:"msedge", headless:false} : {executablePath:process.env.CHROMIUM_PATH});
   try {
     await exercise(browser);
-    if (!installed) {
-      for (const mode of ["none","active"]) await reflow(browser, mode);
-    }
+    for (const mode of ["none","active"]) await reflow(browser, mode);
   }
   finally { try { await stop(); } finally { await browser.close(); } }
 })().catch(error => { console.error(error.message); process.exitCode = 1; });

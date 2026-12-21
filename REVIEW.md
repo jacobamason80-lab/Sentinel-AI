@@ -999,3 +999,11 @@ PASS on hosted Windows Server 2022. The [build job](https://github.com/jacobamas
 The [preview 47 archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50709461144/artifacts/17399463755) has GitHub-reported SHA-256 `5fceac57df5503a9baa2675f919b3caf68cb3ee979f26b0e1aad3f670398f265`. This separate rebuild does not replace the run 39 desktop candidate. The original ZIP still matched the run 39 digest.
 
 OPEN · Use the [desktop procedure](README.md#rc1-preview) to verify installation, repair, removal, foreground launch with both Edge profiles, keyboard focus and audible NVDA on a Windows client. No final sign-off.
+
+## 2026-12-21 UTC · History recovery after a full database
+
+PASS in isolated Linux source tests at [fc21838](https://github.com/jacobamason80-lab/Sentinel-AI/commit/fc218388c1a430c9e53127d0608c70df0bab5ff5). Synthetic event and adapter inputs only. The run 39 installer archive still matched its recorded digest.
+
+For each SQLite journal mode (DELETE and WAL), seed 42 older synthetic minutes in a two-page database with 512-byte pages. Set max_page_count to 2 on the snapshot connection. The next 15-minute write raised SQLITE_FULL. The dashboard API reported unavailable storage and returned no daily totals. All 42 prior rows matched on reopen. Remove the cap and advance the simulated clock one minute. The next snapshot saved all 15 current minutes alongside the original 42. SQLite integrity checks passed after both failure and recovery in each mode.
+
+This simulated a database size limit. Physical disk exhaustion and packaged Windows behavior were outside this test. Interactive Windows client QA remains open. No release sign-off.

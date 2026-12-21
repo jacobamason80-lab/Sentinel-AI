@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import os
 import sqlite3
+import time
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -193,9 +194,16 @@ def checkpoints(installer, root, before, folder, with_history):
         check_history(folder, expected)
         print("Payload restored and synthetic history unchanged at repair checkpoints.")
         input("Keep Sentinel closed and uninstall. Press Enter after uninstall finishes. ")
-        require_absent(root / EXE)
+        # Inno Setup may finish cleanup in a child process. Never remove leftovers.
+        for _ in range(60):
+            try:
+                root.lstat()
+            except FileNotFoundError:
+                break
+            time.sleep(0.5)
+        require_absent(root)
         check_history(folder, expected)
-        print("Executable absent and synthetic history unchanged. Verify removal separately.")
+        print("Executable absent and synthetic history unchanged. Install folder removed. Check shortcuts and Installed apps separately.")
         return
     print("Payload restored. Launch, data preservation and release approval remain separate.")
 

@@ -213,6 +213,53 @@ async function exercise(browser) {
 
 
 // Reuse the synthetic server after recovery, with independent browser contexts.
+async function interruptedSamples(browser) {
+  const page = await browser.newPage();
+  try {
+    page.setDefaultTimeout(12000);
+    await page.route("**/*", route => new URL(route.request().url()).origin === origin
+      ? route.continue() : route.abort());
+    const first = page.waitForResponse(origin + "/snapshot");
+    await page.goto(origin);
+    const sample = await (await first).json();
+    assert.equal(sample.demo, true);
+    const panel = page.locator("#panel");
+    const refresh = page.locator("#refresh");
+    await panel.waitFor({state:"visible"});
+    await page.locator("#pause").check();
+    await refresh.focus();
+    const cases = [
+      {body:"{"},
+      {json:{...sample, failed:-1}},
+      {json:sample, headers:{"content-range":"bytes 0-1/3"}},
+      {body:JSON.stringify(sample), contentType:"text/plain"}
+    ];
+    for (const fault of cases) {
+      assert(await page.locator("#handoff").inputValue());
+      assert(await page.locator("#pdf").getAttribute("href"));
+      await page.route(origin + "/snapshot", route => route.fulfill({
+        contentType:"application/json", ...fault
+      }), {times:1});
+      await refresh.press("Enter");
+      await panel.waitFor({state:"hidden"});
+      assert.equal(await panel.getAttribute("data-revision"), null);
+      assert.equal(await page.locator("#pdf").getAttribute("href"), null);
+      assert.equal(await page.locator("#handoff").inputValue(), "");
+      assert.equal(await page.locator("#failed").textContent(), "");
+      assert.equal(await page.locator("#minutes tr, #hours tr").count(), 0);
+      assert.match(await page.locator("#status").innerText(), /Local service unavailable/);
+      await refresh.press("Enter");
+      await panel.waitFor({state:"visible"});
+      const revision = await panel.getAttribute("data-revision");
+      assert(revision);
+      assert.equal(await page.locator("#pdf").getAttribute("href"),
+        "/report.pdf?revision=" + encodeURIComponent(revision));
+      assert.match(await page.locator("#handoff").inputValue(), /Synthetic demo/);
+    }
+    console.log("Four simulated invalid snapshots cleared stale readings and recovered");
+  } finally { await page.close(); }
+}
+
 async function reflow(browser, forcedColors) {
   const page = await browser.newPage({forcedColors, viewport:{width:320,height:680}});
   try {
@@ -294,6 +341,7 @@ async function reflow(browser, forcedColors) {
   const browser = await chromium.launch(installed ? {channel:"msedge", headless:false} : {executablePath:process.env.CHROMIUM_PATH});
   try {
     await exercise(browser);
+    await interruptedSamples(browser);
     for (const mode of ["none","active"]) await reflow(browser, mode);
   }
   finally { try { await stop(); } finally { await browser.close(); } }

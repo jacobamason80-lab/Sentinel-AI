@@ -1048,3 +1048,9 @@ Run `python -m unittest discover -s qa -p test_snapshot_concurrency.py` from the
 [Extended concurrency test](https://github.com/jacobamason80-lab/Sentinel-AI/commit/ab83b9172295f983e2b7aae3a8a56399688e2b80) passed twice on Linux with pypdf 6.21.4. Install requirements-test.txt before using the command above. Simulated samples began at 23:58 UTC on December 31, 2026. Each run parsed 36 one-page PDFs and checked the selected 15-minute window across the year boundary, demo label, sign-in and lockout totals, and privacy footer. All 32 expired requests per run were rejected. A separate in-memory control shifted the rendered window one minute forward and failed the expected text assertion.
 
 Text extraction does not verify visual layout. No application or installer change. Interactive Windows desktop checks remain open.
+
+## 2026-12-21 11:51 UTC · Windows test discovery
+
+[Earlier preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50783188639) passed 131 tests but omitted the concurrent PDF test under qa. A [root discovery module](https://github.com/jacobamason80-lab/Sentinel-AI/commit/caffd2770b3c2471a1b97a68a17e0dccdb378d2c) now includes it. The isolated Linux discovery check passed. [Windows Server 2022](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50793278138/job/156748652145) passed 132 tests with the named regression present, followed by successful build, baseline, smoke and standard account steps. Events and rollover times were synthetic.
+
+[Separate preview archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50793278138/artifacts/17433819190) has GitHub-reported digest `sha256:46c8cebf0137821d3c357dfd0b827a60f3fea62d733132a4f7ebf9a03ea26900`. The application modules, three dashboard files and build script match run 39. Binary equivalence was not tested. Run 39 remains the desktop candidate. Interactive Windows client and accessibility checks remain open.

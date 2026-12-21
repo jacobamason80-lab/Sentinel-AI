@@ -1042,3 +1042,9 @@ This check covered request consistency and expiry only. No installer change. OPE
 [Regression test](https://github.com/jacobamason80-lab/Sentinel-AI/blob/4c6c30f18875a3405f93d19da3781f540bbe3b5f/qa/test_snapshot_concurrency.py) passed twice on Linux with simulated time and in-process requests. In each 308-request run, all 36 PDF renders received the selected revision and minute. The 32 expired requests never reached the renderer. A separate in-memory negative control deliberately substituted the newest snapshot and the identity assertion caught it.
 
 Run `python -m unittest discover -s qa -p test_snapshot_concurrency.py` from the source root. This checks renderer inputs and PDF framing. It does not inspect page contents. The installer is unchanged. Windows desktop checks remain open.
+
+## 2026-12-21 10:44 UTC · PDF contents across midnight
+
+[Extended concurrency test](https://github.com/jacobamason80-lab/Sentinel-AI/commit/ab83b9172295f983e2b7aae3a8a56399688e2b80) passed twice on Linux with pypdf 6.21.4. Install requirements-test.txt before using the command above. Simulated samples began at 23:58 UTC on December 31, 2026. Each run parsed 36 one-page PDFs and checked the selected 15-minute window across the year boundary, demo label, sign-in and lockout totals, and privacy footer. All 32 expired requests per run were rejected. A separate in-memory control shifted the rendered window one minute forward and failed the expected text assertion.
+
+Text extraction does not verify visual layout. No application or installer change. Interactive Windows desktop checks remain open.

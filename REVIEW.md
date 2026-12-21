@@ -990,4 +990,12 @@ These checks substituted process output. They did not execute PowerShell or read
 
 PASS on Linux with Python 3.12 using an in-process FastAPI client and synthetic data. The [regression test](https://github.com/jacobamason80-lab/Sentinel-AI/blob/cba256d55a4b16f438292810e7d98db2c95db66c/test_explanation_recovery.py) substituted the model call. Eight overlapping requests returned HTTP 429 while one explanation was pending. PDF export remained available. A simulated read timeout returned the generic HTTP 503 message and a retry succeeded. Demo history stayed off disk.
 
-Run `python -m unittest -v test_explanation_recovery` from the source root. No live model or Windows desktop was used. The tested app.py matched run 39. Hosted Windows confirmation of this new test and interactive client QA remain open.
+Run `python -m unittest -v test_explanation_recovery` from the source root. No live model or Windows desktop was used. The tested app.py matched run 39. The hosted Windows result follows. Interactive client QA remains open.
+
+## 2026-12-21 UTC · Windows preview 47
+
+PASS on hosted Windows Server 2022. The [build job](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50709461144/job/156476408013) at [cba256d](https://github.com/jacobamason80-lab/Sentinel-AI/commit/cba256d55a4b16f438292810e7d98db2c95db66c) passed all 131 tests in 31.316 seconds, including the simulated explanation timeout and retry. The suite finished at 01:45:46 UTC. Automated accessibility, rendering, packaging, baseline, smoke and standard account steps passed.
+
+The [preview 47 archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50709461144/artifacts/17399463755) has GitHub-reported SHA-256 `5fceac57df5503a9baa2675f919b3caf68cb3ee979f26b0e1aad3f670398f265`. This separate rebuild does not replace the run 39 desktop candidate. The original ZIP still matched the run 39 digest.
+
+OPEN · Use the [desktop procedure](README.md#rc1-preview) to verify installation, repair, removal, foreground launch with both Edge profiles, keyboard focus and audible NVDA on a Windows client. No final sign-off.

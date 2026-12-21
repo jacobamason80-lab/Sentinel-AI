@@ -23,6 +23,30 @@ async function choose(files) {
     [new File(["wrong"], "wrong.zip"), exe], [zip, new File(["wrong"], name)]]) {
     assert.match(await choose(list), /^Verification failed/);
   }
+  // Fail closed on unreadable inputs and ignore a stale failure after a retry.
+  for (const item of [zip, exe]) {
+    const select = file => item === zip ? choose([file, exe]) : choose([zip, file]);
+    for (const size of [0, 32 * 1024 * 1024 + 1]) {
+      let reads = 0;
+      const invalid = {name: item.name, size, arrayBuffer() { reads++; }};
+      assert.match(await select(invalid), /^Verification failed/);
+      assert.equal(reads, 0);
+    }
+    const unreadable = {name: item.name, size: item.size,
+      async arrayBuffer() { throw Error("fixture detail"); }};
+    assert.match(await select(unreadable), /^Verification failed/);
+    assert.doesNotMatch(elements.result.textContent, /fixture detail/);
+    const started = Promise.withResolvers();
+    const deferred = Promise.withResolvers();
+    const stale = select({...unreadable, arrayBuffer() {
+      started.resolve();
+      return deferred.promise;
+    }});
+    await Promise.race([started.promise, stale.then(() => assert.fail("Read skipped"))]);
+    assert.match(await choose([zip, exe]), /^Both hashes/);
+    deferred.reject(Error("late read failure"));
+    assert.match(await stale, /^Both hashes/);
+  }
   const pending = choose([zip, exe]);
   await choose([]);
   assert.match(await pending, /^Verification failed/);

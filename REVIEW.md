@@ -1017,3 +1017,13 @@ In both SQLite DELETE and WAL modes, seed 10,080 consecutive minutes ending 1,44
 Reopening recovered all 10,080 original rows exactly. Retrying normally removed 1,440 expired minutes and saved the 15 new minutes. All 8,655 expected rows and the summed daily coverage matched. Integrity checks passed after recovery and retry in both modes.
 
 OPEN · Interactive Windows installation, repair, removal, foreground Edge launch in both profiles, keyboard and audible NVDA checks still need desktop evidence. No sign-off.
+
+## 2026-12-21 UTC · Offline installer verification and browser recovery
+
+PASS on hosted Linux. The [browser job](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50745452337/job/156590093269) at [1e4ff48](https://github.com/jacobamason80-lab/Sentinel-AI/commit/1e4ff481a76631b79520f0eb95812b93aada8bc9) used the original [run 39 archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50566469479/artifacts/17341752094) as data. It produced no new Windows installer.
+
+* The Node file picker simulation rejected empty, oversized and unreadable inputs. A delayed read failure left a subsequent successful verification intact. The same test passed independently on Linux with the matching run 39 ZIP and extracted installer.
+* Chromium 158.0.8127.88 passed offline input, keyboard navigation, narrow layout, two history returns and Letter and A4 print text checks. The last browser result was recorded at 06:48:18 UTC.
+* The synthetic dashboard outage and restart tests passed focus recovery, reconnection, stale report rejection and replacement PDF checks.
+
+OPEN · Windows client installation, repair, removal, foreground Edge launch with both profiles, physical keyboard and audible NVDA still require the [desktop procedure](README.md#rc1-preview). No final sign-off.

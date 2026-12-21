@@ -226,10 +226,26 @@ async function reflow(browser, forcedColors) {
     assert.equal(await page.locator("#hours tr").count(), 24);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       "Horizontal overflow with increased text spacing");
-    for (const name of ["Minute totals in UTC", "Hourly totals and coverage"]) {
+    // Inspect the browser's accessibility tree directly for native table semantics.
+    const session = await page.context().newCDPSession(page);
+    const {nodes} = await session.send("Accessibility.getFullAXTree");
+    await session.detach();
+    const byId = new Map(nodes.map(node => [node.nodeId, node]));
+    function headers(node) {
+      if (node.role.value === "columnheader") return [node.name.value];
+      return (node.childIds || []).flatMap(id => headers(byId.get(id)));
+    }
+    for (const [name, expected] of [
+      ["Minute totals in UTC", ["Minute","Failed","Locked"]],
+      ["Hourly totals and coverage", ["Start UTC","Failed","Locked","Minutes"]]
+    ]) {
       const table = page.getByRole("table", {name, exact:true});
       assert(await table.isVisible());
-      assert.equal(await table.getByRole("columnheader").count(), name.startsWith("Minute") ? 3 : 4);
+      const matches = nodes.filter(node => node.role.value === "table" && node.name.value === name);
+      assert.equal(matches.length, 1, "Missing or duplicate accessible table " + name);
+      assert.deepEqual(headers(matches[0]), expected, "Browser column headers for " + name);
+      console.log(name + ": browser headers " + expected.length +
+        ", role locator " + await table.getByRole("columnheader").count());
     }
     for (const target of order.slice(0,-1).reverse()) {
       await page.keyboard.press("Shift+Tab");

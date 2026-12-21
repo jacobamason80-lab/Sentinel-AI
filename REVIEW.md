@@ -1,4 +1,4 @@
-# Sentinel AI release checklist · 2026-12-20 UTC
+# Sentinel AI release checklist · 2026-12-21 UTC
 
 **OPEN · no release or final sign-off.** SOL v1.0 passed its full 60-minute review and received sign-off on 2026-12-13 at 05:26:13 UTC. The available Windows installer archive digest matched the review record.
 
@@ -1036,3 +1036,9 @@ PASS on Linux using in-process HTTPX ASGI requests against [source 9e68c51](http
 * All 36 preceding-minute PDFs passed HTTP status and PDF header and EOF checks. All 32 two-minute-old requests returned HTTP 409. All 308 responses disabled caching. The isolated history directory remained empty.
 
 This check covered request consistency and expiry only. No installer change. OPEN · Complete the Windows client procedure above before sign-off.
+
+## 2026-12-21 09:44 UTC · PDF sample identity
+
+[Regression test](https://github.com/jacobamason80-lab/Sentinel-AI/blob/4c6c30f18875a3405f93d19da3781f540bbe3b5f/qa/test_snapshot_concurrency.py) passed twice on Linux with simulated time and in-process requests. In each 308-request run, all 36 PDF renders received the selected revision and minute. The 32 expired requests never reached the renderer. A separate in-memory negative control deliberately substituted the newest snapshot and the identity assertion caught it.
+
+Run `python -m unittest discover -s qa -p test_snapshot_concurrency.py` from the source root. This checks renderer inputs and PDF framing. It does not inspect page contents. The installer is unchanged. Windows desktop checks remain open.

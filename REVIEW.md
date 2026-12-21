@@ -1054,3 +1054,11 @@ Text extraction does not verify visual layout. No application or installer chang
 [Earlier preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50783188639) passed 131 tests but omitted the concurrent PDF test under qa. A [root discovery module](https://github.com/jacobamason80-lab/Sentinel-AI/commit/caffd2770b3c2471a1b97a68a17e0dccdb378d2c) now includes it. The isolated Linux discovery check passed. [Windows Server 2022](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50793278138/job/156748652145) passed 132 tests with the named regression present, followed by successful build, baseline, smoke and standard account steps. Events and rollover times were synthetic.
 
 [Separate preview archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50793278138/artifacts/17433819190) has GitHub-reported digest `sha256:46c8cebf0137821d3c357dfd0b827a60f3fea62d733132a4f7ebf9a03ea26900`. The application modules, three dashboard files and build script match run 39. Binary equivalence was not tested. Run 39 remains the desktop candidate. Interactive Windows client and accessibility checks remain open.
+
+## 2026-12-21 12:43 UTC · Cross-build archive verification
+
+PASS on Linux with the [archive verifier](https://github.com/jacobamason80-lab/Sentinel-AI/blob/ab54197ece5fc8671b5ce1ab0a54cd01e7dbe94e/check_archive.py). The [132-test preview](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50793278138/artifacts/17433819190) matched the GitHub ZIP digest, source revision, run ID and both performance records. Its installer SHA-256 is `1cb3cb97f69c16d34e221306d6158eb04ef8ba9d679071cc0d5f09d9529bf906`. Run 39 passed its own verification and has a different installer digest.
+
+All five archive unit tests passed. In four temporary copies of the new ZIP, one member at a time was replaced with its run 39 counterpart. With each copy's recalculated ZIP digest supplied to isolate the internal checks, the verifier rejected both installer and manifest substitutions and both mismatched performance reports. These checks detect accidental mixing. They do not establish publisher identity.
+
+No executable was launched in this check. Continue interactive Windows testing with the original run 39 candidate. Final sign-off remains open.

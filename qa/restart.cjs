@@ -231,19 +231,31 @@ async function reflow(browser, forcedColors) {
     const {nodes} = await session.send("Accessibility.getFullAXTree");
     await session.detach();
     const byId = new Map(nodes.map(node => [node.nodeId, node]));
-    function headers(node) {
-      if (node.role.value === "columnheader") return [node.name.value];
-      return (node.childIds || []).flatMap(id => headers(byId.get(id)));
+    function descendants(node, role) {
+      if (node.role.value === role) return [node];
+      return (node.childIds || []).flatMap(id => descendants(byId.get(id), role));
     }
-    for (const [name, expected] of [
-      ["Minute totals in UTC", ["Minute","Failed","Locked"]],
-      ["Hourly totals and coverage", ["Start UTC","Failed","Locked","Minutes"]]
+    for (const [name, expected, count] of [
+      ["Minute totals in UTC", ["Minute","Failed","Locked"], 15],
+      ["Hourly totals and coverage", ["Start UTC","Failed","Locked","Minutes"], 24]
     ]) {
       const table = page.getByRole("table", {name, exact:true});
       assert(await table.isVisible());
       const matches = nodes.filter(node => node.role.value === "table" && node.name.value === name);
       assert.equal(matches.length, 1, "Missing or duplicate accessible table " + name);
-      assert.deepEqual(headers(matches[0]), expected, "Browser column headers for " + name);
+      assert.deepEqual(descendants(matches[0], "columnheader").map(h => h.name.value), expected, "Browser column headers for " + name);
+      const rows = descendants(matches[0], "row")
+        .map(row => descendants(row, "cell").map(cell => cell.name.value))
+        .filter(cells => cells.length);
+      assert.equal(rows.length, count, "Accessible data rows for " + name);
+      assert(rows.every(row => row.length === expected.length && row.every(v => v.trim())),
+        "Missing accessible cell or name in " + name);
+      if (count === 15) {
+        assert.deepEqual(rows.map(row => row[2]), Array.from({length:15}, (_, i) => i === 11 ? "1" : "0"));
+      } else {
+        assert.deepEqual(rows.at(-1).slice(1), ["11", "1", "15/60"]);
+      }
+      console.log(name + ": synthetic accessible values passed for " + count + " rows");
       console.log(name + ": browser headers " + expected.length +
         ", role locator " + await table.getByRole("columnheader").count());
     }

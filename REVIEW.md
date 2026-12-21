@@ -1093,3 +1093,9 @@ The [run 39 worksheet](https://github.com/jacobamason80-lab/Sentinel-AI/blob/990
 The offline guide and repair hashes matched the GitHub artifact and extracted installer. Local simulated file selection and pin regression tests passed. [Hosted Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50849408210/job/156942164520) passed two-page Letter and A4 print checks, keyboard input and narrow layout.
 
 **OPEN** · Record actual NVDA speech and physical keyboard behavior in both sessions. Interactive Windows installation, foreground launch, repair and removal remain unverified. The worksheet provides expected results only.
+
+## Accessible demo values · 2026-12-21 17:47:40 UTC
+
+**PASS · automated browser checks.** [Regression test](https://github.com/jacobamason80-lab/Sentinel-AI/commit/48a9c2ad6d7a7583ad5f04773379791ade4a5ad7) passed in [hosted Windows Edge with the run 39 installer](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50861208867/job/156983267513) and [Linux Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50861209660/job/156983268228). At 320 CSS pixels with normal and forced colors, the browser accessibility tree exposed nonempty cell names across all 15 minute rows and 24 hourly rows. The only minute lockout appeared four rows from the end. The last hourly row exposed 11 failures, one lockout and 15/60 coverage. Synthetic demo only. No application or installer changes.
+
+**OPEN** · Complete the [desktop worksheet](qa/rc1.html) on Windows client, including interactive setup, foreground launch, physical keyboard navigation and audible NVDA in both Edge profiles, repair and removal. Final sign-off remains pending.

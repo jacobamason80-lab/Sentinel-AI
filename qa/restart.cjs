@@ -163,6 +163,31 @@ async function exercise(browser) {
   assert.match(await page.locator("#handoff").inputValue(), /^\[Synthetic demo\].*Failed sign-ins 11 .*Lockouts 1\./);
   await tabTo(pdf, "Tab");
   assert.equal(downloads, 0);
+  // Corrupt copies of the current synthetic report only in the browser.
+  const reportUrl = origin + await pdf.getAttribute("href");
+  const original = await page.request.get(reportUrl);
+  assert.equal(original.status(), 200);
+  const full = await original.body();
+  const trailer = full.lastIndexOf("%%EOF");
+  assert(trailer > 5);
+  for (const fault of [
+    {body:full.subarray(5)},
+    {body:full.subarray(0, trailer)},
+    {contentType:"text/html"},
+    {status:206},
+    {headers:{"content-range":"bytes 0-" + (full.length - 1) + "/" + full.length}}
+  ]) {
+    await page.route(url => url.href === reportUrl, route => route.fulfill({
+      status:200, contentType:"application/pdf", body:full, ...fault
+    }), {times:1});
+    const received = page.waitForResponse(r => r.url() === reportUrl);
+    await page.keyboard.press("Enter");
+    assert.equal((await received).status(), fault.status || 200);
+    await page.getByText("Report unavailable. Refresh and try again.", {exact:true}).waitFor();
+    assert(await focused(pdf));
+    assert.equal(downloads, 0);
+  }
+  console.log("Five simulated PDF transfer errors rejected before download");
   const download = page.waitForEvent("download");
   assert(await focused(pdf));
   await page.keyboard.press("Enter");

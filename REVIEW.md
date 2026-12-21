@@ -1077,3 +1077,11 @@ PyMuPDF found one page per case with the demo label. Extracted words stayed with
 * [Hosted Windows Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50825477216/job/156858803697) passed the installed run 39 restart checks at 14:47:31 UTC, including focus recovery, stale PDF rejection and replacement download. The spacing test ran only on Linux.
 
 Desktop acceptance remains open. Next verify interactive installation, repair, removal, Edge foreground launch with both profiles, physical keyboard focus and audible NVDA on a Windows client.
+
+### Installed Edge accessibility checks · 2026-12-21 15:49:47 UTC
+
+**PASS for automated checks.** [Hosted Windows Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50838000074/job/156902319353) used the run 39 installer. [Hosted Linux Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50838000081/job/156902319232) used source. Both tested synthetic readings at 320 CSS pixels with increased spacing, forced colors on and off, expanded tables and forward and reverse keyboard navigation.
+
+The first test at b3e386b6 reported zero column headers through the Playwright role locator. The [revised test](https://github.com/jacobamason80-lab/Sentinel-AI/commit/3d15770f94afce0e99df81f1483c5646e7affa77) compared both methods. In all four cases the locator still returned zero while each browser's accessibility tree exposed the exact three minute and four hourly headers in order under uniquely named tables. Only test code changed.
+
+**OPEN** · Confirm spoken table navigation with NVDA, physical keyboard focus, both Edge launch profiles and interactive install, repair and removal on a Windows client. No final sign-off.

@@ -1027,3 +1027,12 @@ PASS on hosted Linux. The [browser job](https://github.com/jacobamason80-lab/Sen
 * The synthetic dashboard outage and restart tests passed focus recovery, reconnection, stale report rejection and replacement PDF checks.
 
 OPEN · Windows client installation, repair, removal, foreground Edge launch with both profiles, physical keyboard and audible NVDA still require the [desktop procedure](README.md#rc1-preview). No final sign-off.
+
+## 2026-12-21 08:44 UTC · Concurrent dashboard and report requests
+
+PASS on Linux using in-process HTTPX ASGI requests against [source 9e68c51](https://github.com/jacobamason80-lab/Sentinel-AI/commit/9e68c515323d0b37a09b835e5692634fdac9f204). The demo sampler and elapsed clock used simulated time. Each of ten successive minute boundaries brought 24 simultaneous snapshot requests plus four PDF requests per available prior revision, up to two prior revisions.
+
+* All 240 snapshots agreed within each minute. The sampler ran exactly ten times and returned a distinct revision each minute.
+* All 36 preceding-minute PDFs passed HTTP status and PDF header and EOF checks. All 32 two-minute-old requests returned HTTP 409. All 308 responses disabled caching. The isolated history directory remained empty.
+
+This check covered request consistency and expiry only. No installer change. OPEN · Complete the Windows client procedure above before sign-off.

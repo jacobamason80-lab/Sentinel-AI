@@ -1085,3 +1085,11 @@ Desktop acceptance remains open. Next verify interactive installation, repair, r
 The first test at b3e386b6 reported zero column headers through the Playwright role locator. The [revised test](https://github.com/jacobamason80-lab/Sentinel-AI/commit/3d15770f94afce0e99df81f1483c5646e7affa77) compared both methods. In all four cases the locator still returned zero while each browser's accessibility tree exposed the exact three minute and four hourly headers in order under uniquely named tables. Only test code changed.
 
 **OPEN** · Confirm spoken table navigation with NVDA, physical keyboard focus, both Edge launch profiles and interactive install, repair and removal on a Windows client. No final sign-off.
+
+### Desktop worksheet · 2026-12-21 16:46:59 UTC
+
+The [run 39 worksheet](https://github.com/jacobamason80-lab/Sentinel-AI/blob/990581da29b54ff2e5e4bbd4407582e6865dc16f/qa/rc1.html) now separates spoken minute and hourly results for fresh and prepared Edge sessions. Synthetic source checks across 1,440 consecutive minute boundaries confirmed one lockout in the fourth minute row from the end and 11 failures, one lockout and 15 observed minutes in the final hourly row. The UI displays coverage as 15/60. The source files matched run 39.
+
+The offline guide and repair hashes matched the GitHub artifact and extracted installer. Local simulated file selection and pin regression tests passed. [Hosted Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50849408210/job/156942164520) passed two-page Letter and A4 print checks, keyboard input and narrow layout.
+
+**OPEN** · Record actual NVDA speech and physical keyboard behavior in both sessions. Interactive Windows installation, foreground launch, repair and removal remain unverified. The worksheet provides expected results only.

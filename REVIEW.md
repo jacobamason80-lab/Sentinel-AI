@@ -1007,3 +1007,13 @@ PASS in isolated Linux source tests at [fc21838](https://github.com/jacobamason8
 For each SQLite journal mode (DELETE and WAL), seed 42 older synthetic minutes in a two-page database with 512-byte pages. Set max_page_count to 2 on the snapshot connection. The next 15-minute write raised SQLITE_FULL. The dashboard API reported unavailable storage and returned no daily totals. All 42 prior rows matched on reopen. Remove the cap and advance the simulated clock one minute. The next snapshot saved all 15 current minutes alongside the original 42. SQLite integrity checks passed after both failure and recovery in each mode.
 
 This simulated a database size limit. Physical disk exhaustion and packaged Windows behavior were outside this test. Interactive Windows client QA remains open. No release sign-off.
+
+## 2026-12-21 UTC · Interrupted history retention
+
+PASS on Linux with synthetic data at [7fb499b](https://github.com/jacobamason80-lab/Sentinel-AI/commit/7fb499bae3896cc558faa35d4edcff98e26de445). The run 39 desktop archive digest still matched. This source test covers abrupt process exit. Power loss and Windows desktop behavior remain unverified by this test.
+
+In both SQLite DELETE and WAL modes, seed 10,080 consecutive minutes ending 1,441 minutes before the sample boundary. Limit the writer cache to three pages. In a child process call history with 15 new completed minutes and exit immediately from the SQL trace callback at the daily summary query, after insertion and pruning but before commit. A nonempty journal or WAL remained in each case.
+
+Reopening recovered all 10,080 original rows exactly. Retrying normally removed 1,440 expired minutes and saved the 15 new minutes. All 8,655 expected rows and the summed daily coverage matched. Integrity checks passed after recovery and retry in both modes.
+
+OPEN · Interactive Windows installation, repair, removal, foreground Edge launch in both profiles, keyboard and audible NVDA checks still need desktop evidence. No sign-off.

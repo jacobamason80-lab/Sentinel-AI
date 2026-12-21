@@ -190,8 +190,49 @@ async function exercise(browser) {
   console.log("Demo restart, stale report rejection, keyboard recovery and new PDF passed");
 }
 
+
+// Reuse the synthetic server after recovery, with independent browser contexts.
+async function reflow(browser, forcedColors) {
+  const page = await browser.newPage({forcedColors, viewport:{width:320,height:680}});
+  try {
+    await page.route("**/*", route => new URL(route.request().url()).origin === origin
+      ? route.continue() : route.abort());
+    await page.goto(origin);
+    await page.locator("#panel").waitFor({state:"visible", timeout:10000});
+    assert.equal(await page.locator("#source").innerText(), "Synthetic demo");
+    await page.evaluate(() => {
+      for (const item of document.querySelectorAll("body, body *")) {
+        item.style.letterSpacing = "0.12em";
+        item.style.wordSpacing = "0.16em";
+        item.style.lineHeight = "1.5";
+        if (item.matches("p")) item.style.marginBottom = "2em";
+      }
+    });
+    for (const target of ["#refresh","#pause","#timeline summary","#panel article:has(#handoff) summary",
+                          "#handoff","#trend summary","#pdf"]) {
+      await page.keyboard.press("Tab");
+      const control = page.locator(target);
+      assert(await control.evaluate(el => el === document.activeElement &&
+        parseFloat(getComputedStyle(el).outlineWidth) >= 2), "Focus check failed on " + target);
+      if (target.endsWith("summary") || target === "#pause") await page.keyboard.press("Space");
+    }
+    assert(await page.locator("#pause").isChecked());
+    assert.equal(await page.locator("details[open]").count(), 3);
+    assert.equal(await page.locator("#minutes tr").count(), 15);
+    assert.equal(await page.locator("#hours tr").count(), 24);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      "Horizontal overflow with increased text spacing");
+    console.log("320px expanded tables, keyboard and spacing passed, forced colors " + forcedColors);
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch(installed ? {channel:"msedge", headless:false} : {executablePath:process.env.CHROMIUM_PATH});
-  try { await exercise(browser); }
+  try {
+    await exercise(browser);
+    if (!installed) {
+      for (const mode of ["none","active"]) await reflow(browser, mode);
+    }
+  }
   finally { try { await stop(); } finally { await browser.close(); } }
 })().catch(error => { console.error(error.message); process.exitCode = 1; });

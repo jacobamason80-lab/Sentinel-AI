@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/rc1-history.yml', 'qa/check_repair.py', 'qa/test_repair_history.py']
+    paths: ['.github/workflows/rc1-history.yml', 'qa/preflight.py', 'qa/check_repair.py', 'qa/test_repair_history.py']
 permissions:
   contents: read
   actions: read
@@ -26,6 +26,10 @@ jobs:
           run-id: 50566469479
           name: Sentinel-Preview-e3fde10ea2472a8f692790c1ac1e7cd37fd4408a
           path: ${{ runner.temp }}/candidate
+      - name: Simulate pre-install checks
+        run: python -I -S qa/preflight.py --simulate
+      - name: Check the original installer and unused paths
+        run: python -I -S qa/preflight.py --installer "$env:RUNNER_TEMP/candidate/SentinelAI-Preview.exe"
       - name: Run synthetic checkpoint tests on Windows
         run: python -I -S qa/test_repair_history.py
       - name: Verify repair and removal against the original run 39 installer

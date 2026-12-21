@@ -1062,3 +1062,9 @@ PASS on Linux with the [archive verifier](https://github.com/jacobamason80-lab/S
 All five archive unit tests passed. In four temporary copies of the new ZIP, one member at a time was replaced with its run 39 counterpart. With each copy's recalculated ZIP digest supplied to isolate the internal checks, the verifier rejected both installer and manifest substitutions and both mismatched performance reports. These checks detect accidental mixing. They do not establish publisher identity.
 
 No executable was launched in this check. Continue interactive Windows testing with the original run 39 candidate. Final sign-off remains open.
+
+### PDF layout stress check · 2026-12-21 UTC
+
+**48 synthetic layouts passed** on Linux using the report function at 1e45c0a (app.py blob a3c92e3). The matrix combined full and limited coverage, zero or eight UTC day rows, three interface states and four sign-in/lockout count pairs (2000/0, 0/2000, 1000/1000, 0/0). Fixtures deliberately combined independent display extremes, including up to four alerts. They do not model consistent event histories.
+
+PyMuPDF found one page per case with the demo label. Extracted words stayed within the page margins and no pair overlapped by one square point or more. All sixteen large daily counts appeared in populated cases. Limited coverage displayed unknown totals for absent event types. This checks PDF geometry and selected text only. Browser reflow was not retested because the local Chromium executable was unavailable. Interactive Windows review remains open.

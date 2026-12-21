@@ -1,6 +1,8 @@
 """Run from the project root with python -m unittest discover -s qa -p test_snapshot_concurrency.py"""
 import asyncio
 from collections import Counter
+from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -8,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import httpx
+from pypdf import PdfReader
 
 import app
 
@@ -17,11 +20,12 @@ class SnapshotConcurrency(unittest.TestCase):
         asyncio.run(self.exercise())
 
     async def exercise(self):
-        start = 1800000000
+        start = 1798761480  # Cross midnight UTC during the test.
         now = start
         clock = SimpleNamespace(time=lambda: now, monotonic=lambda: now - start)
         sample = app.sample
         revisions = []
+        windows = {}
         with TemporaryDirectory() as root, patch.object(app, "time", clock), \
                 patch.object(app, "sample", side_effect=lambda demo: sample(demo, now)) as reads, \
                 patch.object(app, "report", wraps=app.report) as reports:
@@ -45,11 +49,24 @@ class SnapshotConcurrency(unittest.TestCase):
                     self.assertEqual(current["end"], now)
                     self.assertNotIn(current["revision"], revisions)
                     self.assertEqual(reads.call_count, minute + 1)
+                    begin = datetime.fromtimestamp(now - 900, timezone.utc)
+                    end = datetime.fromtimestamp(now, timezone.utc)
+                    windows[current["revision"]] = (
+                        f"15 minutes {begin:%Y-%m-%d %H:%M} to {end:%Y-%m-%d %H:%M} UTC (end excluded)"
+                    )
                     for rev, response in zip(requested, results[24:], strict=True):
                         if rev == revisions[-1]:
                             self.assertEqual(response.status_code, 200)
                             self.assertTrue(response.content.startswith(b"%PDF-"))
                             self.assertTrue(response.content.rstrip().endswith(b"%%EOF"))
+                            pdf = PdfReader(BytesIO(response.content), strict=True)
+                            self.assertEqual(len(pdf.pages), 1)
+                            page = " ".join(pdf.pages[0].extract_text().split())
+                            self.assertIn("SYNTHETIC DEMO", page)
+                            self.assertIn(windows[rev], page)
+                            self.assertNotIn(windows[current["revision"]], page)
+                            self.assertIn("Failed sign-ins 11 Account lockouts 1", page)
+                            self.assertIn("PRIVATE / Aggregate data only", page)
                         else:
                             self.assertEqual(response.status_code, 409)
                     revisions.append(current["revision"])

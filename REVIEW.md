@@ -1121,3 +1121,9 @@ The offline guide and repair hashes matched the GitHub artifact and extracted in
 **PASS · hosted Windows.** [Preview build](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50894999159) passed. [Separate archive](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50894999159/artifacts/17478298100) SHA-256 `5306a40f4f9996ad1d883ca48c4e03d8b13d2a2531e6f24eb1d555215623307b`. Run 39 remains the desktop candidate.
 
 **OPEN** · Interactive Windows client setup, foreground launch, physical keyboard, audible NVDA, repair and removal still require [desktop evidence](README.md#rc1-preview). No final sign-off.
+
+## Manual SOL handoff · 2026-12-21 21:47:22 UTC
+
+**PASS · automated synthetic demo.** The [keyboard regression](https://github.com/jacobamason80-lab/Sentinel-AI/commit/f729365c0cde3fc7f9587f6fb04dd4facd484045) passed in [hosted Windows Edge using the installed run 39 candidate](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50906322459/job/157139343058) and [Linux Chromium from source](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50906322222/job/157139343141). After manual and automatic recovery, Ctrl+A selected the entire read-only note, typing left it unchanged and its exact text matched the displayed UTC interval and synthetic counts. During automatic service loss the value cleared and the textbox disappeared from role queries. No clipboard operation or live SOL submission was tested. Application and installer unchanged.
+
+**OPEN** · [Windows client checks](qa/rc1.html) still need interactive setup, foreground launch, physical keyboard, audible NVDA, repair and removal evidence. Final sign-off pending.

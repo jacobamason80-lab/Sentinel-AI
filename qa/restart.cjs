@@ -121,6 +121,24 @@ async function exercise(browser) {
     for (let n = 0; n < 12 && !(await focused(target)); n++) await page.keyboard.press(key);
     assert(await focused(target));
   };
+  // Exercise the manual SOL handoff without touching the clipboard or opening SOL.
+  const summary = page.locator("details:has(#handoff) summary");
+  const ticket = page.getByRole("textbox", {name:"Ticket description", exact:true});
+  async function selectTicket() {
+    await tabTo(ticket, "Tab");
+    assert(await ticket.evaluate(el => el.readOnly && el.autocomplete === "off"));
+    const end = (await page.locator("#stamp").innerText()).split(" to ")[1].split(" UTC")[0];
+    const expected = "[Synthetic demo] Sentinel AI · 15 minutes ending " +
+      end.replace(" ", "T") + ":00.000Z · OK · Failed sign-ins 11 · Lockouts 1. Please review authentication activity.";
+    assert.equal(await ticket.inputValue(), expected);
+    await page.keyboard.press("Control+a");
+    assert.equal(await ticket.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), expected);
+    await page.keyboard.press("x");
+    assert.equal(await ticket.inputValue(), expected);
+  }
+  await tabTo(summary, "Tab");
+  await page.keyboard.press("Space");
+  await selectTicket();
   const stale = await pdf.getAttribute("href");
   let downloads = 0;
   page.on("download", () => downloads++);
@@ -173,6 +191,7 @@ async function exercise(browser) {
   assert.match(await status.innerText(), /Local service unavailable/);
   assert.equal(await pdf.getAttribute("href"), null);
   assert.equal(await page.locator("#handoff").inputValue(), "");
+  assert.equal(await ticket.count(), 0);
   assert.equal(await feedback.textContent(), "");
   assert.equal(await page.locator("#failed").textContent(), "");
   assert.equal(await page.locator("#locked").textContent(), "");
@@ -186,6 +205,8 @@ async function exercise(browser) {
   assert.match(await pdf.getAttribute("href"), /^\/report\.pdf\?revision=/);
   assert.equal(downloads, 1);
   console.log("Automatic outage clearing, focus return and reconnection passed");
+  await selectTicket();
+  console.log("Read-only SOL selection, outage hiding and exact recovery text passed");
   assert.deepEqual(unexpected, []);
   console.log("Demo restart, stale report rejection, keyboard recovery and new PDF passed");
 }

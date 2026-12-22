@@ -253,6 +253,36 @@ async function interruptedSamples(browser) {
     await panel.waitFor({state:"visible"});
     await page.locator("#pause").check();
     await refresh.focus();
+    // Simulate loss of Security log access and a capped reading without changing permissions.
+    const limited = {...sample, ai:true, minutes:[], events:[], alerts:[],
+      state:"Limited to newest 2000 events", partial:true, revision:"limited",
+      failed:2000, locked:0};
+    const denied = {...limited, state:"Permission denied", partial:false,
+      revision:"denied", failed:null, locked:null};
+    for (const reading of [denied, limited]) {
+      await page.route(origin + "/snapshot", route => route.fulfill({json:reading}), {times:1});
+      await refresh.press("Enter");
+      await page.locator('#panel[data-revision="' + reading.revision + '"]').waitFor();
+      const failures = reading.partial ? "At least 2000" : "unknown";
+      assert.equal(await page.locator("#failed").textContent(), failures);
+      assert.equal(await page.locator("#locked").textContent(), "unknown");
+      assert((await page.locator("#status").innerText()).includes(reading.state));
+      assert(await page.locator("#coverage").isVisible());
+      assert(await page.locator("#timeline").isHidden());
+      assert.equal(await page.locator("#minutes tr, #events tr").count(), 0);
+      assert(await page.locator("#explain").isHidden());
+      assert.equal(await page.locator("#pdf").isVisible(), reading.partial);
+      assert((await page.locator("#handoff").inputValue()).includes(
+        "Failed sign-ins " + failures + " · Lockouts unknown"));
+      await refresh.press("Enter");
+      await page.locator("#timeline").waitFor({state:"visible"});
+      assert.equal(await page.locator("#failed").textContent(), "11");
+      assert.equal(await page.locator("#locked").textContent(), "1");
+      assert.equal(await page.locator("#minutes tr").count(), 15);
+      assert(await page.locator("#pdf").isVisible());
+      assert.equal(await page.locator("#status").textContent(), "");
+    }
+    console.log("Simulated denial and capped readings preserved unknown counts and recovered");
     const cases = [
       {body:"{"},
       {json:{...sample, failed:-1}},

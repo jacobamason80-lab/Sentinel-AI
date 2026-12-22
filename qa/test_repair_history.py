@@ -5,6 +5,8 @@ import io
 from pathlib import Path
 import runpy
 import shutil
+import stat
+from types import SimpleNamespace
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -13,6 +15,25 @@ qa = runpy.run_path(str(Path(__file__).with_name("check_repair.py")))
 
 
 class HistoryTests(unittest.TestCase):
+    def test_reparse_attributes(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            history = folder / "history.sqlite"
+            history.write_bytes(b"fixture")
+            original = Path.lstat
+            for target in (folder, history):
+                def marked(path):
+                    info = original(path)
+                    if path == target:
+                        return SimpleNamespace(st_mode=info.st_mode, st_file_attributes=(
+                            stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_HIDDEN))
+                    return info
+
+                with self.subTest(target=target.name), patch.object(Path, "lstat", marked), \
+                        patch.object(Path, "open", side_effect=AssertionError("Unexpected read")):
+                    with self.assertRaises(ValueError):
+                        qa["check_history"](folder, b"fixture")
+
     def run_sequence(self, damage=None):
         with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as output:
             base = Path(tmp)

@@ -53,7 +53,7 @@ class HistoryTests(unittest.TestCase):
                     exe.write_bytes(b"app")
                 elif damage == "partial removal":
                     exe.unlink()
-                elif damage != "still installed":
+                elif damage not in ("late cleanup", "late loss", "timeout"):
                     shutil.rmtree(root)
                 if damage == step:
                     data = history.read_bytes()
@@ -63,18 +63,43 @@ class HistoryTests(unittest.TestCase):
                 if step == "remove" and damage == "lost":
                     history.unlink()
 
+            # Simulate the Inno cleanup process without sleeping or touching a real install.
+            ticks = []
+
+            def advance(seconds):
+                self.assertEqual(seconds, 0.5)
+                ticks.append(seconds)
+                self.assertLessEqual(len(ticks), 60)
+                if damage in ("late cleanup", "late loss") and len(ticks) == 60:
+                    if damage == "late loss":
+                        history.unlink()
+                    shutil.rmtree(root)
+
             run = qa["checkpoints"]
-            with patch("time.sleep"), patch.dict(run.__globals__, PIN=hashlib.sha256(b"dummy").hexdigest()), \
+            with patch("time.sleep", side_effect=advance), patch.dict(run.__globals__, PIN=hashlib.sha256(b"dummy").hexdigest()), \
                     patch("builtins.input", side_effect=respond):
-                run(installer, root, qa["payload"](root), folder, True)
+                try:
+                    run(installer, root, qa["payload"](root), folder, True)
+                finally:
+                    if damage in ("late cleanup", "late loss", "timeout"):
+                        self.assertEqual(sum(ticks), 30)
+                        self.assertEqual(root.exists(), damage == "timeout")
+                    elif damage is None:
+                        self.assertFalse(ticks)
             self.assertIsNone(next(steps, None))
             self.assertIn("Executable absent", output.getvalue())
 
     def test_intact(self):
         self.run_sequence()
 
+    def test_delayed_cleanup(self):
+        self.run_sequence("late cleanup")
+        for case in ("late loss", "timeout"):
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                self.run_sequence(case)
+
     def test_rejections(self):
-        for case in ["copy", "move", "restore", "remove", "lost", "sidecar", "still installed", "partial removal"]:
+        for case in ["copy", "move", "restore", "remove", "lost", "sidecar", "partial removal"]:
             with self.subTest(case=case), self.assertRaises(ValueError):
                 self.run_sequence(case)
 

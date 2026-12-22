@@ -253,6 +253,57 @@ async function interruptedSamples(browser) {
     await panel.waitFor({state:"visible"});
     await page.locator("#pause").check();
     await refresh.focus();
+    // Intercept every explanation request. No local model is required.
+    const explain = page.locator("#explain");
+    const note = page.locator("#note");
+    const mockReading = async revision => {
+      await page.route(origin + "/snapshot", route => route.fulfill({
+        json:{...sample, ai:true, revision}
+      }), {times:1});
+      await refresh.press("Enter");
+      await page.locator('#panel[data-revision="' + revision + '"]').waitFor();
+    };
+    let reply;
+    const requests = [];
+    await page.route(url => url.pathname === "/explain", async route => {
+      requests.push(route.request());
+      await route.fulfill(await reply);
+    });
+    await mockReading("first");
+    const ready = () => page.locator('#explain[aria-disabled="false"]').waitFor();
+    for (const [response, expected] of [
+      [{status:503, body:""}, "No usable reply."],
+      [{status:429, body:""}, "Another explanation is running."],
+      [{json:{text:" "}}, "Explanation unavailable."],
+      [{json:{text:"x".repeat(901)}}, "Explanation unavailable."],
+      [{json:{text:"<b>Demo</b>"}}, "Verify independently. <b>Demo</b>"]
+    ]) {
+      reply = response;
+      const received = page.waitForResponse(origin + "/explain?revision=first");
+      await explain.press("Enter");
+      await received;
+      await ready();
+      assert((await note.textContent()).startsWith(expected));
+      assert.equal(await note.locator("*").count(), 0);
+    }
+    let release;
+    reply = new Promise(resolve => { release = resolve; });
+    const pending = page.waitForRequest(origin + "/explain?revision=first");
+    await explain.press("Enter");
+    await pending;
+    assert.equal(await explain.getAttribute("aria-disabled"), "true");
+    await page.keyboard.press("Enter");
+    await mockReading("second");
+    release({json:{text:"Old reading"}});
+    await ready();
+    assert.equal(await note.textContent(), "");
+    assert.equal(requests.length, 6);
+    for (const request of requests) {
+      assert.equal(request.method(), "POST");
+      assert.equal(request.headers()["x-sentinel"], "local");
+      assert.equal(request.postData(), null);
+    }
+    console.log("Simulated model errors, literal text, duplicate suppression and stale reply checks passed");
     // Simulate loss of Security log access and a capped reading without changing permissions.
     const limited = {...sample, ai:true, minutes:[], events:[], alerts:[],
       state:"Limited to newest 2000 events", partial:true, revision:"limited",

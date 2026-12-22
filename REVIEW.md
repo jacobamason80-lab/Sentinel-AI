@@ -1142,4 +1142,8 @@ The offline guide and repair hashes matched the GitHub artifact and extracted in
 
 **PASS** · Test revision `b56a56bb5f4e515eb51114231164a98c4acbc030` passed in [source Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50947343146/job/157277976693) and [installed Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50947343138/job/157277976735). Browser interception simulated unavailable and busy services, blank and oversized replies, literal markup and a delayed reply. The dashboard displayed error guidance, rendered markup as text, suppressed repeated Enter during generation and ignored the outdated reply after a new reading. Requests used POST with no body. No live Ollama model was exercised. Application and installer unchanged.
 
+### 2026-12-22 02:44 UTC · Delayed uninstall cleanup
+
+**PASS for checker simulation** · [Regression tests](https://github.com/jacobamason80-lab/Sentinel-AI/commit/854a7f5232f013099074f912169ffd518a63a189) passed all five test methods with isolated Python 3.12.16 on Linux. The simulated clock advanced in half-second steps. Immediate removal needed no wait. Removal at the last allowed step passed with intact synthetic history. History loss during cleanup and a directory left behind at 30 seconds both failed verification as expected. The run 39 ZIP and extracted installer still match both recorded hashes. No Windows process ran in these simulations. Application and installer unchanged.
+
 **OPEN** · [Windows client checks](qa/rc1.html) still need interactive setup, foreground launch, physical keyboard, audible NVDA, repair and removal evidence. Final sign-off pending.

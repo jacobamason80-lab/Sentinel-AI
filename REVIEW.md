@@ -1150,4 +1150,8 @@ The offline guide and repair hashes matched the GitHub artifact and extracted in
 
 **PASS in simulation** · The original checker attempted a read in both mocked Windows reparse cases. With the [checker fix](https://github.com/jacobamason80-lab/Sentinel-AI/commit/fec81d6c46bc8a1ef64c05946de1d384da680cc6), a reported reparse attribute on either the synthetic history directory or database stopped verification before opening the database. All six [history tests](https://github.com/jacobamason80-lab/Sentinel-AI/commit/6689bed4dee5381d83a36303a200cfa6d0c4c9f6) and eleven payload cases passed on Linux with isolated Python 3.12.16. Native Windows reparse behavior remains untested. Application and installer unchanged.
 
+### 2026-12-22 04:44 UTC · Installer selection reset
+
+**PASS in simulation** · Reopening the picker previously left a successful result visible. The [worksheet](https://github.com/jacobamason80-lab/Sentinel-AI/commit/6ef52d4d73bbcd992ab005851a5a8560124129d0) now clears the selection and invalidates pending checks on click or cancellation. The [regression](https://github.com/jacobamason80-lab/Sentinel-AI/commit/81ca920c666ca8c607c03f6c4c6d341efd37cbc7) failed before the change and passed afterward on Linux with Node 24 and simulated events. Real run 39 ZIP and installer hashes matched. A changed file with the same name failed verification as expected. No native dialog or installer was run. Application and installer unchanged.
+
 **OPEN** · [Windows client checks](qa/rc1.html) still need interactive setup, foreground launch, physical keyboard, audible NVDA, repair and removal evidence. Final sign-off pending.

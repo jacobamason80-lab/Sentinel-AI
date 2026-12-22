@@ -74,12 +74,15 @@ const expected = {
 const picker = document.getElementById("files");
 const statusBox = document.getElementById("result");
 let selection = 0;
-// Invalidate even an in-flight digest before the page can enter the back/forward cache.
-globalThis.onpagehide = () => {
+// Forget the old result even if the next selection is canceled or repeats both names.
+function resetSelection() {
   ++selection;
   picker.value = "";
   statusBox.textContent = "Unchecked. Do not install yet.";
-};
+}
+globalThis.onpagehide = resetSelection;
+picker.onclick = resetSelection;
+picker.oncancel = resetSelection;
 picker.onchange = async () => {
   const id = ++selection;
   const files = Array.from(picker.files);

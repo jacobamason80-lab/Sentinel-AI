@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import os
 import sqlite3
+import stat
 import time
 from contextlib import closing
 from pathlib import Path
@@ -20,7 +21,9 @@ def require(condition):
 
 
 def regular(path):
-    require(not path.is_symlink() and not path.is_junction())
+    info = path.lstat()
+    require(not stat.S_ISLNK(info.st_mode))
+    require(not (getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT))
 
 
 def digest(path):

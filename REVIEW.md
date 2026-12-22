@@ -1,4 +1,4 @@
-# Sentinel AI release checklist · 2026-12-21 UTC
+# Sentinel AI release checklist · 2026-12-22 UTC
 
 **OPEN · no release or final sign-off.** SOL v1.0 passed its full 60-minute review and received sign-off on 2026-12-13 at 05:26:13 UTC. The available Windows installer archive digest matched the review record.
 
@@ -1133,5 +1133,9 @@ The offline guide and repair hashes matched the GitHub artifact and extracted in
 ### 2026-12-21 23:44 UTC · PDF transfer failures
 
 **PASS** · Test revision `817bbd9837bcbf6b96d47eecc90cf8b39cdcf47b` passed in [source Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50927989524/job/157212870928) and [installed Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50927989422/job/157212869436). Browser interception simulated a missing PDF signature, missing end marker, wrong media type, HTTP 206 and a Content-Range header on HTTP 200 using copies of a synthetic report. Each produced error feedback with focus retained and zero downloads. Enter then downloaded one unmodified report successfully. These checks cover transfer handling only. The application and installer are unchanged.
+
+### 2026-12-22 00:46 UTC · Incomplete Security log coverage
+
+**PASS** · Test revision `d27a9b1fbc06bcacb1d8ccf19f35cb263ec27a44` passed in [source Chromium](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50937846749/job/157246167525) and [installed Edge](https://github.com/jacobamason80-lab/Sentinel-AI/actions/runs/50937846732/job/157246166541). Synthetic responses simulated denied access and the 2,000-event cap. The dashboard and SOL note showed unknown counts on denial and a lower bound for observed failures with unknown lockouts at the cap. Both hid minute charts and AI controls. PDF export was visible only for the capped case and after recovery. Keyboard refresh restored all 15 minute rows and demo counts after each case. No live permissions changed. Application and installer unchanged.
 
 **OPEN** · [Windows client checks](qa/rc1.html) still need interactive setup, foreground launch, physical keyboard, audible NVDA, repair and removal evidence. Final sign-off pending.

@@ -50,6 +50,18 @@ async function choose(files) {
   const pending = choose([zip, exe]);
   await choose([]);
   assert.match(await pending, /^Verification failed/);
+  // Reopening the picker must invalidate both completed and outstanding reads.
+  for (const event of ["onclick", "oncancel"]) {
+    assert.match(await choose([zip, exe]), /^Both hashes/);
+    elements.files.value = "selected";
+    elements.files[event]?.();
+    assert.match(elements.result.textContent, /^Unchecked/);
+    assert.equal(elements.files.value, "");
+    const active = choose([zip, exe]);
+    elements.files[event]?.();
+    assert.match(await active, /^Unchecked/);
+    assert.match(await choose([zip, new File(["changed"], name)]), /^Verification failed/);
+  }
   // Simulate leaving a page that may be restored from the browser cache.
   assert.match(await choose([zip, exe]), /^Both hashes/);
   context.onpagehide?.();

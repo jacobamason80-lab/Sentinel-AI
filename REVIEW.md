@@ -1146,4 +1146,8 @@ The offline guide and repair hashes matched the GitHub artifact and extracted in
 
 **PASS for checker simulation** · [Regression tests](https://github.com/jacobamason80-lab/Sentinel-AI/commit/854a7f5232f013099074f912169ffd518a63a189) passed all five test methods with isolated Python 3.12.16 on Linux. The simulated clock advanced in half-second steps. Immediate removal needed no wait. Removal at the last allowed step passed with intact synthetic history. History loss during cleanup and a directory left behind at 30 seconds both failed verification as expected. The run 39 ZIP and extracted installer still match both recorded hashes. No Windows process ran in these simulations. Application and installer unchanged.
 
+### 2026-12-22 03:45 UTC · Repair evidence file checks
+
+**PASS in simulation** · The original checker attempted a read in both mocked Windows reparse cases. With the [checker fix](https://github.com/jacobamason80-lab/Sentinel-AI/commit/fec81d6c46bc8a1ef64c05946de1d384da680cc6), a reported reparse attribute on either the synthetic history directory or database stopped verification before opening the database. All six [history tests](https://github.com/jacobamason80-lab/Sentinel-AI/commit/6689bed4dee5381d83a36303a200cfa6d0c4c9f6) and eleven payload cases passed on Linux with isolated Python 3.12.16. Native Windows reparse behavior remains untested. Application and installer unchanged.
+
 **OPEN** · [Windows client checks](qa/rc1.html) still need interactive setup, foreground launch, physical keyboard, audible NVDA, repair and removal evidence. Final sign-off pending.
